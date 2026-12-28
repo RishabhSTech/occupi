@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: occupi_owner
+      POSTGRES_PASSWORD: occupi_owner_pw
+      POSTGRES_DB: occupi_test
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U occupi_owner -d occupi_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

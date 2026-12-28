@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: occupi_owner
+          POSTGRES_PASSWORD: occupi_owner_pw
+          POSTGRES_DB: occupi_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U occupi_owner -d occupi_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://occupi_app:occupi_app_pw@localhost:5433/occupi_test
+      MIGRATE_DATABASE_URL: postgresql://occupi_owner:occupi_owner_pw@localhost:5433/occupi_test
+      PGSSL_DISABLE: "true"
+      AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only
+      APP_ROOT_DOMAIN: occupi.localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test

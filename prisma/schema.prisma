@@ -1,0 +1,11 @@
+// Occupi core data model. Every tenant-owned table carries organization_id and
+// has row-level security enabled and forced (see migrations and
+// src/lib/db/rls-guard.test.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
