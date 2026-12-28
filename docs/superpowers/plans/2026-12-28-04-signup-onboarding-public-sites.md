@@ -155,3 +155,17 @@
 
 - Spec coverage: onboarding checklist and sample data (T6), branded public sites and subdomains (T2, T7), footer badge and savings loop seed (T7; referral credits and the savings widget stay in Plan 6), per-tenant isolation tests (T2, T7). Sign-up itself already exists (Plan 1). Not covered on purpose: photo upload to storage, custom domains, guest payment (Plan 5), designed UI (Plan 6).
 - Decisions the owner may want to veto: photos are pasted https URLs for now; enquiries instead of instant booking until Razorpay exists; sample property is a real row flagged `is_sample`.
+
+---
+
+## Revision 1 (owner direction, before any code of Task 2 onward)
+
+The owner wants every host's public property page to look like the LKHS property page (Airbnb style), "just the property name" in the header, a small Occupi logo allowed, "the same template we receive". This replaces the plain-HTML pages in Task 7 and adds listing detail fields. LKHS stays read-only; its components are copied into Occupi, not imported.
+
+- **Template (Task 7 is now the port):** copy and adapt from `lkhs/src/components/property/{gallery,booking-card,date-range-picker,mobile-booking-bar,place-offers,things-to-know,listing-highlights}.tsx`, `ui/{button,popover,sheet,calendar,calendar-skeleton}.tsx`, `lib/{utils,format}.ts`, the globals.css design tokens and the three fonts (Newsreader, Instrument Sans, Inter). Layout is the LKHS one: breadcrumb, gallery (hero + 4 grid on desktop, swipe strip on mobile, lightbox), title, location and facts row, overview, what this place offers, sleeping arrangements, location, sticky booking card on desktop, bottom "Check availability" bar and sheet on mobile, things to know. Sections with no data are omitted, never shown empty. Reviews are omitted until Occupi has reviews.
+- **Booking card:** same date picker (blocked dates greyed), guests, live quote breakdown. The final button is "Request to book" (opens the enquiry form in the card / sheet) until Plan 5 adds payment; copy says the host will confirm.
+- **Host brand colour:** overrides the template's `--primary` and azure accent through CSS variables on the site layout. Fonts and everything else are the LKHS look.
+- **Header and footer:** slim header with the host's business name (and the property name as the page title); a small Occupi logo mark in the footer, "Powered by Occupi" link on the free plan only.
+- **New Task 3b, listing details** (before Task 7): `Property` gets `tagline`, `amenities String[]`, `houseRules`, `cancellationPolicy` plus a host editor in Task 8 and public output in Task 2 (whitelist extended). Amenity names map to icons through a ported, trimmed icon registry.
+- **Dependencies added in Task 7:** `lucide-react`, `framer-motion`, `class-variance-authority`, `clsx`, `tailwind-merge`, `date-fns`, `react-day-picker`, `@base-ui/react`, `tw-animate-css`.
+- Plan 6 still owns the dashboard and onboarding look; the public page is done to the LKHS standard here.
