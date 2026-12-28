@@ -122,9 +122,10 @@ export async function updateProperty(actor: Actor, propertyId: string, patch: Up
 export async function setPropertyStatus(actor: Actor, propertyId: string, status: PropertyStatus): Promise<Property> {
   assertCan(actor, "property:write");
   return withTenant(ctx(actor), async (tx) => {
-    if (!(await tx.property.findUnique({ where: { id: propertyId }, select: { id: true } }))) {
-      throw new NotFoundError("Property");
-    }
+    const current = await tx.property.findUnique({ where: { id: propertyId }, select: { id: true, status: true, isSample: true } });
+    if (!current) throw new NotFoundError("Property");
+    // Restoring an archived property takes a slot again, so it must fit the plan like a new one.
+    if (current.status === "ARCHIVED" && status !== "ARCHIVED" && !current.isSample) await assertWithinLimit(tx, actor.organizationId, "properties");
     if (status === "ACTIVE" && (await lockedPropertyIds(tx, actor.organizationId)).has(propertyId)) throw new LimitError("locked");
     return tx.property.update({ where: { id: propertyId }, data: { status } });
   });

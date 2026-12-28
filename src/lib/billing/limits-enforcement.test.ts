@@ -6,6 +6,8 @@ import { reserveParse } from "@/lib/mailbox/extract";
 import { withTenant } from "@/lib/db/tenant";
 import { getPublicProperty, listPublicProperties, resolvePublicOrg } from "@/lib/site/public";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
+import { publicBlockedDates, publicQuote } from "@/lib/site/availability";
+import { submitEnquiry } from "@/lib/site/enquiry";
 import { lockedPropertyIds } from "./limits";
 import { LimitError } from "./entitlements";
 import { PLANS } from "./plans";
@@ -46,6 +48,18 @@ describe("property limit", () => {
   });
 });
 
+describe("restoring an archived property", () => {
+  it("cannot be used to get past the property limit", async () => {
+    const org = await makeOrg(["OWNER"], { plan: "FREE" });
+    const first = await createProperty(org.actor("OWNER"), input("Home First"));
+    if (!first.ok) throw new Error("setup");
+    await setPropertyStatus(org.actor("OWNER"), first.property.id, "ARCHIVED");
+    expect((await createProperty(org.actor("OWNER"), input("Home Second"))).ok).toBe(true);
+    await expect(setPropertyStatus(org.actor("OWNER"), first.property.id, "DRAFT")).rejects.toBeInstanceOf(LimitError);
+    await expect(setPropertyStatus(org.actor("OWNER"), first.property.id, "ACTIVE")).rejects.toBeInstanceOf(LimitError);
+  });
+});
+
 describe("downgrade locks instead of deleting", () => {
   it("locks the newest extras, hides them publicly and refuses to activate them", async () => {
     const org = await makeOrg(["OWNER"]);
@@ -65,6 +79,20 @@ describe("downgrade locks instead of deleting", () => {
     expect(await getPublicProperty(org.organizationId, "home-two")).toBeNull();
     await adminDb.property.update({ where: { id: ids[2] }, data: { status: "DRAFT" } });
     await expect(setPropertyStatus(org.actor("OWNER"), ids[2], "ACTIVE")).rejects.toBeInstanceOf(LimitError);
+  });
+  it("also closes availability, quote and enquiry for a locked property", async () => {
+    const org = await makeOrg(["OWNER"]);
+    for (const n of ["Home One", "Home Two"]) {
+      const r = await createProperty(org.actor("OWNER"), input(n));
+      if (!r.ok) throw new Error("setup");
+      await setPropertyStatus(org.actor("OWNER"), r.property.id, "ACTIVE");
+      await new Promise((r2) => setTimeout(r2, 5));
+    }
+    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { status: "CANCELED", currentPeriodEnd: new Date(Date.now() - 86_400_000) } });
+    expect((await publicBlockedDates(org.organizationId, "home-one", "2031-01-01", "2031-01-10")).ok).toBe(true);
+    expect(await publicBlockedDates(org.organizationId, "home-two", "2031-01-01", "2031-01-10")).toEqual({ ok: false, reason: "NOT_FOUND" });
+    expect(await publicQuote(org.organizationId, "home-two", "2031-01-01", "2031-01-03", 2)).toEqual({ ok: false, reason: "NOT_FOUND" });
+    expect(await submitEnquiry(org.organizationId, { propertySlug: "home-two", name: "Asha Rao", phone: "9876543210", checkIn: "2031-01-01", checkOut: "2031-01-03", guests: 2 })).toEqual({ ok: false, reason: "NOT_FOUND" });
   });
 });
 

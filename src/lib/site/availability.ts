@@ -1,6 +1,7 @@
 import "server-only";
 import { findAvailableUnitId } from "@/lib/booking/availability";
 import { differenceInNights, MAX_STAY_NIGHTS, parseStrictISODate, toISODate, todayIST } from "@/lib/dates";
+import { lockedPropertyIds } from "@/lib/billing/limits";
 import { withTenant } from "@/lib/db/tenant";
 import { quoteStay } from "@/lib/pricing/quote";
 
@@ -22,7 +23,7 @@ export async function publicBlockedDates(
   if (!from || !to || to < from || differenceInNights(from, to) > MAX_RANGE_DAYS) return { ok: false, reason: "INVALID" };
   return withTenant({ organizationId }, async (tx) => {
     const property = await tx.property.findFirst({ where: { slug: propertySlug, ...visible }, select: { id: true } });
-    if (!property) return { ok: false as const, reason: "NOT_FOUND" as const };
+    if (!property || (await lockedPropertyIds(tx, organizationId)).has(property.id)) return { ok: false as const, reason: "NOT_FOUND" as const };
     const units = await tx.unit.findMany({ where: { propertyId: property.id }, select: { id: true } });
     if (units.length === 0) return { ok: true as const, data: [] };
     const nights = await tx.inventoryNight.findMany({
@@ -54,7 +55,7 @@ export async function publicQuote(
   if (typeof guests !== "number" || !Number.isInteger(guests) || guests < 1) return { ok: false, reason: "INVALID" };
   return withTenant({ organizationId }, async (tx) => {
     const property = await tx.property.findFirst({ where: { slug: propertySlug, ...visible }, select: { id: true, maxGuests: true } });
-    if (!property) return { ok: false as const, reason: "NOT_FOUND" as const };
+    if (!property || (await lockedPropertyIds(tx, organizationId)).has(property.id)) return { ok: false as const, reason: "NOT_FOUND" as const };
     if (guests > property.maxGuests) return { ok: false as const, reason: "INVALID" as const };
     const unitId = await findAvailableUnitId(tx, property.id, checkIn, checkOut);
     const q = await quoteStay(tx, property.id, checkIn, checkOut);

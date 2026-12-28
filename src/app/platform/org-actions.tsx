@@ -1,0 +1,48 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+async function call(path: string, method: string, body: unknown): Promise<string | null> {
+  const res = await fetch(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (res.ok) return null;
+  return ((await res.json().catch(() => null)) as { message?: string; error?: string } | null)?.message ?? "Failed";
+}
+
+export function OrgActions({ id, status, plan, founding }: { id: string; status: string; plan: string; founding: boolean }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [amount, setAmount] = useState("999");
+  const [reference, setReference] = useState("");
+  const [months, setMonths] = useState("1");
+  const run = async (fn: () => Promise<string | null>) => {
+    setError(await fn());
+    router.refresh();
+  };
+  const patch = (body: unknown) => run(() => call(`/api/platform/organizations/${id}`, "PATCH", body));
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() => call(`/api/platform/organizations/${id}/payments`, "POST", { baseAmountPaise: Math.round(Number(amount) * 100), reference, paidOn: new Date().toISOString(), months: Number(months) }));
+        }}
+      >
+        <label>Amount before GST (Rs)<input className="ml-1 w-24 rounded border p-1" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+        <label>Months<input className="ml-1 w-16 rounded border p-1" value={months} onChange={(e) => setMonths(e.target.value)} /></label>
+        <label>Bank or UPI reference<input className="ml-1 rounded border p-1" required value={reference} onChange={(e) => setReference(e.target.value)} /></label>
+        <button className="rounded border px-3 py-1">Record payment and upgrade</button>
+      </form>
+      <div className="flex flex-wrap gap-2">
+        {plan === "PRO" && <button className="rounded border px-3 py-1" onClick={() => confirm("End paid time now? Extra properties get locked.") && patch({ plan: "FREE" })}>Move to Free</button>}
+        <button className="rounded border px-3 py-1" onClick={() => patch({ founding: !founding })}>{founding ? "Remove founding" : "Mark founding"}</button>
+        {status === "ACTIVE" ? (
+          <button className="rounded border px-3 py-1" onClick={() => { const reason = prompt("Reason for suspending (saved in the audit log)"); if (reason) patch({ status: "SUSPENDED", reason }); }}>Suspend</button>
+        ) : (
+          <button className="rounded border px-3 py-1" onClick={() => patch({ status: "ACTIVE", reason: "reinstated" })}>Reinstate</button>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}

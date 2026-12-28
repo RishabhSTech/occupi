@@ -2,6 +2,7 @@ import "server-only";
 import { alertOwners } from "@/lib/alerts/owners";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
 import { differenceInNights, MAX_STAY_NIGHTS, parseStrictISODate, toISODate, todayIST } from "@/lib/dates";
+import { lockedPropertyIds } from "@/lib/billing/limits";
 import { withTenant } from "@/lib/db/tenant";
 import type { EmailSender } from "@/lib/email/send";
 
@@ -35,7 +36,7 @@ export async function submitEnquiry(
       where: { slug: String(raw.propertySlug ?? ""), status: "ACTIVE", isSample: false },
       select: { id: true, name: true, maxGuests: true },
     });
-    if (!property) return { ok: false, reason: "NOT_FOUND" };
+    if (!property || (await lockedPropertyIds(tx, organizationId)).has(property.id)) return { ok: false, reason: "NOT_FOUND" };
     if (guests > property.maxGuests) return { ok: false, reason: "INVALID" };
     const hourAgo = new Date(now.getTime() - 3_600_000);
     const dayAgo = new Date(now.getTime() - DAY);
