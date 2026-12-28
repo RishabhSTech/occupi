@@ -43,8 +43,9 @@ export async function addFeed(actor: Actor, input: z.input<typeof addSchema>): P
   assertSafeUrl(data.url);
   try {
     return await withTenant(actor, async (tx) => {
-      const unit = await tx.unit.findUnique({ where: { id: data.unitId }, select: { id: true } });
+      const unit = await tx.unit.findUnique({ where: { id: data.unitId }, select: { id: true, property: { select: { isSample: true } } } });
       if (!unit) throw new NotFoundError("Unit");
+      if (unit.property.isSample) throw new Error("Sample data cannot be connected to a calendar.");
       const feed = await tx.calendarFeed.create({
         data: {
           organizationId: actor.organizationId,

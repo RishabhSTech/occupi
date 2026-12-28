@@ -10,8 +10,9 @@ export async function createOrRotateExportToken(actor: Actor, unitId: string, so
   assertCan(actor, "property:write");
   const token = randomBytes(32).toString("base64url");
   await withTenant(actor, async (tx) => {
-    const unit = await tx.unit.findUnique({ where: { id: unitId }, select: { id: true } });
+    const unit = await tx.unit.findUnique({ where: { id: unitId }, select: { id: true, property: { select: { isSample: true } } } });
     if (!unit) throw new NotFoundError("Unit");
+    if (unit.property.isSample) throw new Error("Sample data cannot be connected to a calendar.");
     await tx.exportToken.upsert({
       where: { organizationId_unitId_source: { organizationId: actor.organizationId, unitId, source } },
       create: { organizationId: actor.organizationId, unitId, source, token },
