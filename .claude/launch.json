@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "occupi-dev",
+      "runtimeExecutable": "cmd.exe",
+      "runtimeArgs": [
+        "/c",
+        "set PATH=C:\\Users\\risha\\AppData\\Roaming\\nvm\\v24.24.0;%PATH%&& node node_modules/next/dist/bin/next dev"
+      ],
+      "port": 3000
+    }
+  ]
+}

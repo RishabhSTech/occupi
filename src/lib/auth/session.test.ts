@@ -42,6 +42,6 @@ describe("sessions", () => {
   it("uses a strict httpOnly cookie", () => {
     const opts = sessionCookieOptions();
     expect(SESSION_COOKIE).toBe("occupi_session");
-    expect(opts).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
+    expect(opts).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/", domain: "occupi.localhost" });
   });
 });

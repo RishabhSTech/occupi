@@ -37,8 +37,15 @@ export async function readSession(token: string | undefined): Promise<SessionCla
   }
 }
 
+/** Domain without port, so one sign-in covers every <org>.<root> subdomain. */
+function cookieDomain(): string | undefined {
+  const root = process.env.APP_ROOT_DOMAIN?.split(":")[0];
+  return root || undefined;
+}
+
 export function sessionCookieOptions() {
   return {
+    domain: cookieDomain(),
     httpOnly: true,
     sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",

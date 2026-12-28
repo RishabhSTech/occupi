@@ -16,13 +16,14 @@ export async function POST(request: Request) {
   }
 
   // A user who belongs to exactly one organization lands in it directly.
-  const memberships = await withTenant({ userId: result.userId }, (tx) => tx.membership.findMany());
+  const organizations = await withTenant({ userId: result.userId }, (tx) => tx.organization.findMany());
+  const only = organizations.length === 1 ? organizations[0] : null;
   const token = await createSession({
     userId: result.userId,
-    activeOrganizationId: memberships.length === 1 ? memberships[0].organizationId : undefined,
+    activeOrganizationId: only?.id,
   });
 
-  const response = NextResponse.json({ isNewUser: result.isNewUser });
+  const response = NextResponse.json({ isNewUser: result.isNewUser, organizationSlug: only?.slug ?? null });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
   return response;
 }
