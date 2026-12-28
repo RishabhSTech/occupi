@@ -72,7 +72,7 @@ export async function matchPropertyByHint(
   const trimmed = hint.trim();
   if (!trimmed) return null;
   // A booking email proves the listing is live on that site even if the home is still a draft here.
-  const properties = await tx.property.findMany({ where: { status: { not: "ARCHIVED" } }, select: { id: true, name: true, city: true } });
+  const properties = await tx.property.findMany({ where: { status: { not: "ARCHIVED" }, isSample: false }, select: { id: true, name: true, city: true } });
   if (properties.length === 0) return null;
   const candidates = properties.map((p) => ({ propertyId: p.id, propertyName: p.name, locationArea: p.city }));
   const [best, runnerUp] = rankProperties(trimmed, candidates);

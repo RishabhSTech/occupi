@@ -73,3 +73,15 @@ export function todayUTC(): Date {
 /** Upper bounds so one request can never write millions of inventory rows. */
 export const MAX_STAY_NIGHTS = 365;
 export const MAX_BLOCK_NIGHTS = 730;
+
+/** A real calendar date from a strict `YYYY-MM-DD` string, or null (rejects 2027-02-30, 2027-3-1 and anything else). */
+export function parseStrictISODate(value: unknown): Date | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = parseISODate(value);
+  return Number.isNaN(date.getTime()) || toISODate(date) !== value ? null : date;
+}
+
+/** Today's calendar date in India (UTC+5:30), as a UTC-midnight Date. */
+export function todayIST(now: Date = new Date()): Date {
+  return parseISODate(toISODate(new Date(now.getTime() + 330 * 60_000)));
+}

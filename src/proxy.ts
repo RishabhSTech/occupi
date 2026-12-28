@@ -1,11 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session";
-import { buildOrgHeaders } from "@/lib/tenancy/request-headers";
+import { rewriteForSite } from "@/lib/site/routing";
+import { buildOrgHeaders, ORG_SLUG_HEADER } from "@/lib/tenancy/request-headers";
 
 /**
  * Resolves the organization from the Host header (never from client headers) and
  * sends visitors without a session cookie to /signin. This is an optimistic
  * check only; the real authorisation is in src/lib/auth/guards.ts.
+ * It also serves each organization's public site (its home and property pages).
  */
 export function proxy(request: NextRequest) {
   const rootDomain = process.env.APP_ROOT_DOMAIN;
@@ -16,6 +18,12 @@ export function proxy(request: NextRequest) {
   }
 
   const headers = buildOrgHeaders(request.headers.get("host"), rootDomain, request.headers);
+  const target = rewriteForSite(request.nextUrl.pathname, headers.get(ORG_SLUG_HEADER));
+  if (target) {
+    const url = request.nextUrl.clone();
+    url.pathname = target;
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
   return NextResponse.next({ request: { headers } });
 }
 

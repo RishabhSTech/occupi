@@ -181,3 +181,21 @@ describe("processed emails", () => {
     await expect(withTenant({ organizationId: orgA }, (tx) => tx.processedEmail.create({ data: data(orgA) }))).rejects.toThrow();
   });
 });
+
+describe("property photos", () => {
+  it("rejects a photo in A that points at B's property", async () => {
+    await expect(
+      adminDb.propertyPhoto.create({ data: { organizationId: orgA, propertyId: propB, url: "https://x.test/a.jpg", position: 0 } }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("enquiries", () => {
+  it("rejects an enquiry in A that points at B's property", async () => {
+    await expect(
+      adminDb.enquiry.create({
+        data: { organizationId: orgA, propertyId: propB, guestName: "x", guestPhone: "1234567", checkIn: new Date("2027-02-01"), checkOut: new Date("2027-02-02"), guests: 1 },
+      }),
+    ).rejects.toThrow();
+  });
+});

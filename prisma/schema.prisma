@@ -27,6 +27,11 @@ model Organization {
   plan      String   @default("FREE")
   status    String   @default("ACTIVE")
   createdAt DateTime @default(now()) @map("created_at")
+  tagline      String @default("")
+  brandColor   String @default("#1f6f5c") @map("brand_color")
+  contactPhone String @default("") @map("contact_phone")
+  contactEmail String @default("") @map("contact_email")
+  whatsapp     String @default("")
 
   memberships       Membership[]
   properties        Property[]
@@ -38,6 +43,8 @@ model Organization {
   guests            Guest[]
   reservations      Reservation[]
   calendarFeeds     CalendarFeed[]
+  propertyPhotos    PropertyPhoto[]
+  enquiries         Enquiry[]
   mailbox           MailboxConnection?
   processedEmails   ProcessedEmail[]
   aiUsage           AiUsage[]
@@ -146,6 +153,11 @@ model Property {
   beds           Int            @default(1)
   basePrice      Decimal        @default(0) @map("base_price") @db.Decimal(12, 2)
   cleaningFee    Decimal        @default(0) @map("cleaning_fee") @db.Decimal(12, 2)
+  isSample       Boolean        @default(false) @map("is_sample")
+  tagline        String         @default("")
+  amenities      String[]       @default([])
+  houseRules     String         @default("") @map("house_rules")
+  cancellationPolicy String     @default("") @map("cancellation_policy")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at")
 
@@ -155,10 +167,57 @@ model Property {
   dailyRates     DailyRate[]
   dynamicPricing DynamicPricing?
   reservations   Reservation[]
+  photos         PropertyPhoto[]
+  enquiries      Enquiry[]
 
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
   @@map("property")
+}
+
+model PropertyPhoto {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  propertyId     String   @map("property_id")
+  url            String
+  alt            String   @default("")
+  position       Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, propertyId, position])
+  @@unique([organizationId, id])
+  @@map("property_photo")
+}
+
+enum EnquiryStatus {
+  NEW
+  HANDLED
+}
+
+model Enquiry {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  propertyId     String        @map("property_id")
+  guestName      String        @map("guest_name")
+  guestPhone     String        @map("guest_phone")
+  guestEmail     String        @default("") @map("guest_email")
+  checkIn        DateTime      @map("check_in") @db.Date
+  checkOut       DateTime      @map("check_out") @db.Date
+  guests         Int
+  message        String        @default("")
+  status         EnquiryStatus @default(NEW)
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, guestPhone, createdAt])
+  @@map("enquiry")
 }
 
 model Unit {
