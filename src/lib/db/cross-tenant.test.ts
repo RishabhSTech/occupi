@@ -181,3 +181,11 @@ describe("processed emails", () => {
     await expect(withTenant({ organizationId: orgA }, (tx) => tx.processedEmail.create({ data: data(orgA) }))).rejects.toThrow();
   });
 });
+
+describe("property photos", () => {
+  it("rejects a photo in A that points at B's property", async () => {
+    await expect(
+      adminDb.propertyPhoto.create({ data: { organizationId: orgA, propertyId: propB, url: "https://x.test/a.jpg", position: 0 } }),
+    ).rejects.toThrow();
+  });
+});

@@ -16,6 +16,7 @@ const EXPECTED_TENANT_TABLES = [
   "pricing_rule",
   "processed_email",
   "property",
+  "property_photo",
   "reservation",
   "reservation_guest",
   "unit",

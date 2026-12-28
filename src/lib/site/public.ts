@@ -5,9 +5,11 @@ import { isReservedSlug, normaliseSlug } from "@/lib/tenancy/slug";
 
 export type PublicBranding = { name: string; tagline: string; brandColor: string; contactPhone: string; contactEmail: string; whatsapp: string; showBadge: boolean };
 
+export type PublicPhoto = { url: string; alt: string };
+
 export type PublicPropertyCard = {
   slug: string; name: string; tagline: string; city: string; state: string;
-  maxGuests: number; bedrooms: number; bathrooms: number; fromPrice: number; photos: string[];
+  maxGuests: number; bedrooms: number; bathrooms: number; fromPrice: number; photos: PublicPhoto[];
 };
 export type PublicProperty = PublicPropertyCard & {
   id: string; description: string; beds: number; cleaningFee: number;
@@ -36,6 +38,7 @@ export async function resolvePublicOrg(rawSlug: string): Promise<{ organizationI
   };
 }
 
+const PHOTOS = { orderBy: { position: "asc" as const }, select: { url: true, alt: true } };
 const visible = { status: "ACTIVE", isSample: false } as const;
 
 export async function listPublicProperties(organizationId: string): Promise<PublicPropertyCard[]> {
@@ -43,9 +46,9 @@ export async function listPublicProperties(organizationId: string): Promise<Publ
     const rows = await tx.property.findMany({
       where: visible,
       orderBy: { createdAt: "asc" },
-      select: { slug: true, name: true, tagline: true, city: true, state: true, maxGuests: true, bedrooms: true, bathrooms: true, basePrice: true },
+      select: { slug: true, name: true, tagline: true, city: true, state: true, maxGuests: true, bedrooms: true, bathrooms: true, basePrice: true, photos: PHOTOS },
     });
-    return rows.map(({ basePrice, ...r }) => ({ ...r, fromPrice: Number(basePrice), photos: [] }));
+    return rows.map(({ basePrice, ...r }) => ({ ...r, fromPrice: Number(basePrice) }));
   });
 }
 
@@ -55,11 +58,11 @@ export async function getPublicProperty(organizationId: string, propertySlug: st
       where: { slug: propertySlug, ...visible },
       select: {
         id: true, slug: true, name: true, tagline: true, description: true, city: true, state: true, maxGuests: true,
-        bedrooms: true, bathrooms: true, beds: true, basePrice: true, cleaningFee: true, amenities: true, houseRules: true, cancellationPolicy: true,
+        bedrooms: true, bathrooms: true, beds: true, basePrice: true, cleaningFee: true, amenities: true, houseRules: true, cancellationPolicy: true, photos: PHOTOS,
       },
     });
     if (!p) return null;
     const { basePrice, cleaningFee, ...rest } = p;
-    return { ...rest, fromPrice: Number(basePrice), cleaningFee: Number(cleaningFee), photos: [] };
+    return { ...rest, fromPrice: Number(basePrice), cleaningFee: Number(cleaningFee) };
   });
 }

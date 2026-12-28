@@ -43,6 +43,7 @@ model Organization {
   guests            Guest[]
   reservations      Reservation[]
   calendarFeeds     CalendarFeed[]
+  propertyPhotos    PropertyPhoto[]
   mailbox           MailboxConnection?
   processedEmails   ProcessedEmail[]
   aiUsage           AiUsage[]
@@ -165,10 +166,28 @@ model Property {
   dailyRates     DailyRate[]
   dynamicPricing DynamicPricing?
   reservations   Reservation[]
+  photos         PropertyPhoto[]
 
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
   @@map("property")
+}
+
+model PropertyPhoto {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  propertyId     String   @map("property_id")
+  url            String
+  alt            String   @default("")
+  position       Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, propertyId, position])
+  @@unique([organizationId, id])
+  @@map("property_photo")
 }
 
 model Unit {
