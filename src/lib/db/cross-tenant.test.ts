@@ -118,3 +118,47 @@ describe("cross-tenant references are impossible", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("calendar feeds and export tokens", () => {
+  it("rejects a feed in A that points at B's unit", async () => {
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.calendarFeed.create({ data: { organizationId: orgA, unitId: unitB, source: "AIRBNB", urlEncrypted: "x" } }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("rejects an inventory night in A that points at B's feed", async () => {
+    const feedB = await adminDb.calendarFeed.create({ data: { organizationId: orgB, unitId: unitB, source: "AIRBNB", urlEncrypted: "x" } });
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.inventoryNight.create({ data: { organizationId: orgA, unitId: unitA, date: new Date("2027-04-01"), feedId: feedB.id } }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("hides tokens from other tenants and from no-context reads, but a presented token finds its row", async () => {
+    await adminDb.exportToken.create({ data: { organizationId: orgB, unitId: unitB, source: "AIRBNB", token: `tok-${run}` } });
+    expect(await withTenant({ organizationId: orgA }, (tx) => tx.exportToken.findMany())).toEqual([]);
+    expect(await withTenant({}, (tx) => tx.exportToken.findMany())).toEqual([]);
+    const found = await withTenant({}, async (tx) => {
+      await tx.$executeRaw`select set_config('app.export_token', ${`tok-${run}`}, true)`;
+      return tx.exportToken.findMany();
+    });
+    expect(found.map((t) => t.organizationId)).toEqual([orgB]);
+    const wrong = await withTenant({}, async (tx) => {
+      await tx.$executeRaw`select set_config('app.export_token', 'nope', true)`;
+      return tx.exportToken.findMany();
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("deletes a feed's nights with the feed but leaves other nights", async () => {
+    const feed = await adminDb.calendarFeed.create({ data: { organizationId: orgA, unitId: unitA, source: "AGODA", urlEncrypted: "x" } });
+    await adminDb.inventoryNight.create({ data: { organizationId: orgA, unitId: unitA, date: new Date("2027-05-01"), feedId: feed.id } });
+    await adminDb.inventoryNight.create({ data: { organizationId: orgA, unitId: unitA, date: new Date("2027-05-02"), blockReason: "manual" } });
+    await adminDb.calendarFeed.delete({ where: { id: feed.id } });
+    const left = await adminDb.inventoryNight.findMany({ where: { unitId: unitA, date: { gte: new Date("2027-05-01"), lte: new Date("2027-05-02") } } });
+    expect(left.map((n) => n.blockReason)).toEqual(["manual"]);
+  });
+});

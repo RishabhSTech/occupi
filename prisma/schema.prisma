@@ -37,6 +37,8 @@ model Organization {
   dynamicPricing    DynamicPricing[]
   guests            Guest[]
   reservations      Reservation[]
+  calendarFeeds     CalendarFeed[]
+  exportTokens      ExportToken[]
   reservationGuests ReservationGuest[]
 
   @@map("organization")
@@ -171,6 +173,8 @@ model Unit {
   property     Property         @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
   nights       InventoryNight[]
   reservations Reservation[]
+  feeds        CalendarFeed[]
+  exportTokens ExportToken[]
 
   @@unique([organizationId, id])
   @@index([propertyId])
@@ -187,14 +191,17 @@ model InventoryNight {
   date           DateTime @db.Date
   reservationId  String?  @map("reservation_id")
   blockReason    String?  @map("block_reason")
+  feedId         String?  @map("feed_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
-  reservation  Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit          @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+  reservation  Reservation?  @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  feed         CalendarFeed? @relation(fields: [organizationId, feedId], references: [organizationId, id], onDelete: Cascade)
 
   @@unique([unitId, date])
   @@index([reservationId])
+  @@index([feedId])
   @@map("inventory_night")
 }
 
@@ -341,4 +348,53 @@ model ReservationGuest {
 
   @@index([reservationId])
   @@map("reservation_guest")
+}
+
+enum FeedStatus {
+  OK
+  ERROR
+  PAUSED
+}
+
+// An OTA calendar we read (import). The URL can carry a secret token, so it is encrypted.
+model CalendarFeed {
+  id                  String        @id @default(cuid())
+  organizationId      String        @map("organization_id")
+  unitId              String        @map("unit_id")
+  source              BookingSource
+  urlEncrypted        String        @map("url_encrypted")
+  status              FeedStatus    @default(OK)
+  lastSyncedAt        DateTime?     @map("last_synced_at")
+  lastError           String?       @map("last_error")
+  consecutiveFailures Int           @default(0) @map("consecutive_failures")
+  leaseUntil          DateTime?     @map("lease_until")
+  nextRunAt           DateTime      @default(now()) @map("next_run_at")
+  lastEventCount      Int           @default(0) @map("last_event_count")
+  conflictCount       Int           @default(0) @map("conflict_count")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit             @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+  nights       InventoryNight[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, unitId, source])
+  @@index([nextRunAt])
+  @@map("calendar_feed")
+}
+
+// The secret URL token of a calendar we publish (export) for one OTA.
+model ExportToken {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  unitId         String        @map("unit_id")
+  source         BookingSource
+  token          String        @unique
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, unitId, source])
+  @@map("export_token")
 }
