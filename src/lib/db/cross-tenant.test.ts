@@ -162,3 +162,22 @@ describe("calendar feeds and export tokens", () => {
     expect(left.map((n) => n.blockReason)).toEqual(["manual"]);
   });
 });
+
+describe("processed emails", () => {
+  it("rejects a processed email in A that points at B's reservation", async () => {
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.processedEmail.create({
+          data: { organizationId: orgA, emailMessageId: "m1", receivedAt: new Date(), fromAddress: "x@airbnb.com", subject: "s", classification: "OTHER", status: "PROCESSED", reservationId: reservationB },
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("makes the Message-ID unique per organization only", async () => {
+    const data = (organizationId: string) => ({ organizationId, emailMessageId: "same", receivedAt: new Date(), fromAddress: "x@airbnb.com", subject: "s", classification: "OTHER" as const, status: "PROCESSED" as const });
+    await withTenant({ organizationId: orgA }, (tx) => tx.processedEmail.create({ data: data(orgA) }));
+    await withTenant({ organizationId: orgB }, (tx) => tx.processedEmail.create({ data: data(orgB) }));
+    await expect(withTenant({ organizationId: orgA }, (tx) => tx.processedEmail.create({ data: data(orgA) }))).rejects.toThrow();
+  });
+});

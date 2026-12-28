@@ -163,3 +163,12 @@ export async function safeFetchText(rawUrl: string, opts: SafeFetchOptions = {})
     return result.body;
   }
 }
+
+/** For a bare host name (mail servers): refuses localhost and private IP literals. DNS answers are not checked here. */
+export function assertSafeHost(raw: string): string {
+  const host = raw.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!host || /[\s/@:?#]/.test(host.replace(/^[0-9a-f:]+$/, ""))) throw new Error("That mail server address is not valid");
+  if (host === "localhost" || host.endsWith(".localhost")) throw new Error("That address is not allowed");
+  if (net.isIP(host) && !isPublicAddress(host)) throw new Error("That address is not allowed");
+  return host;
+}
