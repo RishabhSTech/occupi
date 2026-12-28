@@ -8,6 +8,7 @@ const userIds: string[] = [];
 
 export type TestOrg = {
   organizationId: string;
+  slug: string;
   actor: (role: MembershipRole) => Actor;
 };
 
@@ -25,6 +26,7 @@ export async function makeOrg(roles: MembershipRole[] = ["OWNER", "MANAGER", "ST
   }
   return {
     organizationId: org.id,
+    slug: org.slug,
     actor: (role) => {
       const a = actors.get(role);
       if (!a) throw new Error(`no ${role} in test org`);
@@ -38,4 +40,25 @@ export async function cleanupFixtures() {
   await adminDb.user.deleteMany({ where: { id: { in: userIds } } });
   orgIds.length = 0;
   userIds.length = 0;
+}
+
+/** A NextRequest for `path` on the organization's subdomain, signed in as `actor` (no actor = anonymous). */
+export async function apiRequest(
+  org: TestOrg,
+  actor: Actor | null,
+  path: string,
+  init: { method?: string; body?: unknown; slugHeader?: string | null } = {},
+) {
+  const { NextRequest } = await import("next/server");
+  const { createSession, SESSION_COOKIE } = await import("@/lib/auth/session");
+  const { ORG_SLUG_HEADER } = await import("@/lib/tenancy/request-headers");
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (actor) headers.cookie = `${SESSION_COOKIE}=${await createSession({ userId: actor.userId })}`;
+  const slug = init.slugHeader === undefined ? org.slug : init.slugHeader;
+  if (slug) headers[ORG_SLUG_HEADER] = slug;
+  return new NextRequest(`http://${org.slug}.occupi.localhost:3000${path}`, {
+    method: init.method ?? "GET",
+    headers,
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
 }
