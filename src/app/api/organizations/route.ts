@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createSession, readSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { createOrganization } from "@/lib/tenancy/create-organization";
 
-const Body = z.object({ name: z.string(), slug: z.string() });
+const Body = z.object({ name: z.string(), slug: z.string(), referralCode: z.string().optional() });
 
 export async function POST(request: NextRequest) {
   const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);

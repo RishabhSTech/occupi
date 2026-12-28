@@ -1,55 +1,48 @@
 import Link from "next/link";
+import { CalendarTimeline } from "@/components/admin/calendar-timeline";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
-import { addDays, endOfMonthUTC, startOfMonthUTC, toISODate, todayUTC } from "@/lib/dates";
-import { withTenant } from "@/lib/db/tenant";
+import { can } from "@/lib/auth/permissions";
+import { getCalendarGrid } from "@/lib/dashboard/calendar-grid";
+import { addDays, parseStrictISODate, toISODate, todayIST } from "@/lib/dates";
 import { listProperties } from "@/lib/property/properties";
 import { BlockForm } from "./block-form";
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ property?: string; month?: string }> }) {
+const DAYS = 14;
+
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  const properties = await listProperties(actor);
   const params = await searchParams;
-  const property = properties.find((p) => p.id === params.property) ?? properties[0];
-  if (!property) return <main className="p-6">Add a property first.</main>;
-
-  const monthStart = startOfMonthUTC(/^\d{4}-\d{2}$/.test(params.month ?? "") ? new Date(`${params.month}-01T00:00:00Z`) : todayUTC());
-  const monthEnd = endOfMonthUTC(monthStart);
-  const nights = await withTenant(actor, (tx) =>
-    tx.inventoryNight.findMany({
-      where: { unit: { propertyId: property.id }, date: { gte: monthStart, lte: monthEnd } },
-      include: { reservation: { select: { code: true } } },
-      orderBy: { date: "asc" },
-    }),
-  );
-  const byDate = new Map<string, string[]>();
-  for (const n of nights) {
-    const label = n.reservation ? `booked ${n.reservation.code}` : `blocked${n.blockReason ? ` (${n.blockReason})` : ""}`;
-    byDate.set(toISODate(n.date), [...(byDate.get(toISODate(n.date)) ?? []), label]);
-  }
-  const days: string[] = [];
-  for (let d = monthStart; d <= monthEnd; d = addDays(d, 1)) days.push(toISODate(d));
-  const monthKey = toISODate(monthStart).slice(0, 7);
-  const prev = toISODate(addDays(monthStart, -1)).slice(0, 7);
-  const next = toISODate(addDays(monthEnd, 1)).slice(0, 7);
-
+  const start = parseStrictISODate(params.from) ?? todayIST();
+  const grid = await getCalendarGrid(actor, { from: toISODate(start), days: DAYS });
+  const properties = can(m.role, "block:write") ? (await listProperties(actor)).filter((p) => p.status !== "ARCHIVED") : [];
+  const link = (d: Date) => `/admin/calendar?from=${toISODate(d)}`;
+  const nav = "inline-flex h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:bg-muted";
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold">{property.name}</h1>
-      <p className="mt-2 flex gap-4">
-        <Link className="underline" href={`/admin/calendar?property=${property.id}&month=${prev}`}>Previous</Link>
-        <strong>{monthKey}</strong>
-        <Link className="underline" href={`/admin/calendar?property=${property.id}&month=${next}`}>Next</Link>
-      </p>
-      <ul className="mt-4 divide-y rounded border">
-        {days.map((day) => (
-          <li key={day} className="flex justify-between p-2">
-            <span>{day}</span>
-            <span>{byDate.get(day)?.join(", ") ?? "free"}</span>
-          </li>
-        ))}
-      </ul>
-      <BlockForm propertyId={property.id} />
-    </main>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Calendar"
+        description={`${grid.days[0]} to ${grid.days[grid.days.length - 1]}`}
+        actions={<><Link className={nav} href={link(addDays(start, -DAYS))}>Earlier</Link><Link className={nav} href="/admin/calendar">Today</Link><Link className={nav} href={link(addDays(start, DAYS))}>Later</Link></>}
+      />
+      {grid.rows.length === 0 ? (
+        <EmptyState message="Add a property to see its calendar." action={can(m.role, "property:write") ? { href: "/admin/properties", label: "Add a property" } : undefined} />
+      ) : (
+        <CalendarTimeline days={grid.days} rows={grid.rows} canBook={can(m.role, "reservation:write")} />
+      )}
+      {properties.length > 0 && (
+        <section aria-label="Block dates" className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold">Block or unblock nights</h2>
+          {properties.map((p) => (
+            <details key={p.id} className="rounded-xl border border-border bg-card p-3">
+              <summary className="min-h-11 cursor-pointer text-sm font-medium leading-[2.75rem]">{p.name}</summary>
+              <BlockForm propertyId={p.id} />
+            </details>
+          ))}
+        </section>
+      )}
+    </div>
   );
 }

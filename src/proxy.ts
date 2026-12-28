@@ -24,6 +24,7 @@ export function proxy(request: NextRequest) {
     url.pathname = target;
     return NextResponse.rewrite(url, { request: { headers } });
   }
+  headers.set("x-pathname", request.nextUrl.pathname); // for nav highlighting; always overwritten here
   return NextResponse.next({ request: { headers } });
 }
 

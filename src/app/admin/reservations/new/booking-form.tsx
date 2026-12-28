@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type Quote = { nightCount: number; subtotal: number; cleaningFee: number; taxes: number; total: number };
 
-export function BookingForm({ properties }: { properties: { id: string; name: string }[] }) {
+export function BookingForm({ properties, defaults = {} }: { properties: { id: string; name: string }[]; defaults?: { propertyId?: string; checkIn?: string; checkOut?: string } }) {
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -38,11 +38,11 @@ export function BookingForm({ properties }: { properties: { id: string; name: st
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
-      <select name="propertyId" required className="rounded border p-2">
+      <select name="propertyId" required defaultValue={defaults.propertyId} className="rounded border p-2">
         {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
-      <label>Check-in <input name="checkIn" type="date" required className="rounded border p-1" onChange={() => setQuote(null)} /></label>
-      <label>Check-out <input name="checkOut" type="date" required className="rounded border p-1" onChange={() => setQuote(null)} /></label>
+      <label>Check-in <input name="checkIn" type="date" required defaultValue={defaults.checkIn} className="rounded border p-1" onChange={() => setQuote(null)} /></label>
+      <label>Check-out <input name="checkOut" type="date" required defaultValue={defaults.checkOut} className="rounded border p-1" onChange={() => setQuote(null)} /></label>
       <input name="adults" type="number" min={1} defaultValue={2} aria-label="Adults" className="rounded border p-2" />
       <input name="name" required placeholder="Guest name" className="rounded border p-2" />
       <input name="email" type="email" placeholder="Guest email" className="rounded border p-2" />
