@@ -9,6 +9,10 @@ let orgB: string;
 let propA: string;
 let propB: string;
 let unitB: string;
+let unitA: string;
+let guestA: string;
+let guestB: string;
+let reservationB: string;
 
 beforeAll(async () => {
   const a = await adminDb.organization.create({ data: { slug: `xa-${run}`, name: "A" } });
@@ -21,6 +25,22 @@ beforeAll(async () => {
       data: { organizationId: orgB, propertyId: propB, name: "B unit", maxGuests: 2, bedrooms: 1, bathrooms: 1, beds: 1 },
     })
   ).id;
+});
+
+const stay = (organizationId: string, propertyId: string, unitId: string, guestId: string, code: string) => ({
+  organizationId, propertyId, unitId, guestId, code,
+  checkIn: new Date("2027-02-01"), checkOut: new Date("2027-02-03"), adults: 2, nights: 2,
+});
+
+beforeAll(async () => {
+  unitA = (
+    await adminDb.unit.create({
+      data: { organizationId: orgA, propertyId: propA, name: "A unit", maxGuests: 2, bedrooms: 1, bathrooms: 1, beds: 1 },
+    })
+  ).id;
+  guestA = (await adminDb.guest.create({ data: { organizationId: orgA, name: "Guest A" } })).id;
+  guestB = (await adminDb.guest.create({ data: { organizationId: orgB, name: "Guest B" } })).id;
+  reservationB = (await adminDb.reservation.create({ data: stay(orgB, propB, unitB, guestB, "CODE1") })).id;
 });
 
 afterAll(async () => {
@@ -62,5 +82,39 @@ describe("cross-tenant references are impossible", () => {
       }),
     );
     expect(unit.propertyId).toBe(propA);
+  });
+
+  it("rejects a reservation in A that uses B's guest or B's unit", async () => {
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.reservation.create({ data: stay(orgA, propA, unitA, guestB, "X1") }),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.reservation.create({ data: stay(orgA, propA, unitB, guestA, "X2") }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("rejects an inventory night in A that points at B's reservation", async () => {
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.inventoryNight.create({
+          data: { organizationId: orgA, unitId: unitA, date: new Date("2027-02-01"), reservationId: reservationB },
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("makes reservation codes unique per organization only", async () => {
+    await withTenant({ organizationId: orgA }, (tx) =>
+      tx.reservation.create({ data: stay(orgA, propA, unitA, guestA, "CODE1") }),
+    );
+    await expect(
+      withTenant({ organizationId: orgA }, (tx) =>
+        tx.reservation.create({ data: stay(orgA, propA, unitA, guestA, "CODE1") }),
+      ),
+    ).rejects.toThrow();
   });
 });

@@ -28,13 +28,16 @@ model Organization {
   status    String   @default("ACTIVE")
   createdAt DateTime @default(now()) @map("created_at")
 
-  memberships     Membership[]
-  properties      Property[]
-  units           Unit[]
-  inventoryNights InventoryNight[]
-  pricingRules    PricingRule[]
-  dailyRates      DailyRate[]
-  dynamicPricing  DynamicPricing[]
+  memberships       Membership[]
+  properties        Property[]
+  units             Unit[]
+  inventoryNights   InventoryNight[]
+  pricingRules      PricingRule[]
+  dailyRates        DailyRate[]
+  dynamicPricing    DynamicPricing[]
+  guests            Guest[]
+  reservations      Reservation[]
+  reservationGuests ReservationGuest[]
 
   @@map("organization")
 }
@@ -79,6 +82,22 @@ model OtpCode {
 
   @@index([identifier, createdAt])
   @@map("otp_code")
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum BookingSource {
+  DIRECT
+  AIRBNB
+  BOOKING_COM
+  AGODA
+  OTHER
 }
 
 enum PropertyStatus {
@@ -130,6 +149,7 @@ model Property {
   pricingRules   PricingRule[]
   dailyRates     DailyRate[]
   dynamicPricing DynamicPricing?
+  reservations   Reservation[]
 
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
@@ -150,6 +170,7 @@ model Unit {
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   property     Property         @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
   nights       InventoryNight[]
+  reservations Reservation[]
 
   @@unique([organizationId, id])
   @@index([propertyId])
@@ -170,6 +191,7 @@ model InventoryNight {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+  reservation  Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
 
   @@unique([unitId, date])
   @@index([reservationId])
@@ -239,4 +261,84 @@ model DynamicPricing {
 
   @@unique([organizationId, propertyId])
   @@map("dynamic_pricing")
+}
+
+model Guest {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  name           String
+  email          String?
+  phone          String?
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reservations Reservation[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, email])
+  @@index([organizationId, phone])
+  @@map("guest")
+}
+
+model Reservation {
+  id                    String            @id @default(cuid())
+  organizationId        String            @map("organization_id")
+  code                  String
+  propertyId            String            @map("property_id")
+  unitId                String            @map("unit_id")
+  guestId               String            @map("guest_id")
+  checkIn               DateTime          @map("check_in") @db.Date
+  checkOut              DateTime          @map("check_out") @db.Date
+  adults                Int
+  children              Int               @default(0)
+  status                ReservationStatus @default(PENDING)
+  source                BookingSource     @default(DIRECT)
+  currency              String            @default("INR")
+  externalReservationId String?           @map("external_reservation_id")
+  rawData               Json?             @map("raw_data")
+  nightlyRate           Decimal           @default(0) @map("nightly_rate") @db.Decimal(12, 2)
+  nights                Int
+  subtotal              Decimal           @default(0) @db.Decimal(12, 2)
+  cleaningFee           Decimal           @default(0) @map("cleaning_fee") @db.Decimal(12, 2)
+  taxes                 Decimal           @default(0) @db.Decimal(12, 2)
+  discount              Decimal           @default(0) @db.Decimal(12, 2)
+  total                 Decimal           @default(0) @db.Decimal(12, 2)
+  platformFee           Decimal           @default(0) @map("platform_fee") @db.Decimal(12, 2)
+  hostTax               Decimal           @default(0) @map("host_tax") @db.Decimal(12, 2)
+  otherCharges          Decimal           @default(0) @map("other_charges") @db.Decimal(12, 2)
+  hasCustomFinancials   Boolean           @default(false) @map("has_custom_financials")
+  internalNotes         String?           @map("internal_notes")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property           @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: NoAction)
+  unit         Unit               @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: NoAction)
+  guest        Guest              @relation(fields: [organizationId, guestId], references: [organizationId, id], onDelete: NoAction)
+  guests       ReservationGuest[]
+  nightsHeld   InventoryNight[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@unique([organizationId, source, externalReservationId])
+  @@index([propertyId, checkIn])
+  @@map("reservation")
+}
+
+model ReservationGuest {
+  id             String  @id @default(cuid())
+  organizationId String  @map("organization_id")
+  reservationId  String  @map("reservation_id")
+  name           String
+  email          String?
+  phone          String?
+  isPrimary      Boolean @default(false) @map("is_primary")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reservation  Reservation  @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([reservationId])
+  @@map("reservation_guest")
 }

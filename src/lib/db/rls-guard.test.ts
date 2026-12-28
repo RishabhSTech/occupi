@@ -6,10 +6,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const EXPECTED_TENANT_TABLES = [
   "daily_rate",
   "dynamic_pricing",
+  "guest",
   "inventory_night",
   "membership",
   "pricing_rule",
   "property",
+  "reservation",
+  "reservation_guest",
   "unit",
 ];
 const EXPECTED_RLS_TABLES = [...EXPECTED_TENANT_TABLES, "organization"].sort();
