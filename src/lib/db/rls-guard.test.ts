@@ -8,6 +8,7 @@ const EXPECTED_TENANT_TABLES = [
   "calendar_feed",
   "daily_rate",
   "dynamic_pricing",
+  "enquiry",
   "export_token",
   "guest",
   "inventory_night",

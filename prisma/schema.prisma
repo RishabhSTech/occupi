@@ -44,6 +44,7 @@ model Organization {
   reservations      Reservation[]
   calendarFeeds     CalendarFeed[]
   propertyPhotos    PropertyPhoto[]
+  enquiries         Enquiry[]
   mailbox           MailboxConnection?
   processedEmails   ProcessedEmail[]
   aiUsage           AiUsage[]
@@ -167,6 +168,7 @@ model Property {
   dynamicPricing DynamicPricing?
   reservations   Reservation[]
   photos         PropertyPhoto[]
+  enquiries      Enquiry[]
 
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
@@ -188,6 +190,34 @@ model PropertyPhoto {
   @@unique([organizationId, propertyId, position])
   @@unique([organizationId, id])
   @@map("property_photo")
+}
+
+enum EnquiryStatus {
+  NEW
+  HANDLED
+}
+
+model Enquiry {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  propertyId     String        @map("property_id")
+  guestName      String        @map("guest_name")
+  guestPhone     String        @map("guest_phone")
+  guestEmail     String        @default("") @map("guest_email")
+  checkIn        DateTime      @map("check_in") @db.Date
+  checkOut       DateTime      @map("check_out") @db.Date
+  guests         Int
+  message        String        @default("")
+  status         EnquiryStatus @default(NEW)
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, guestPhone, createdAt])
+  @@map("enquiry")
 }
 
 model Unit {
