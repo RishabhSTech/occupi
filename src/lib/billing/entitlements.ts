@@ -1,0 +1,37 @@
+import "server-only";
+import { withTenant } from "@/lib/db/tenant";
+import { type Limits, type PlanId, PLANS } from "./plans";
+
+/** Thrown when an action would go over the organization's plan. Routes turn it into HTTP 402. */
+export class LimitError extends Error {
+  constructor(public readonly limit: keyof Limits | "locked") {
+    super(`Plan limit reached: ${limit}`);
+    this.name = "LimitError";
+  }
+}
+
+export type Entitlements = {
+  plan: PlanId;
+  status: "FREE" | "ACTIVE" | "PAST_DUE" | "CANCELED";
+  limits: Limits;
+  founding: boolean;
+  periodEnd: Date | null;
+};
+
+const DAY = 86_400_000;
+export const PAST_DUE_GRACE_DAYS = 7;
+
+/** What an organization may do right now. The only place a plan turns into limits. */
+export async function getEntitlements(organizationId: string, now: Date = new Date()): Promise<Entitlements> {
+  const sub = await withTenant({ organizationId }, (tx) => tx.subscription.findUnique({ where: { organizationId } }));
+  if (!sub) return { plan: "FREE", status: "FREE", limits: PLANS.FREE.limits, founding: false, periodEnd: null };
+  const end = sub.currentPeriodEnd;
+  let pro = false;
+  if (sub.plan === "PRO") {
+    if (sub.status === "ACTIVE") pro = true;
+    else if (sub.status === "PAST_DUE") pro = !end || now.getTime() - end.getTime() <= PAST_DUE_GRACE_DAYS * DAY;
+    else if (sub.status === "CANCELED") pro = !!end && end.getTime() > now.getTime(); // cancelled at period end: paid time stays
+  }
+  const plan: PlanId = pro ? "PRO" : "FREE";
+  return { plan, status: sub.status, limits: PLANS[plan].limits, founding: sub.founding, periodEnd: end };
+}

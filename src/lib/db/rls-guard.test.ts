@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // forced row-level security (or without updating EXPECTED) fails this suite.
 const EXPECTED_TENANT_TABLES = [
   "ai_usage",
+  "audit_log",
+  "billing_event",
   "calendar_feed",
   "daily_rate",
   "dynamic_pricing",
@@ -12,6 +14,7 @@ const EXPECTED_TENANT_TABLES = [
   "export_token",
   "guest",
   "inventory_night",
+  "invoice",
   "mailbox_connection",
   "membership",
   "pricing_rule",
@@ -20,6 +23,7 @@ const EXPECTED_TENANT_TABLES = [
   "property_photo",
   "reservation",
   "reservation_guest",
+  "subscription",
   "unit",
 ];
 const EXPECTED_RLS_TABLES = [...EXPECTED_TENANT_TABLES, "organization"].sort();

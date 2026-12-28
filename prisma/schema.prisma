@@ -32,6 +32,8 @@ model Organization {
   contactPhone String @default("") @map("contact_phone")
   contactEmail String @default("") @map("contact_email")
   whatsapp     String @default("")
+  gstin        String @default("")
+  billingState String @default("") @map("billing_state")
 
   memberships       Membership[]
   properties        Property[]
@@ -45,6 +47,10 @@ model Organization {
   calendarFeeds     CalendarFeed[]
   propertyPhotos    PropertyPhoto[]
   enquiries         Enquiry[]
+  subscription      Subscription?
+  billingEvents     BillingEvent[]
+  invoices          Invoice[]
+  auditLogs         AuditLog[]
   mailbox           MailboxConnection?
   processedEmails   ProcessedEmail[]
   aiUsage           AiUsage[]
@@ -542,4 +548,84 @@ model AiUsage {
 
   @@unique([organizationId, period])
   @@map("ai_usage")
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+// One per organization. Absent row means the Free plan.
+model Subscription {
+  id                     String             @id @default(cuid())
+  organizationId         String             @unique @map("organization_id")
+  plan                   SubscriptionPlan
+  status                 SubscriptionStatus
+  razorpaySubscriptionId String?            @unique @map("razorpay_subscription_id")
+  currentPeriodEnd       DateTime?          @map("current_period_end")
+  founding               Boolean            @default(false)
+  canceledAt             DateTime?          @map("canceled_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("subscription")
+}
+
+// Webhook events already applied, so a replay does nothing.
+model BillingEvent {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  eventId        String   @map("event_id")
+  type           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, eventId])
+  @@map("billing_event")
+}
+
+model Invoice {
+  id                 String   @id @default(cuid())
+  organizationId     String   @map("organization_id")
+  number             String   @unique
+  financialYear      String   @map("financial_year")
+  baseAmountPaise    Int      @map("base_amount_paise")
+  cgstPaise          Int      @map("cgst_paise")
+  sgstPaise          Int      @map("sgst_paise")
+  igstPaise          Int      @map("igst_paise")
+  totalPaise         Int      @map("total_paise")
+  razorpayPaymentId  String   @map("razorpay_payment_id")
+  buyerName          String   @map("buyer_name")
+  buyerGstin         String   @default("") @map("buyer_gstin")
+  buyerState         String   @default("") @map("buyer_state")
+  issuedAt           DateTime @map("issued_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, razorpayPaymentId])
+  @@index([organizationId, issuedAt])
+  @@map("invoice")
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  actor          String
+  action         String
+  detail         Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("audit_log")
 }
