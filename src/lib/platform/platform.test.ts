@@ -116,7 +116,7 @@ describe("listOrganizations", () => {
   it("returns counts and plan only, never guest or reservation data", async () => {
     const rows = await listOrganizations(ADMIN);
     const mine = rows.find((r) => r.id === free.organizationId)!;
-    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "founding", "id", "members", "name", "plan", "planStatus", "properties", "slug", "status"]);
+    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "founding", "id", "members", "name", "plan", "planStatus", "properties", "referralCredited", "referredBy", "slug", "status"]);
     expect(mine).toMatchObject({ plan: "PRO", members: 1, properties: 0 });
     await expect(listOrganizations("owner@host.test")).rejects.toThrow(/platform admin/i);
   });

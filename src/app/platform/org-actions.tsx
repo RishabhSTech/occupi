@@ -8,7 +8,7 @@ async function call(path: string, method: string, body: unknown): Promise<string
   return ((await res.json().catch(() => null)) as { message?: string; error?: string } | null)?.message ?? "Failed";
 }
 
-export function OrgActions({ id, status, plan, founding }: { id: string; status: string; plan: string; founding: boolean }) {
+export function OrgActions({ id, status, plan, founding, canGrantReferral }: { id: string; status: string; plan: string; founding: boolean; canGrantReferral: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [amount, setAmount] = useState("999");
@@ -36,6 +36,7 @@ export function OrgActions({ id, status, plan, founding }: { id: string; status:
       <div className="flex flex-wrap gap-2">
         {plan === "PRO" && <button className="rounded border px-3 py-1" onClick={() => confirm("End paid time now? Extra properties get locked.") && patch({ plan: "FREE" })}>Move to Free</button>}
         <button className="rounded border px-3 py-1" onClick={() => patch({ founding: !founding })}>{founding ? "Remove founding" : "Mark founding"}</button>
+        {canGrantReferral && <button className="rounded border px-3 py-1" onClick={() => confirm("Give the referring business one free month of Pro?") && run(() => call(`/api/platform/organizations/${id}/referral`, "POST", {}))}>Grant referral month</button>}
         {status === "ACTIVE" ? (
           <button className="rounded border px-3 py-1" onClick={() => { const reason = prompt("Reason for suspending (saved in the audit log)"); if (reason) patch({ status: "SUSPENDED", reason }); }}>Suspend</button>
         ) : (

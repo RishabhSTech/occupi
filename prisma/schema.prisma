@@ -34,6 +34,8 @@ model Organization {
   whatsapp     String @default("")
   gstin        String @default("")
   billingState String @default("") @map("billing_state")
+  referralCode String @unique @default(dbgenerated("upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8))")) @map("referral_code")
+  referredById String? @map("referred_by_id")
 
   memberships       Membership[]
   properties        Property[]
@@ -627,4 +629,16 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@map("audit_log")
+}
+
+// One month of Pro earned per referred organization. Written only by platform admins; no tenant policy.
+model ReferralCredit {
+  id         String   @id @default(cuid())
+  referrerId String   @map("referrer_id")
+  referredId String   @unique @map("referred_id")
+  months     Int      @default(1)
+  grantedBy  String   @map("granted_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("referral_credit")
 }

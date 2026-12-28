@@ -25,7 +25,8 @@ export default async function PlatformPage() {
                 {o.founding && <Badge tone="warning">founding</Badge>}
                 <span className="text-muted-foreground">{o.properties} properties · {o.members} members · {o.emailsThisMonth} emails this month</span>
               </p>
-              <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} />
+              {o.referredBy && <p className="mt-1 text-sm text-muted-foreground">Referred by {o.referredBy}{o.referralCredited ? " (month granted)" : ""}</p>}
+              <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} canGrantReferral={!!o.referredBy && !o.referralCredited} />
             </li>
           ))}
         </ul>

@@ -18,6 +18,7 @@ export async function createOrganization(input: {
   userId: string;
   name: string;
   slug: string;
+  referralCode?: string;
 }): Promise<CreateOrganizationResult> {
   const name = input.name.trim();
   if (!name) return { ok: false, reason: "NAME_EMPTY" };
@@ -28,7 +29,12 @@ export async function createOrganization(input: {
   const organizationId = randomUUID();
   try {
     await withTenant({ userId: input.userId, organizationId }, async (tx) => {
-      await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name } });
+      let referredById: string | null = null;
+      if (input.referralCode && /^[A-Za-z0-9]{6,12}$/.test(input.referralCode)) {
+        const [row] = await tx.$queryRaw<{ id: string | null }[]>`select referrer_for(${input.referralCode}, ${input.userId}) as id`;
+        referredById = row?.id ?? null;
+      }
+      await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name, referredById } });
       await tx.membership.create({ data: { organizationId, userId: input.userId, role: "OWNER" } });
     });
   } catch (error) {
