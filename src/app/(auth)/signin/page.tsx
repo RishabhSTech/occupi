@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Field } from "@/components/ui/field";
 
-const primary = "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50";
+const primary = "btn btn-primary btn-lg w-full";
 
 export default function SignInPage() {
   const [email, setEmail] = useState("");
@@ -24,7 +24,7 @@ export default function SignInPage() {
     const res = await post("/api/auth/otp/request", { email });
     setBusy(false);
     if (res.ok) setStep("code");
-    else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : "Enter a valid email address.");
+    else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : res.data.error ? "Enter a valid email address." : "We could not send the code. Try again in a few minutes.");
   }
 
   async function verify(event: React.FormEvent) {
@@ -43,24 +43,24 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold">Sign in or start free</h1>
-        <p className="mt-1 text-sm text-muted-foreground">We email you a 6-digit code. No password to remember.</p>
+        <h1 className="text-3xl">{step === "email" ? "Sign in or start free" : "Check your email"}</h1>
+        <p className="mt-1.5 text-muted-foreground">{step === "email" ? "We email you a 6-digit code. There is no password to remember." : `We sent a 6-digit code to ${email}.`}</p>
       </div>
       {step === "email" ? (
-        <form onSubmit={sendCode} className="flex flex-col gap-3">
+        <form onSubmit={sendCode} className="flex flex-col gap-4">
           <Field id="email" label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Sending..." : "Send code"}</button>
         </form>
       ) : (
-        <form onSubmit={verify} className="flex flex-col gap-3">
-          <Field id="code" label={`6-digit code sent to ${email}`} inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value)} />
+        <form onSubmit={verify} className="flex flex-col gap-4">
+          <Field id="code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Checking..." : "Continue"}</button>
-          <button type="button" className="text-sm underline" onClick={() => { setStep("email"); setCode(""); }}>Use a different email</button>
+          <button type="button" className="link min-h-11 self-center" onClick={() => { setStep("email"); setCode(""); }}>Use a different email</button>
         </form>
       )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </div>
   );
 }

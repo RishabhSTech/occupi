@@ -25,35 +25,41 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
     setStep("done");
   }
 
-  const btn = "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50";
+  const steps = (at: number) => (
+    <div>
+      <p className="font-semibold text-primary">Step {at} of 3</p>
+      <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={at} className="mt-2 flex gap-1.5">
+        {[1, 2, 3].map((n) => <span key={n} className={`h-2 flex-1 rounded-full ${n <= at ? "bg-primary" : "bg-secondary"}`} />)}
+      </div>
+    </div>
+  );
   if (step === "done") {
     return (
-      <div className="mx-auto flex max-w-lg flex-col gap-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Step 3 of 3</p>
-        <h1 className="text-2xl font-semibold">{businessName} is set up</h1>
-        <p className="text-sm text-muted-foreground">Your property is saved as a draft. Add photos and make it live, and it appears on your booking site:</p>
-        <p className="break-all rounded-lg border border-border bg-card p-3 text-sm font-medium">{siteUrl}</p>
-        <Link href="/admin/properties" className={btn}>Add photos and go live</Link>
-        <Link href="/admin" className="text-center text-sm underline">Go to Today</Link>
+      <div className="panel mx-auto flex max-w-xl flex-col gap-4 p-6 sm:p-8">
+        {steps(3)}
+        <h1 className="text-3xl">{businessName} is set up</h1>
+        <p className="text-muted-foreground">Your home is saved as a draft. Add photos and make it live, and it appears on your booking site:</p>
+        <p className="rounded-xl bg-mist px-4 py-3 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
+        <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos and go live</Link>
+        <Link href="/admin" className="link self-center">Go to Today</Link>
       </div>
     );
   }
   return (
-    <form onSubmit={add} className="mx-auto flex max-w-lg flex-col gap-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Step 2 of 3</p>
-      <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={2} className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full w-2/3 bg-primary" /></div>
-      <h1 className="text-2xl font-semibold">Add your first property</h1>
-      <p className="text-sm text-muted-foreground">Just the basics. You can change anything later.</p>
-      <Field id="name" name="name" label="Property name" required />
+    <form onSubmit={add} className="panel mx-auto flex max-w-xl flex-col gap-4 p-6 sm:p-8">
+      {steps(2)}
+      <h1 className="text-3xl">Add your first home</h1>
+      <p className="text-muted-foreground">Just the basics. You can change them later.</p>
+      <Field id="name" name="name" label="Name of the home" required />
       <div className="grid grid-cols-2 gap-3">
         <Field id="city" name="city" label="City" required />
         <Field id="state" name="state" label="State" required />
       </div>
-      <Field id="basePrice" name="basePrice" label="Price per night (Rs)" type="number" min={1} required />
-      {limit && <p role="alert" className="text-sm text-destructive">Your plan allows no more properties. <Link className="underline" href="/admin/billing">See plans</Link></p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <button type="submit" disabled={busy} className={btn}>{busy ? "Saving..." : "Save property"}</button>
-      <Link href="/admin" className="text-center text-sm underline">Skip for now</Link>
+      <Field id="basePrice" name="basePrice" label="Price per night (₹)" type="number" min={1} required />
+      {limit && <p role="alert" className="font-medium text-destructive">Your plan allows no more homes. <Link className="link" href="/admin/billing">See plans</Link></p>}
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
+      <button type="submit" disabled={busy} className="btn btn-primary btn-lg">{busy ? "Saving..." : "Save home"}</button>
+      <Link href="/admin" className="link self-center">Skip for now</Link>
     </form>
   );
 }

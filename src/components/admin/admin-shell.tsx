@@ -1,6 +1,7 @@
 import type { MembershipRole } from "@prisma/client";
 import { CalendarDays, CreditCard, Globe, Home, Inbox, type LucideIcon, Menu, Share2, Ticket, Building2 } from "lucide-react";
 import Link from "next/link";
+import { OccupiMark, Wordmark } from "@/components/site/occupi-mark";
 import { cn } from "@/lib/utils";
 import { type NavItem, navItemsFor } from "./nav-items";
 
@@ -10,7 +11,7 @@ const ICONS: Record<NavItem["icon"], LucideIcon> = {
 
 const isCurrent = (href: string, pathname: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
 
-function NavLink({ item, pathname, compact }: { item: NavItem; pathname: string; compact?: boolean }) {
+function NavLink({ item, pathname, compact, deep }: { item: NavItem; pathname: string; compact?: boolean; deep?: boolean }) {
   const Icon = ICONS[item.icon];
   const current = isCurrent(item.href, pathname);
   return (
@@ -18,12 +19,14 @@ function NavLink({ item, pathname, compact }: { item: NavItem; pathname: string;
       href={item.href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
-        compact && "flex-col justify-center gap-0.5 px-1 text-xs",
-        current ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        "flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium",
+        compact && "min-h-15 flex-col justify-center gap-1 rounded-none px-1 text-xs",
+        deep
+          ? current ? "bg-marigold font-semibold text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
+          : current ? (compact ? "font-bold text-primary shadow-[inset_0_3px_0_var(--primary)]" : "bg-mist font-semibold text-primary") : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
-      <Icon className="size-5" aria-hidden />
+      <Icon className="size-5 shrink-0" aria-hidden />
       <span>{item.label}</span>
     </Link>
   );
@@ -35,26 +38,34 @@ export function AdminShell({ orgName, role, pathname, children }: { orgName: str
   const quick = items.filter((i) => i.mobile);
   const more = items.filter((i) => !i.mobile);
   return (
-    <div className="admin-theme min-h-screen lg:flex">
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-card p-4 lg:block">
-        <p className="mb-4 truncate px-3 text-sm font-semibold">{orgName}</p>
-        <nav aria-label="Main" className="flex flex-col gap-1">
-          {items.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
-        </nav>
+    <div className="oc-theme min-h-screen !bg-[#f6f9f7] lg:flex">
+      <aside className="on-deep hidden w-64 shrink-0 bg-deep p-4 text-white lg:block">
+        <div className="sticky top-4">
+          <div className="px-2">
+            <Wordmark />
+          </div>
+          <p className="mt-5 mb-3 truncate rounded-[10px] border border-white/15 px-3 py-2 font-semibold">{orgName}</p>
+          <nav aria-label="Main" className="flex flex-col gap-1">
+            {items.map((i) => <NavLink key={i.href} item={i} pathname={pathname} deep />)}
+          </nav>
+        </div>
       </aside>
       <div className="min-w-0 flex-1 pb-20 lg:pb-0">
-        <p className="border-b border-border bg-card px-4 py-3 text-sm font-semibold lg:hidden">{orgName}</p>
-        <main className="mx-auto max-w-6xl p-4 sm:p-6">{children}</main>
+        <p className="flex items-center gap-2.5 border-b border-border bg-white px-4 py-3 font-semibold lg:hidden">
+          <OccupiMark className="size-7" />
+          <span className="truncate">{orgName}</span>
+        </p>
+        <main className="mx-auto max-w-6xl p-4 sm:p-8">{children}</main>
       </div>
-      <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-card lg:hidden">
+      <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-border bg-white lg:hidden">
         {quick.map((i) => <NavLink key={i.href} item={i} pathname={pathname} compact />)}
         {more.length > 0 && (
           <details className="relative">
-            <summary className="flex min-h-14 cursor-pointer list-none flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted-foreground">
+            <summary className="flex min-h-15 cursor-pointer list-none flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
               <Menu className="size-5" aria-hidden />
               <span>More</span>
             </summary>
-            <div className="absolute bottom-full right-0 mb-2 flex w-56 flex-col gap-1 rounded-xl border border-border bg-card p-2 shadow-lg">
+            <div className="absolute right-2 bottom-full mb-2 flex w-60 flex-col gap-1 rounded-2xl border border-border bg-white p-2 shadow-xl">
               {more.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
             </div>
           </details>

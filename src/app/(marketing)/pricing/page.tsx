@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Faq } from "@/components/marketing/faq";
+import { Faq, type Question } from "@/components/marketing/faq";
+import { FinalCta } from "@/components/marketing/final-cta";
 import { Plans } from "@/components/marketing/plans";
+import { SavingsCalculator } from "@/components/marketing/savings-calculator";
 import { PLANS } from "@/lib/billing/plans";
 import { foundingSeatsLeft } from "@/lib/platform/founding";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Pricing | Occupi", description: "Free for one property. Pro for hosts with more. 0% commission on direct bookings." };
+export const metadata: Metadata = { title: "Pricing", description: "Free for one property. Pro for hosts with more. 0% commission on direct bookings.", alternates: { canonical: "/pricing" } };
 
 const f = PLANS.FREE.limits;
 const p = PLANS.PRO.limits;
@@ -13,32 +15,59 @@ const yes = (v: boolean) => (v ? "Yes" : "No");
 const ROWS: [string, string, string][] = [
   ["Properties", String(f.properties), String(p.properties)],
   ["Booking emails read per month", String(f.aiEmailsPerMonth), p.aiEmailsPerMonth.toLocaleString("en-IN")],
-  ["Team members", String(f.teamMembers), String(p.teamMembers)],
-  ["Owner portal", yes(f.ownerPortal), yes(p.ownerPortal)],
+  ["Calendar and Today screen", "Yes", "Yes"],
+  ["Two-way calendar links", "Yes", "Yes"],
+  ["Your own booking site", "Yes", "Yes"],
   ["Remove the Occupi badge", yes(f.removeBadge), yes(p.removeBadge)],
   ["Commission on direct bookings", "0%", "0%"],
+];
+
+const QUESTIONS: Question[] = [
+  ["Is GST included?", "No. Pro prices are shown before 18% GST, and every payment comes with a GST invoice."],
+  ["How do I pay for Pro?", "Ask from your billing page. Our team confirms your payment and switches you to Pro. There is no online checkout yet."],
+  ["What happens if I go back to Free?", "Nothing is deleted. Homes above the Free limit are hidden from your public site, while their calendars and bookings keep working."],
+  ["What counts as a booking email?", "One email from Airbnb, Booking.com or Agoda that Occupi reads. The billing page shows how many you have used this month."],
+  ["Do you take a cut of direct bookings?", "No, on either plan."],
 ];
 
 export default async function PricingPage() {
   const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
   return (
     <>
-      <div className="mx-auto max-w-3xl px-4 pt-14 text-center">
-        <h1 className="text-4xl font-semibold">Pricing</h1>
-        <p className="mt-3 text-lg text-muted-foreground">Start free. Upgrade when you add more homes.</p>
+      <div className="bg-mist">
+        <div className="wrap pt-14 pb-10 sm:pt-20">
+          <h1 className="max-w-[18ch] text-4xl sm:text-6xl">One price a month, however many guests you host</h1>
+          <p className="mt-5 max-w-xl text-lg">Free for your first home. Pro when you add more. Occupi never takes a share of what a guest pays you.</p>
+        </div>
       </div>
-      <Plans seatsLeft={seats} />
-      <section aria-labelledby="cmp" className="mx-auto max-w-3xl px-4 py-6">
-        <h2 id="cmp" className="text-xl font-semibold">Compare plans</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead><tr className="border-b border-border text-left"><th scope="col" className="p-3">Feature</th><th scope="col" className="p-3">Free</th><th scope="col" className="p-3">Pro</th></tr></thead>
-            <tbody>{ROWS.map(([k, a, b]) => <tr key={k} className="border-b border-border last:border-0"><th scope="row" className="p-3 text-left font-normal">{k}</th><td className="p-3">{a}</td><td className="p-3">{b}</td></tr>)}</tbody>
+      <Plans seatsLeft={seats} heading={false} />
+      <section aria-labelledby="cmp" className="wrap pb-16">
+        <h2 id="cmp" className="text-2xl sm:text-3xl">Plans side by side</h2>
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm sm:text-base">
+            <thead>
+              <tr className="border-b-2 border-ink">
+                <th scope="col" className="py-3 pr-3 font-semibold">What you get</th>
+                <th scope="col" className="w-16 py-3 pr-2 font-semibold sm:w-32">Free</th>
+                <th scope="col" className="w-16 py-3 font-semibold text-primary sm:w-32">Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ROWS.map(([k, a, b]) => (
+                <tr key={k} className="border-b border-border">
+                  <th scope="row" className="py-3.5 pr-3 font-normal">{k}</th>
+                  <td className="py-3.5 tabular-nums">{a}</td>
+                  <td className="py-3.5 font-semibold tabular-nums">{b}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Prices exclude GST (18%).</p>
+        <p className="mt-3 text-sm text-muted-foreground">Prices exclude GST (18%).</p>
       </section>
-      <Faq />
+      <SavingsCalculator />
+      <Faq questions={QUESTIONS} title="Pricing questions" />
+      <FinalCta />
     </>
   );
 }

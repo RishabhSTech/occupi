@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { helpBySlug, HELP_ARTICLES } from "@/lib/marketing/help";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+export const generateStaticParams = () => HELP_ARTICLES.map((a) => ({ slug: a.slug }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const article = helpBySlug((await params).slug);
+  return article ? { title: article.title, description: article.intro, alternates: { canonical: `/help/${article.slug}` } } : {};
+}
+
+export default async function HelpArticlePage({ params }: Props) {
+  const article = helpBySlug((await params).slug);
+  if (!article) notFound();
+  return (
+    <div className="wrap grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <article className="max-w-2xl">
+        <p>
+          <Link href="/help" className="link">Help centre</Link>
+        </p>
+        <h1 className="mt-4 text-3xl sm:text-5xl">{article.title}</h1>
+        <p className="mt-4 text-lg text-muted-foreground">{article.intro}</p>
+        <ol className="mt-10">
+          {article.steps.map((s, i) => (
+            <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-4 border-t border-border py-6">
+              <span aria-hidden className="grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">{i + 1}</span>
+              <div>
+                <h2 className="text-xl">{s.title}</h2>
+                <p className="mt-2 leading-relaxed">{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {article.notes.length > 0 && (
+          <div className="mt-4 rounded-2xl bg-[#fdf0c9] p-6">
+            <h2 className="text-xl">Good to know</h2>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">{article.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          </div>
+        )}
+      </article>
+      <nav aria-label="More help" className="lg:pt-16">
+        <h2 className="text-lg">More guides</h2>
+        <ul className="mt-3">
+          {HELP_ARTICLES.filter((a) => a.slug !== article.slug).map((a) => (
+            <li key={a.slug} className="border-t border-border">
+              <Link href={`/help/${a.slug}`} className="flex min-h-12 items-center font-medium hover:text-primary">{a.title}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}

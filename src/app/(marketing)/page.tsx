@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { CalendarDemo } from "@/components/marketing/calendar-demo";
+import { BookingSiteDemo } from "@/components/marketing/booking-site-demo";
 import { Compare } from "@/components/marketing/compare";
 import { Faq } from "@/components/marketing/faq";
-import { Features } from "@/components/marketing/features";
+import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { Plans } from "@/components/marketing/plans";
+import { ProductTour } from "@/components/marketing/product-tour";
 import { SavingsCalculator } from "@/components/marketing/savings-calculator";
+import { Story } from "@/components/marketing/story";
 import { foundingSeatsLeft } from "@/lib/platform/founding";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
-  title: "Occupi: run your stays like a big brand",
-  description: "Bookings from your email, dates blocked on every channel, your own booking site. Free for one property.",
-  openGraph: { title: "Occupi", description: "Run your stays like a big brand." },
+  title: { absolute: "Occupi: bookings from your email, one calendar, your own booking site" },
+  description: "Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. Free for one property.",
+  alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
@@ -21,13 +23,19 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <CalendarDemo />
-      <HowItWorks />
       <Compare />
-      <Features />
+      <ProductTour />
+      <section aria-label="Booking website" className="border-y border-border">
+        <div className="wrap py-16 sm:py-24">
+          <BookingSiteDemo />
+        </div>
+      </section>
+      <HowItWorks />
       <SavingsCalculator />
+      <Story />
       <Plans seatsLeft={seats} />
       <Faq />
+      <FinalCta />
     </>
   );
 }

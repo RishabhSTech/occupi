@@ -12,13 +12,14 @@ export default async function PlatformPage() {
   if (!email) notFound();
   const orgs = await listOrganizations(email);
   return (
-    <div className="admin-theme min-h-screen">
-      <div className="mx-auto max-w-5xl p-4 sm:p-6">
+    <div className="oc-theme min-h-screen !bg-[#f6f9f7]">
+      <div className="mx-auto max-w-5xl p-4 sm:p-8">
         <PageHeader title="Platform admin" description={`Signed in as ${email}. Every change here is audit-logged.`} />
-        <ul className="flex flex-col gap-3">
+        {orgs.length === 0 && <p className="text-muted-foreground">No businesses yet.</p>}
+        <ul className="mt-4 flex flex-col gap-3">
           {orgs.map((o) => (
-            <li key={o.id} className="rounded-xl border border-border bg-card p-4">
-              <p className="font-medium">{o.name} <span className="font-normal text-muted-foreground">({o.slug})</span></p>
+            <li key={o.id} className="panel p-5">
+              <p className="font-heading text-xl font-semibold">{o.name} <span className="font-normal text-muted-foreground">({o.slug})</span></p>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
                 <Badge tone={o.status === "ACTIVE" ? "success" : "danger"}>{o.status.toLowerCase()}</Badge>
                 <Badge tone={o.plan === "PRO" ? "info" : "neutral"}>{o.plan}</Badge>

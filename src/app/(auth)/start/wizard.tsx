@@ -49,18 +49,22 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
 
   const problem = check && check.slug === slug.trim().toLowerCase() ? MESSAGE[check.status] : null;
   return (
-    <form onSubmit={create} className="flex flex-col gap-4">
+    <form onSubmit={create} className="flex flex-col gap-5">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Step 1 of 3</p>
-        <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={1} className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full w-1/3 bg-primary" /></div>
-        <h1 className="mt-4 text-2xl font-semibold">Name your business</h1>
-        <p className="mt-1 text-sm text-muted-foreground">This is what guests see on your booking site.</p>
+        <p className="font-semibold text-primary">Step 1 of 3</p>
+        <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={1} className="mt-2 flex gap-1.5">
+          <span className="h-2 flex-1 rounded-full bg-primary" />
+          <span className="h-2 flex-1 rounded-full bg-secondary" />
+          <span className="h-2 flex-1 rounded-full bg-secondary" />
+        </div>
+        <h1 className="mt-5 text-3xl">Name your business</h1>
+        <p className="mt-1.5 text-muted-foreground">Guests see this on your booking site.</p>
       </div>
-      <Field id="name" label="Business name" required value={name} onChange={(e) => onName(e.target.value)} placeholder="Lime Kraft Home Stays" />
-      <Field id="slug" label="Your address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={slug ? `Guests will visit ${slug.trim().toLowerCase()}.${root}` : undefined} placeholder="lime-kraft" />
-      {check?.status === "AVAILABLE" && check.slug === slug.trim().toLowerCase() && <p className="text-sm text-primary">That address is free.</p>}
-      <button type="submit" disabled={busy || !name.trim() || !slug.trim() || !!problem} className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Creating..." : "Create my site"}</button>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <Field id="name" label="Business name" required value={name} onChange={(e) => onName(e.target.value)} placeholder="Palm Court Stays" />
+      <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={slug ? `Guests will visit ${slug.trim().toLowerCase()}.${root}` : "Letters, numbers and hyphens."} placeholder="palm-court" />
+      {check?.status === "AVAILABLE" && check.slug === slug.trim().toLowerCase() && <p role="status" className="-mt-3 font-semibold text-primary">That address is free.</p>}
+      <button type="submit" disabled={busy || !name.trim() || !slug.trim() || !!problem} className="btn btn-primary btn-lg">{busy ? "Creating..." : "Create my site"}</button>
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </form>
   );
 }

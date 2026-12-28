@@ -1,7 +1,9 @@
 "use client";
 
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Field, TextAreaField } from "@/components/ui/field";
 
 type Photo = { id: string; url: string; alt: string };
 type Details = { tagline: string; amenities: string[]; houseRules: string; cancellationPolicy: string };
@@ -9,7 +11,6 @@ type Details = { tagline: string; amenities: string[]; houseRules: string; cance
 export function ListingEditor({ propertyId, photos, details }: { propertyId: string; photos: Photo[]; details: Details }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
-  const input = "rounded border px-2 py-1";
 
   async function addPhoto(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,37 +49,47 @@ export function ListingEditor({ propertyId, photos, details }: { propertyId: str
   }
 
   return (
-    <div className="mt-4 flex flex-col gap-6">
-      <section>
-        <h2 className="text-lg font-medium">Photos ({photos.length}/12)</h2>
-        <ul className="mt-2 flex flex-col gap-2">
-          {photos.map((p, i) => (
-            <li key={p.id} className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={p.alt} className="h-12 w-16 rounded object-cover" />
-              <span className="flex-1 truncate">{p.alt || p.url}</span>
-              <button type="button" onClick={() => void move(i, -1)} className="rounded border px-2" aria-label="Move up">↑</button>
-              <button type="button" onClick={() => void move(i, 1)} className="rounded border px-2" aria-label="Move down">↓</button>
-              <button type="button" onClick={() => void removePhoto(p.id)} className="rounded border px-2">Remove</button>
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={(e) => void addPhoto(e)} className="mt-3 flex flex-col gap-2">
-          <input name="url" required type="url" placeholder="https://… link to a photo" className={input} />
-          <input name="alt" maxLength={120} placeholder="Short description (optional)" className={input} />
-          <button type="submit" className="self-start rounded border px-3 py-1">Add photo</button>
+    <div className="flex flex-col gap-5">
+      <section className="panel p-5 sm:p-6" aria-labelledby="photos-title">
+        <h2 id="photos-title" className="text-xl">Photos ({photos.length} of 12)</h2>
+        <p className="mt-1 text-muted-foreground">The first photo is the cover. Paste links that start with https.</p>
+        {photos.length > 0 && (
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {photos.map((p, i) => (
+              <li key={p.id} className="overflow-hidden rounded-xl border border-border">
+                <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={p.alt} className="aspect-[4/3] w-full bg-muted object-cover" />
+                  {i === 0 && <span className="absolute top-2 left-2 rounded-md bg-marigold px-2 py-0.5 text-xs font-bold text-ink">Cover</span>}
+                </div>
+                <div className="flex items-center gap-1 p-2">
+                  <span className="min-w-0 flex-1 truncate px-1 text-sm">{p.alt || "No description"}</span>
+                  <button type="button" onClick={() => void move(i, -1)} disabled={i === 0} className="btn btn-secondary btn-sm" aria-label={`Move photo ${i + 1} earlier`}><ArrowUp className="size-4" aria-hidden /></button>
+                  <button type="button" onClick={() => void move(i, 1)} disabled={i === photos.length - 1} className="btn btn-secondary btn-sm" aria-label={`Move photo ${i + 1} later`}><ArrowDown className="size-4" aria-hidden /></button>
+                  <button type="button" onClick={() => void removePhoto(p.id)} className="btn btn-danger btn-sm">Remove</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form onSubmit={(e) => void addPhoto(e)} className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
+          <Field id="photo-url" name="url" label="Photo link" required type="url" placeholder="https://" />
+          <Field id="photo-alt" name="alt" label="What it shows (optional)" maxLength={120} />
+          <button type="submit" className="btn btn-secondary">Add photo</button>
         </form>
       </section>
 
-      <form onSubmit={(e) => void saveDetails(e)} className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">Listing details</h2>
-        <label className="flex flex-col">Tagline<input name="tagline" defaultValue={details.tagline} maxLength={120} className={input} /></label>
-        <label className="flex flex-col">Amenities (one per line)<textarea name="amenities" rows={6} defaultValue={details.amenities.join("\n")} className={input} /></label>
-        <label className="flex flex-col">House rules<textarea name="houseRules" rows={4} defaultValue={details.houseRules} maxLength={2000} className={input} /></label>
-        <label className="flex flex-col">Cancellation policy<textarea name="cancellationPolicy" rows={4} defaultValue={details.cancellationPolicy} maxLength={2000} className={input} /></label>
-        <button type="submit" className="self-start rounded border px-3 py-1">Save details</button>
+      <form onSubmit={(e) => void saveDetails(e)} className="panel flex flex-col gap-4 p-5 sm:p-6">
+        <h2 className="text-xl">Listing details</h2>
+        <Field id="tagline" name="tagline" label="Tagline" hint="One line under the name." defaultValue={details.tagline} maxLength={120} />
+        <TextAreaField id="amenities" name="amenities" label="What the place offers" hint="One per line." rows={6} defaultValue={details.amenities.join("\n")} />
+        <TextAreaField id="houseRules" name="houseRules" label="House rules" rows={4} defaultValue={details.houseRules} maxLength={2000} />
+        <TextAreaField id="cancellationPolicy" name="cancellationPolicy" label="Cancellation policy" rows={4} defaultValue={details.cancellationPolicy} maxLength={2000} />
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className="btn btn-primary">Save details</button>
+        </div>
       </form>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="sticky bottom-24 self-start rounded-xl bg-ink px-4 py-2 font-medium text-white lg:bottom-4">{message}</p>}
     </div>
   );
 }

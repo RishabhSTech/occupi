@@ -12,12 +12,11 @@ export function ReservationActions({ id, status }: { id: string; status: string 
     if (res.ok) return router.refresh();
     setError("Could not do that. Try again.");
   }
-  const btn = "inline-flex h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:bg-muted";
   return (
     <div className="flex flex-wrap gap-2">
-      {status === "PENDING" && <button className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground" onClick={() => act("confirm")}>Confirm</button>}
-      {(status === "PENDING" || status === "CONFIRMED") && <button className={btn} onClick={() => act("cancel")}>Cancel booking</button>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {status === "PENDING" && <button className="btn btn-primary" onClick={() => act("confirm")}>Confirm</button>}
+      {(status === "PENDING" || status === "CONFIRMED") && <button className="btn btn-danger" onClick={() => act("cancel")}>Cancel booking</button>}
+      {error && <p role="alert" className="w-full font-medium text-destructive">{error}</p>}
     </div>
   );
 }

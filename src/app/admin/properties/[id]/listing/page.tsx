@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can, NotFoundError } from "@/lib/auth/permissions";
 import { listPhotos } from "@/lib/property/photos";
@@ -20,8 +22,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
   return (
-    <div className="max-w-2xl">
-      <h1 className="mb-4 text-2xl font-semibold">{property.name}: listing</h1>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <p>
+        <Link className="link" href="/admin/properties">All properties</Link>
+      </p>
+      <PageHeader title={property.name} description="Photos and details guests see on your booking site." />
       <ListingEditor
         propertyId={id}
         photos={photos.map((p) => ({ id: p.id, url: p.url, alt: p.alt }))}

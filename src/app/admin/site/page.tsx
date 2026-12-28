@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
+import { formatDateShort } from "@/lib/format";
 import { listProperties } from "@/lib/property/properties";
 import { listEnquiries } from "@/lib/site/enquiry";
 import { getBranding } from "@/lib/tenancy/branding";
@@ -25,35 +27,42 @@ export default async function SitePage() {
   ]);
   const canEdit = can(m.role, "property:write");
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Your booking site" description="Guests see it at this address." actions={<a className="inline-flex h-11 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium" href={url}>Open site</a>} />
-      <Card>
-        <CardTitle>New enquiries</CardTitle>
-        <div className="mt-3">
-          {enquiries.length === 0 ? <EmptyState message="No new enquiries." /> : (
-            <ul className="flex flex-col gap-2">
-              {enquiries.map((e) => (
-                <li key={e.id} className="rounded-lg border border-border p-3">
-                  <p className="font-medium">{e.guestName} · {e.guestPhone}{e.guestEmail && ` · ${e.guestEmail}`}</p>
-                  <p className="text-sm">{e.propertyName}: {e.checkIn} to {e.checkOut}, {e.guests} guest(s)</p>
-                  {e.message && <p className="whitespace-pre-line text-sm text-muted-foreground">{e.message}</p>}
+    <div className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Your booking site" description={url.replace(/^https?:\/\//, "")} actions={<a className="btn btn-secondary" href={url}>Open site <ExternalLink className="size-4" aria-hidden /></a>} />
+      <section aria-labelledby="requests" className="flex flex-col gap-3">
+        <h2 id="requests" className="text-xl">New requests</h2>
+        {enquiries.length === 0 ? <EmptyState message="No new requests. When a guest asks to book on your site, it appears here." action={{ href: "/admin/share", label: "Share your site" }} /> : (
+          <ul className="flex flex-col gap-3">
+            {enquiries.map((e) => (
+              <li key={e.id} className="panel border-l-4 !border-l-marigold p-5">
+                <p className="text-lg font-semibold">{e.guestName}</p>
+                <p>{e.propertyName}, {formatDateShort(e.checkIn)} to {formatDateShort(e.checkOut)}, {e.guests} guest{e.guests === 1 ? "" : "s"}</p>
+                <p className="text-muted-foreground">
+                  <a className="link" href={`tel:${e.guestPhone}`}>{e.guestPhone}</a>
+                  {e.guestEmail && <>, {e.guestEmail}</>}
+                </p>
+                {e.message && <p className="mt-2 rounded-xl bg-mist p-3 whitespace-pre-line">{e.message}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link className="btn btn-primary" href={`/admin/reservations/new?propertyId=${e.propertyId}&checkIn=${e.checkIn}&checkOut=${e.checkOut}`}>Add a booking</Link>
                   <HandledButton id={e.id} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </Card>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <Card>
-        <CardTitle>Listings</CardTitle>
-        <ul className="mt-2 divide-y divide-border">
-          {properties.map((p) => (
-            <li key={p.id} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-              <span>{p.name} <Badge>{p.status.toLowerCase()}</Badge></span>
-              {canEdit && <Link className="underline" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
-            </li>
-          ))}
-        </ul>
+        <CardTitle>Homes on the site</CardTitle>
+        {properties.length === 0 ? <p className="mt-2 text-muted-foreground">No homes yet. <Link className="link" href="/admin/properties">Add one</Link>.</p> : (
+          <ul className="mt-3 divide-y divide-border">
+            {properties.map((p) => (
+              <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-3 py-2">
+                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" ? "success" : "warning"}>{p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
+                {canEdit && <Link className="link" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
       {canEdit && (
         <Card>

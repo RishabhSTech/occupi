@@ -1,10 +1,19 @@
-/** The small Occupi logo mark: a rounded tile with a door-and-roof glyph. */
+/** The Occupi mark: a house with its door lit. */
 export function OccupiMark({ className = "size-5" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <rect width="24" height="24" rx="6" fill="#0e1420" />
-      <path d="M6 11.2 12 6l6 5.2V18H6z" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
-      <rect x="10.2" y="13" width="3.6" height="5" rx="0.8" fill="#d99a1f" />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <rect width="32" height="32" rx="8" fill="#0e5a43" />
+      <path d="M7 15.2 16 7.5l9 7.7V25H7z" fill="#fff" />
+      <path d="M13 25v-6.2a3 3 0 0 1 6 0V25z" fill="#f6b31a" />
     </svg>
+  );
+}
+
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <OccupiMark className="size-7" />
+      <span className="font-heading text-[1.375rem] leading-none font-bold">Occupi</span>
+    </span>
   );
 }
