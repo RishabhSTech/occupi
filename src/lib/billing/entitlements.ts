@@ -34,8 +34,8 @@ export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizati
   const end = sub.currentPeriodEnd;
   let pro = false;
   if (sub.plan === "PRO") {
-    if (sub.status === "ACTIVE") pro = true;
-    else if (sub.status === "PAST_DUE") pro = !end || now.getTime() - end.getTime() <= PAST_DUE_GRACE_DAYS * DAY;
+    // Nothing ends a paid period automatically: it simply runs out (7 days of grace). No end date means an admin grant.
+    if (sub.status === "ACTIVE" || sub.status === "PAST_DUE") pro = !end || now.getTime() - end.getTime() <= PAST_DUE_GRACE_DAYS * DAY;
     else if (sub.status === "CANCELED") pro = !!end && end.getTime() > now.getTime(); // cancelled at period end: paid time stays
   }
   const plan: PlanId = pro ? "PRO" : "FREE";

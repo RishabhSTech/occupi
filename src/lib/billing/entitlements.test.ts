@@ -47,6 +47,17 @@ describe("getEntitlements", () => {
   });
 });
 
+describe("expiry without a payment service", () => {
+  it("ends an ACTIVE period 7 days after its end date, but never one with no end date", async () => {
+    await setSub({ status: "ACTIVE", currentPeriodEnd: new Date(Date.now() - 3 * DAY) });
+    expect((await getEntitlements(org.organizationId)).plan).toBe("PRO");
+    await setSub({ status: "ACTIVE", currentPeriodEnd: new Date(Date.now() - 8 * DAY) });
+    expect((await getEntitlements(org.organizationId)).plan).toBe("FREE");
+    await setSub({ status: "ACTIVE", currentPeriodEnd: null });
+    expect((await getEntitlements(org.organizationId)).plan).toBe("PRO");
+  });
+});
+
 describe("LimitError", () => {
   it("names the limit", () => {
     expect(new LimitError("properties").limit).toBe("properties");

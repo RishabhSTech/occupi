@@ -567,7 +567,6 @@ model Subscription {
   organizationId         String             @unique @map("organization_id")
   plan                   SubscriptionPlan
   status                 SubscriptionStatus
-  razorpaySubscriptionId String?            @unique @map("razorpay_subscription_id")
   currentPeriodEnd       DateTime?          @map("current_period_end")
   founding               Boolean            @default(false)
   canceledAt             DateTime?          @map("canceled_at")
@@ -603,7 +602,7 @@ model Invoice {
   sgstPaise          Int      @map("sgst_paise")
   igstPaise          Int      @map("igst_paise")
   totalPaise         Int      @map("total_paise")
-  razorpayPaymentId  String   @map("razorpay_payment_id")
+  paymentReference   String   @map("payment_reference")
   buyerName          String   @map("buyer_name")
   buyerGstin         String   @default("") @map("buyer_gstin")
   buyerState         String   @default("") @map("buyer_state")
@@ -611,7 +610,7 @@ model Invoice {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, razorpayPaymentId])
+  @@unique([organizationId, paymentReference])
   @@index([organizationId, issuedAt])
   @@map("invoice")
 }
