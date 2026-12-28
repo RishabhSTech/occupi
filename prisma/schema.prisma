@@ -28,8 +28,13 @@ model Organization {
   status    String   @default("ACTIVE")
   createdAt DateTime @default(now()) @map("created_at")
 
-  memberships Membership[]
-  properties  Property[]
+  memberships     Membership[]
+  properties      Property[]
+  units           Unit[]
+  inventoryNights InventoryNight[]
+  pricingRules    PricingRule[]
+  dailyRates      DailyRate[]
+  dynamicPricing  DynamicPricing[]
 
   @@map("organization")
 }
@@ -76,16 +81,162 @@ model OtpCode {
   @@map("otp_code")
 }
 
-// Canary tenant table; Plan 2 expands it.
+enum PropertyStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PricingRuleType {
+  WEEKEND
+  FRIDAY
+  SATURDAY
+  HOLIDAY
+  HIGH_DEMAND
+  LONG_STAY
+  LAST_MINUTE
+  CUSTOM_RANGE
+}
+
+enum AdjustmentType {
+  PERCENT
+  FIXED
+}
+
+// Tenant tables below: every child references its parent through a composite
+// foreign key that includes organization_id, so a row can never point at
+// another organization's parent.
 model Property {
-  id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
   slug           String
   name           String
+  status         PropertyStatus @default(DRAFT)
+  description    String         @default("")
+  city           String         @default("")
+  state          String         @default("")
+  addressLine    String         @default("") @map("address_line")
+  maxGuests      Int            @default(1) @map("max_guests")
+  bedrooms       Int            @default(1)
+  bathrooms      Int            @default(1)
+  beds           Int            @default(1)
+  basePrice      Decimal        @default(0) @map("base_price") @db.Decimal(12, 2)
+  cleaningFee    Decimal        @default(0) @map("cleaning_fee") @db.Decimal(12, 2)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @default(now()) @updatedAt @map("updated_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  units          Unit[]
+  pricingRules   PricingRule[]
+  dailyRates     DailyRate[]
+  dynamicPricing DynamicPricing?
+
+  @@unique([organizationId, slug])
+  @@unique([organizationId, id])
+  @@map("property")
+}
+
+model Unit {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  propertyId     String   @map("property_id")
+  name           String
+  maxGuests      Int      @map("max_guests")
+  bedrooms       Int
+  bathrooms      Int
+  beds           Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property         @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  nights       InventoryNight[]
+
+  @@unique([organizationId, id])
+  @@index([propertyId])
+  @@map("unit")
+}
+
+// Source of truth for availability: a row exists for a night only when that
+// unit is unavailable (booked or blocked). The unique key prevents double
+// booking in the database itself.
+model InventoryNight {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  unitId         String   @map("unit_id")
+  date           DateTime @db.Date
+  reservationId  String?  @map("reservation_id")
+  blockReason    String?  @map("block_reason")
   createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
 
-  @@unique([organizationId, slug])
-  @@map("property")
+  @@unique([unitId, date])
+  @@index([reservationId])
+  @@map("inventory_night")
+}
+
+model PricingRule {
+  id              String          @id @default(cuid())
+  organizationId  String          @map("organization_id")
+  propertyId      String          @map("property_id")
+  name            String
+  type            PricingRuleType
+  adjustmentType  AdjustmentType  @default(PERCENT) @map("adjustment_type")
+  adjustmentValue Decimal         @map("adjustment_value") @db.Decimal(6, 2)
+  startDate       DateTime?       @map("start_date") @db.Date
+  endDate         DateTime?       @map("end_date") @db.Date
+  minNights       Int?            @map("min_nights")
+  priority        Int             @default(0)
+  isActive        Boolean         @default(true) @map("is_active")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("pricing_rule")
+}
+
+// Explicit per-date price; wins over rule output.
+model DailyRate {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  propertyId     String   @map("property_id")
+  date           DateTime @db.Date
+  price          Decimal  @db.Decimal(12, 2)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([propertyId, date])
+  @@map("daily_rate")
+}
+
+// Automatic demand/gap pricing for one property. Percentages are whole numbers.
+model DynamicPricing {
+  propertyId     String   @id @map("property_id")
+  organizationId String   @map("organization_id")
+  isEnabled      Boolean  @default(false) @map("is_enabled")
+  minPrice       Decimal? @map("min_price") @db.Decimal(12, 2)
+  maxPrice       Decimal? @map("max_price") @db.Decimal(12, 2)
+
+  demandEnabled       Boolean @default(true) @map("demand_enabled")
+  highDemandThreshold Int     @default(60) @map("high_demand_threshold")
+  highDemandMarkup    Decimal @default(15) @map("high_demand_markup") @db.Decimal(6, 2)
+  lowDemandThreshold  Int     @default(20) @map("low_demand_threshold")
+  lowDemandDiscount   Decimal @default(10) @map("low_demand_discount") @db.Decimal(6, 2)
+  lowDemandWithinDays Int     @default(14) @map("low_demand_within_days")
+
+  gapEnabled   Boolean @default(true) @map("gap_enabled")
+  gapMaxNights Int     @default(2) @map("gap_max_nights")
+  gapDiscount  Decimal @default(15) @map("gap_discount") @db.Decimal(6, 2)
+
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, propertyId])
+  @@map("dynamic_pricing")
 }

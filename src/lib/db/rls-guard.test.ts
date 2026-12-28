@@ -3,8 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Introspects the live schema as the owner role. Adding a tenant table without
 // forced row-level security (or without updating EXPECTED) fails this suite.
-const EXPECTED_TENANT_TABLES = ["membership", "property"];
-const EXPECTED_RLS_TABLES = ["membership", "organization", "property"];
+const EXPECTED_TENANT_TABLES = [
+  "daily_rate",
+  "dynamic_pricing",
+  "inventory_night",
+  "membership",
+  "pricing_rule",
+  "property",
+  "unit",
+];
+const EXPECTED_RLS_TABLES = [...EXPECTED_TENANT_TABLES, "organization"].sort();
 
 let owner: Client;
 
@@ -46,6 +54,25 @@ describe("row-level security guard", () => {
       );
       expect(policies.rows[0].n, `${table} policies`).toBeGreaterThan(0);
     }
+  });
+
+  it("includes organization_id in every foreign key between tenant tables", async () => {
+    const res = await owner.query<{ tbl: string; ref: string; cols: string[] }>(
+      `select t.relname as tbl, r.relname as ref, array_agg(a.attname) as cols
+         from pg_constraint c
+         join pg_class t on t.oid = c.conrelid
+         join pg_class r on r.oid = c.confrelid
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+        where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+        group by c.oid, t.relname, r.relname`,
+    );
+    const offenders = res.rows.filter(
+      (r) =>
+        EXPECTED_TENANT_TABLES.includes(r.tbl) &&
+        !["organization", "app_user"].includes(r.ref) &&
+        !r.cols.includes("organization_id"),
+    );
+    expect(offenders).toEqual([]);
   });
 
   it("gives the app role no superuser or BYPASSRLS and no ownership of tenant tables", async () => {
