@@ -8,6 +8,7 @@ export async function alertOwners(organizationId: string, subject: string, body:
   );
   let sent = 0;
   for (const o of owners) {
+    if (!o.user.email) continue;
     try {
       await sender.send(o.user.email, subject, body);
       sent++;
