@@ -1,0 +1,61 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { proxy } from "@/proxy";
+import { rewriteForSite } from "./routing";
+
+describe("rewriteForSite", () => {
+  it("maps the public paths of an organization host to the internal site routes", () => {
+    expect(rewriteForSite("/", "a")).toBe("/site");
+    expect(rewriteForSite("/p/lake-house", "a")).toBe("/site/p/lake-house");
+  });
+  it("leaves app, api, auth and asset paths alone", () => {
+    for (const p of ["/admin", "/admin/calendar", "/api/public/quote", "/ical/t.ics", "/_next/static/x.js", "/signin", "/start", "/favicon.ico", "/robots.txt"]) {
+      expect(rewriteForSite(p, "a")).toBeNull();
+    }
+  });
+  it("does nothing without an organization", () => {
+    expect(rewriteForSite("/", null)).toBeNull();
+    expect(rewriteForSite("/p/x", null)).toBeNull();
+  });
+  it("blocks the internal /site paths on every host", () => {
+    for (const slug of ["a", null]) {
+      expect(rewriteForSite("/site", slug)).toBe("/__not-found");
+      expect(rewriteForSite("/site/p/x", slug)).toBe("/__not-found");
+    }
+  });
+  it("rejects a malformed property segment", () => {
+    expect(rewriteForSite("/p/", "a")).toBeNull();
+    expect(rewriteForSite("/p/a/b", "a")).toBeNull();
+  });
+});
+
+describe("proxy on organization hosts", () => {
+  const saved = process.env.APP_ROOT_DOMAIN;
+  beforeEach(() => {
+    process.env.APP_ROOT_DOMAIN = "occupi.localhost:3000";
+  });
+  afterEach(() => {
+    process.env.APP_ROOT_DOMAIN = saved;
+  });
+  const call = (host: string, path: string, headers: Record<string, string> = {}) =>
+    proxy(new NextRequest(`http://localhost:3000${path}`, { headers: { host, ...headers } }));
+
+  it("rewrites the home page of a valid organization host", () => {
+    const res = call("lake.occupi.localhost:3000", "/");
+    expect(res.headers.get("x-middleware-rewrite")).toContain("/site");
+  });
+  it("does not rewrite the root domain, and passes admin through", () => {
+    expect(call("occupi.localhost:3000", "/").headers.get("x-middleware-rewrite")).toBeNull();
+    expect(call("lake.occupi.localhost:3000", "/api/public/quote").headers.get("x-middleware-rewrite")).toBeNull();
+  });
+  it("ignores a forged org header and does not treat look-alike hosts as organizations", () => {
+    const forged = call("occupi.localhost:3000", "/", { "x-org-slug": "victim" });
+    expect(forged.headers.get("x-middleware-rewrite")).toBeNull();
+    for (const host of ["a.occupi.localhost:3000.evil.test", "b.a.occupi.localhost:3000", "evil.test"]) {
+      expect(call(host, "/").headers.get("x-middleware-rewrite")).toBeNull();
+    }
+  });
+  it("blocks direct visits to the internal paths", () => {
+    expect(call("lake.occupi.localhost:3000", "/site/p/x").headers.get("x-middleware-rewrite")).toContain("/__not-found");
+  });
+});

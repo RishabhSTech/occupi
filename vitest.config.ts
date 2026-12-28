@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
     globalSetup: ["./vitest.global-setup.ts"],
     // Tests share one real database; run files one at a time.
     fileParallelism: false,
