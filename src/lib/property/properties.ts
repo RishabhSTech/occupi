@@ -14,16 +14,23 @@ const capacity = {
 
 const propertyFields = {
   name: z.string().trim().min(1),
-  description: z.string().default(""),
+  description: z.string(),
   city: z.string().trim().min(1),
   state: z.string().trim().min(1),
-  addressLine: z.string().default(""),
+  addressLine: z.string(),
   basePrice: z.number().min(0),
-  cleaningFee: z.number().min(0).default(0),
+  cleaningFee: z.number().min(0),
   ...capacity,
 };
 
-const createSchema = z.object({ ...propertyFields, slug: z.string().optional() });
+// Defaults apply on create only; a partial update must never reset fields it does not mention.
+const createSchema = z.object({
+  ...propertyFields,
+  description: propertyFields.description.default(""),
+  addressLine: propertyFields.addressLine.default(""),
+  cleaningFee: propertyFields.cleaningFee.default(0),
+  slug: z.string().optional(),
+});
 const patchSchema = z.object(propertyFields).partial();
 const unitSchema = z.object({ name: z.string().trim().min(1), ...capacity });
 

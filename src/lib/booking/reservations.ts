@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { Prisma, type BookingSource, type Reservation, type ReservationStatus } from "@prisma/client";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
-import { eachNight, toUTCDate } from "@/lib/dates";
+import { differenceInNights, eachNight, MAX_STAY_NIGHTS, toUTCDate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 import { quoteStay } from "@/lib/pricing/quote";
 import { findAvailableUnitId } from "./availability";
@@ -78,10 +78,17 @@ async function upsertGuest(tx: Prisma.TransactionClient, organizationId: string,
  * guarantees no double-booking under concurrency. A repeated
  * (source, externalReservationId) returns the existing reservation.
  */
+function assertStayLength(checkIn: Date, checkOut: Date) {
+  if (differenceInNights(checkIn, checkOut) > MAX_STAY_NIGHTS) {
+    throw new Error(`A stay can be at most ${MAX_STAY_NIGHTS} nights.`);
+  }
+}
+
 export async function createReservation(actor: Actor, input: CreateReservationInput): Promise<Reservation> {
   assertCan(actor, "reservation:write");
   const checkIn = toUTCDate(input.checkIn);
   const checkOut = toUTCDate(input.checkOut);
+  assertStayLength(checkIn, checkOut);
   const nights = eachNight(checkIn, checkOut);
   if (nights.length === 0) throw new Error("Check-out must be after check-in");
   if (!input.guest.name.trim()) throw new Error("A guest name is required.");
@@ -236,6 +243,7 @@ export async function updateReservationDates(actor: Actor, id: string, checkIn: 
   assertCan(actor, "reservation:write");
   const from = toUTCDate(checkIn);
   const to = toUTCDate(checkOut);
+  assertStayLength(from, to);
   const nights = eachNight(from, to);
   if (nights.length === 0) throw new Error("Check-out must be after check-in");
   try {

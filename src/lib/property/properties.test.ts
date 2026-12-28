@@ -103,4 +103,13 @@ describe("update and units", () => {
     expect(unit.propertyId).toBe(id);
     await expect(updateProperty(a.actor("STAFF"), id, { basePrice: 1 })).rejects.toThrow(ForbiddenError);
   });
+
+  it("a partial update leaves fields it does not mention untouched", async () => {
+    const created = await createProperty(a.actor("OWNER"), { ...input, name: "Partial Home", slug: "partial-home", description: "Old text", cleaningFee: 500, addressLine: "12 Lake Rd" });
+    if (!created.ok) throw new Error("setup");
+    const updated = await updateProperty(a.actor("OWNER"), created.property.id, { basePrice: 9000 });
+    expect(updated.description).toBe("Old text");
+    expect(updated.addressLine).toBe("12 Lake Rd");
+    expect(Number(updated.cleaningFee)).toBe(500);
+  });
 });

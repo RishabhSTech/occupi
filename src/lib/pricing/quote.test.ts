@@ -97,6 +97,11 @@ describe("quoteForActor", () => {
     await expect(quoteForActor(owner(), p, d("2027-04-05"), d("2027-04-05"))).rejects.toThrow("Check-out must be after check-in");
   });
 
+  it("refuses to price an absurdly long stay", async () => {
+    const p = await newProperty(a, "Quote Long Home");
+    await expect(quoteForActor(owner(), p, d("2027-01-01"), d("9999-12-31"))).rejects.toThrow("at most 365 nights");
+  });
+
   it("treats another organization's property as missing", async () => {
     const p = await newProperty(b, "Theirs");
     await expect(quoteForActor(owner(), p, d("2027-04-01"), d("2027-04-02"))).rejects.toThrow(NotFoundError);

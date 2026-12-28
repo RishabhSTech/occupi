@@ -95,6 +95,10 @@ describe("manual blocks", () => {
     expect(await blockDates(a.actor("OWNER"), { propertyId: oneUnit, from: d("2027-08-06"), to: d("2027-08-05"), reason: "x" })).toEqual({ ok: false, reason: "INVALID_RANGE" });
   });
 
+  it("rejects an absurdly long block as an invalid range", async () => {
+    expect(await blockDates(a.actor("OWNER"), { propertyId: oneUnit, from: d("2027-01-01"), to: d("9999-12-31"), reason: "x" })).toEqual({ ok: false, reason: "INVALID_RANGE" });
+  });
+
   it("treats another organization's property as not found", async () => {
     expect(await blockDates(a.actor("OWNER"), { propertyId: foreign, from: d("2027-08-01"), to: d("2027-08-03"), reason: "x" })).toEqual({ ok: false, reason: "NOT_FOUND" });
   });

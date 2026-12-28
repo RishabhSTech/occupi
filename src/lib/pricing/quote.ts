@@ -1,7 +1,7 @@
 import "server-only";
 import type { DynamicPricing, Prisma } from "@prisma/client";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
-import { addDays, toISODate } from "@/lib/dates";
+import { addDays, differenceInNights, MAX_STAY_NIGHTS, toISODate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 import {
   buildQuote,
@@ -103,6 +103,9 @@ export async function quoteStay(
   checkOut: Date,
   opts: { taxRate?: number; cleaningFee?: number } = {},
 ): Promise<Quote> {
+  if (differenceInNights(checkIn, checkOut) > MAX_STAY_NIGHTS) {
+    throw new Error(`A stay can be at most ${MAX_STAY_NIGHTS} nights.`);
+  }
   const property = await tx.property.findUnique({ where: { id: propertyId } });
   if (!property) throw new NotFoundError("Property");
   const [rules, overrides, dynamic] = await Promise.all([

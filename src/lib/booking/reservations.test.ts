@@ -59,6 +59,12 @@ describe("createReservation", () => {
     await expect(createReservation(owner(), stay(p, "2027-02-06", "2027-02-05"))).rejects.toThrow("Check-out must be after check-in");
   });
 
+  it("rejects an absurdly long stay instead of writing millions of nights", async () => {
+    const p = await newProperty(a, "Long Home");
+    await expect(createReservation(owner(), stay(p, "2027-01-01", "9999-12-31"))).rejects.toThrow("at most 365 nights");
+    expect(await adminDb.inventoryNight.count({ where: { unit: { propertyId: p } } })).toBe(0);
+  });
+
   it("books a stay across a leap day as three nights", async () => {
     const p = await newProperty(a, "Leap Home");
     const r = await createReservation(owner(), stay(p, "2028-02-28", "2028-03-02"));

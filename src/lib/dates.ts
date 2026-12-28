@@ -69,3 +69,7 @@ export function isWeekendNight(date: Date): boolean {
 export function todayUTC(): Date {
   return toUTCDate(new Date());
 }
+
+/** Upper bounds so one request can never write millions of inventory rows. */
+export const MAX_STAY_NIGHTS = 365;
+export const MAX_BLOCK_NIGHTS = 730;

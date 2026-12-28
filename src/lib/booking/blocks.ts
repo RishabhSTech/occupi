@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { assertCan, type Actor } from "@/lib/auth/permissions";
-import { eachNight, toUTCDate } from "@/lib/dates";
+import { differenceInNights, eachNight, MAX_BLOCK_NIGHTS, toUTCDate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 
 export type BlockResult = { ok: true; nights: number } | { ok: false; reason: "CONFLICT" | "NOT_FOUND" | "INVALID_RANGE" };
@@ -21,6 +21,7 @@ async function targetUnits(tx: Prisma.TransactionClient, r: Range): Promise<stri
 /** Blocks [from, to) on one unit or on every unit of the property. All nights or none. */
 export async function blockDates(actor: Actor, input: Range & { reason: string }): Promise<BlockResult> {
   assertCan(actor, "block:write");
+  if (differenceInNights(input.from, input.to) > MAX_BLOCK_NIGHTS) return { ok: false, reason: "INVALID_RANGE" };
   const nights = eachNight(input.from, input.to);
   if (nights.length === 0) return { ok: false, reason: "INVALID_RANGE" };
   try {
