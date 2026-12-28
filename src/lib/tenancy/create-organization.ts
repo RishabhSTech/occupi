@@ -1,0 +1,41 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { withTenant } from "@/lib/db/tenant";
+import { validateSlug } from "@/lib/tenancy/slug";
+
+export type CreateOrganizationResult =
+  | { ok: true; organizationId: string; slug: string }
+  | { ok: false; reason: "SLUG_INVALID" | "SLUG_TAKEN" | "NAME_EMPTY" };
+
+/**
+ * Creates a business and makes `userId` its OWNER, atomically. The id is chosen
+ * up front and also set as the transaction's organization context: Postgres
+ * checks the new row against the SELECT policy for INSERT ... RETURNING, and the
+ * creator is not a member until the second insert.
+ */
+export async function createOrganization(input: {
+  userId: string;
+  name: string;
+  slug: string;
+}): Promise<CreateOrganizationResult> {
+  const name = input.name.trim();
+  if (!name) return { ok: false, reason: "NAME_EMPTY" };
+
+  const checked = validateSlug(input.slug);
+  if (!checked.ok) return { ok: false, reason: "SLUG_INVALID" };
+
+  const organizationId = randomUUID();
+  try {
+    await withTenant({ userId: input.userId, organizationId }, async (tx) => {
+      await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name } });
+      await tx.membership.create({ data: { organizationId, userId: input.userId, role: "OWNER" } });
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { ok: false, reason: "SLUG_TAKEN" };
+    }
+    throw error;
+  }
+  return { ok: true, organizationId, slug: checked.slug };
+}

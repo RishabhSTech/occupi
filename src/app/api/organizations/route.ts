@@ -1,0 +1,24 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { createSession, readSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
+import { createOrganization } from "@/lib/tenancy/create-organization";
+
+const Body = z.object({ name: z.string(), slug: z.string() });
+
+export async function POST(request: NextRequest) {
+  const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!session) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
+
+  const body = Body.safeParse(await request.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
+
+  const result = await createOrganization({ userId: session.userId, ...body.data });
+  if (!result.ok) {
+    return NextResponse.json({ error: result.reason }, { status: result.reason === "SLUG_TAKEN" ? 409 : 400 });
+  }
+
+  const token = await createSession({ userId: session.userId, activeOrganizationId: result.organizationId });
+  const response = NextResponse.json({ slug: result.slug }, { status: 201 });
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  return response;
+}
