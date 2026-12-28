@@ -1,73 +1,60 @@
-import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { listFeeds, OTA_LABELS } from "@/lib/ical/feeds";
 import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
 
-// Plain status page. The designed version (and the forms) arrive with the UI plan; until then the
-// /api/integrations/* routes do the work and this page shows what is connected and what needs a look.
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+// Status page: forms for connecting a mailbox or a feed are the /api/integrations/* routes.
 export default async function IntegrationsPage() {
   const membership = await requireMembership();
   const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
   const [mailbox, feeds, review] = await Promise.all([getMailboxStatus(actor), listFeeds(actor), listNeedsReview(actor, 20)]);
-
+  const muted = "mt-2 text-sm text-muted-foreground";
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/admin" className="underline">
-        Back
-      </Link>
-      <h1 className="mt-2 text-2xl font-semibold">Integrations</h1>
-
-      <section className="mt-6">
-        <h2 className="text-lg font-medium">Booking email</h2>
+    <div className="flex max-w-2xl flex-col gap-4">
+      <PageHeader title="Inbox and calendars" description="Where your bookings come from, and how dates are kept in sync." />
+      <Card>
+        <CardTitle>Booking email</CardTitle>
         {!mailbox || !mailbox.connected ? (
-          <p>No mailbox connected. Bookings from Airbnb, Booking.com and Agoda are not being imported.</p>
+          <p className={muted}>No mailbox connected. Bookings from Airbnb, Booking.com and Agoda are not being imported.</p>
         ) : (
-          <ul className="list-disc pl-5">
-            <li>
-              {mailbox.email} on {mailbox.host}: {mailbox.status.toLowerCase()}
-            </li>
+          <ul className="mt-2 flex flex-col gap-1 text-sm">
+            <li>{mailbox.email} on {mailbox.host} <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status.toLowerCase()}</Badge></li>
             <li>Last checked: {mailbox.lastSyncAt ? mailbox.lastSyncAt.toISOString() : "not yet"}</li>
-            <li>
-              Emails read this month: {mailbox.emailsThisMonth} of {mailbox.limit}
-            </li>
-            {mailbox.lastError ? <li role="alert">Problem: {mailbox.lastError}</li> : null}
+            <li>Emails read this month: {mailbox.emailsThisMonth} of {mailbox.limit}</li>
+            {mailbox.lastError ? <li role="alert" className="text-destructive">Problem: {mailbox.lastError}</li> : null}
           </ul>
         )}
-      </section>
-
-      <section className="mt-6">
-        <h2 className="text-lg font-medium">Calendar feeds</h2>
+      </Card>
+      <Card>
+        <CardTitle>Calendar feeds</CardTitle>
         {feeds.length === 0 ? (
-          <p>No calendar feeds yet. Without them, dates blocked on other sites do not block here.</p>
+          <p className={muted}>No calendar feeds yet. Without them, dates blocked on other sites do not block here.</p>
         ) : (
-          <ul className="list-disc pl-5">
+          <ul className="mt-2 divide-y divide-border text-sm">
             {feeds.map((f) => (
-              <li key={f.id}>
-                {f.unitName}: {OTA_LABELS[f.source]} ({f.host}), {f.status.toLowerCase()}
-                {f.lastSyncedAt ? `, synced ${f.lastSyncedAt.toISOString()}` : ", not synced yet"}
-                {f.lastError ? `, problem: ${f.lastError}` : ""}
-                {f.conflictCount > 0 ? `, ${f.conflictCount} date(s) clash with a booking here` : ""}
+              <li key={f.id} className="py-2">
+                <p className="font-medium">{f.unitName}: {OTA_LABELS[f.source]} <Badge tone={f.status === "OK" ? "success" : "warning"}>{f.status.toLowerCase()}</Badge></p>
+                <p className="text-muted-foreground">{f.host} · {f.lastSyncedAt ? `synced ${f.lastSyncedAt.toISOString()}` : "not synced yet"}</p>
+                {f.lastError && <p className="text-destructive">Problem: {f.lastError}</p>}
+                {f.conflictCount > 0 && <p className="text-amber-800">{f.conflictCount} date(s) clash with a booking here</p>}
               </li>
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="mt-6">
-        <h2 className="text-lg font-medium">Emails that need a look</h2>
-        {review.length === 0 ? (
-          <p>Nothing waiting.</p>
-        ) : (
-          <ul className="list-disc pl-5">
-            {review.map((e) => (
-              <li key={e.id}>
-                {e.receivedAt.toISOString().slice(0, 10)} · {e.subject || "(no subject)"} · {e.error ?? e.status}
-              </li>
-            ))}
+      </Card>
+      <Card>
+        <CardTitle>Emails that need a look</CardTitle>
+        {review.length === 0 ? <p className={muted}>Nothing waiting.</p> : (
+          <ul className="mt-2 divide-y divide-border text-sm">
+            {review.map((e) => <li key={e.id} className="py-2">{day(e.receivedAt)} · {e.subject || "(no subject)"} · {e.error ?? e.status}</li>)}
           </ul>
         )}
-      </section>
-    </main>
+      </Card>
+    </div>
   );
 }

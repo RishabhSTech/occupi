@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/lib/auth/guards";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
 import { listOrganizations } from "@/lib/platform/organizations";
@@ -10,18 +12,24 @@ export default async function PlatformPage() {
   if (!email) notFound();
   const orgs = await listOrganizations(email);
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">Platform admin</h1>
-      <p className="mt-1">Signed in as {email}. Every change here is audit-logged.</p>
-      <ul className="mt-4 flex flex-col gap-3">
-        {orgs.map((o) => (
-          <li key={o.id} className="rounded border p-3">
-            <p className="font-medium">{o.name} <span className="font-normal">({o.slug})</span> · {o.status.toLowerCase()} · {o.plan}{o.founding && " · founding"}</p>
-            <p>{o.properties} properties · {o.members} members · {o.emailsThisMonth} emails this month</p>
-            <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} />
-          </li>
-        ))}
-      </ul>
-    </main>
+    <div className="admin-theme min-h-screen">
+      <div className="mx-auto max-w-5xl p-4 sm:p-6">
+        <PageHeader title="Platform admin" description={`Signed in as ${email}. Every change here is audit-logged.`} />
+        <ul className="flex flex-col gap-3">
+          {orgs.map((o) => (
+            <li key={o.id} className="rounded-xl border border-border bg-card p-4">
+              <p className="font-medium">{o.name} <span className="font-normal text-muted-foreground">({o.slug})</span></p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                <Badge tone={o.status === "ACTIVE" ? "success" : "danger"}>{o.status.toLowerCase()}</Badge>
+                <Badge tone={o.plan === "PRO" ? "info" : "neutral"}>{o.plan}</Badge>
+                {o.founding && <Badge tone="warning">founding</Badge>}
+                <span className="text-muted-foreground">{o.properties} properties · {o.members} members · {o.emailsThisMonth} emails this month</span>
+              </p>
+              <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

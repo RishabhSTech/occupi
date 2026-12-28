@@ -20,13 +20,13 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold">{property.name}: listing</h1>
+    <div className="max-w-2xl">
+      <h1 className="mb-4 text-2xl font-semibold">{property.name}: listing</h1>
       <ListingEditor
         propertyId={id}
         photos={photos.map((p) => ({ id: p.id, url: p.url, alt: p.alt }))}
         details={{ tagline: property.tagline, amenities: property.amenities, houseRules: property.houseRules, cancellationPolicy: property.cancellationPolicy }}
       />
-    </main>
+    </div>
   );
 }
