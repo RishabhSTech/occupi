@@ -3,7 +3,7 @@ import { adminDb, db } from "@/lib/db/client";
 import { withTenant } from "@/lib/db/tenant";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { anthropicExtractor, reserveParse } from "./extract";
-import { FREE_PLAN_AI_EMAILS_PER_MONTH } from "./limits";
+import { PLANS } from "@/lib/billing/plans";
 
 const args = { source: "AIRBNB" as const, subject: "Reservation confirmed", body: "Hi", receivedAt: new Date("2027-01-05") };
 const fakeClient = (content: unknown[]) => ({ messages: { create: async () => ({ content }) } });
@@ -34,7 +34,7 @@ describe("anthropicExtractor", () => {
 describe("reserveParse", () => {
   let a: TestOrg;
   beforeAll(async () => {
-    a = await makeOrg(["OWNER"]);
+    a = await makeOrg(["OWNER"], { plan: "FREE" });
   });
   afterAll(async () => {
     await cleanupFixtures();
@@ -46,18 +46,18 @@ describe("reserveParse", () => {
   it("counts up to the limit, refuses after it without incrementing, and resets next month", async () => {
     const jan = new Date("2027-01-10T00:00:00Z");
     expect(await reserve(jan)).toEqual({ ok: true });
-    await adminDb.aiUsage.update({ where: { organizationId_period: { organizationId: a.organizationId, period: "2027-01" } }, data: { emailsParsed: FREE_PLAN_AI_EMAILS_PER_MONTH } });
+    await adminDb.aiUsage.update({ where: { organizationId_period: { organizationId: a.organizationId, period: "2027-01" } }, data: { emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
     expect(await reserve(jan)).toEqual({ ok: false, reason: "LIMIT_REACHED" });
-    expect(await used("2027-01")).toBe(FREE_PLAN_AI_EMAILS_PER_MONTH);
+    expect(await used("2027-01")).toBe(PLANS.FREE.limits.aiEmailsPerMonth);
     expect(await reserve(new Date("2027-02-01T00:00:00Z"))).toEqual({ ok: true });
     expect(await used("2027-02")).toBe(1);
   });
 
   it("admits exactly one of two concurrent calls at limit minus one", async () => {
     const mar = new Date("2027-03-10T00:00:00Z");
-    await adminDb.aiUsage.create({ data: { organizationId: a.organizationId, period: "2027-03", emailsParsed: FREE_PLAN_AI_EMAILS_PER_MONTH - 1 } });
+    await adminDb.aiUsage.create({ data: { organizationId: a.organizationId, period: "2027-03", emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth - 1 } });
     const results = await Promise.all([reserve(mar), reserve(mar)]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);
-    expect(await used("2027-03")).toBe(FREE_PLAN_AI_EMAILS_PER_MONTH);
+    expect(await used("2027-03")).toBe(PLANS.FREE.limits.aiEmailsPerMonth);
   });
 });

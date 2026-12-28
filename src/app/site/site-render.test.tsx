@@ -27,7 +27,7 @@ async function seed(org: TestOrg, slug: string, name: string, extra: Record<stri
 }
 
 beforeAll(async () => {
-  a = await makeOrg();
+  a = await makeOrg(undefined, { plan: "FREE" });
   b = await makeOrg(["OWNER"]);
   await adminDb.organization.update({ where: { id: a.organizationId }, data: { name: "Alpha Stays", whatsapp: "+91 98765-43210", brandColor: "#aa3311", plan: "FREE" } });
   await adminDb.organization.update({ where: { id: b.organizationId }, data: { name: "Beta Stays", plan: "PRO" } });

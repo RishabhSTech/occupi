@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adminDb, db } from "@/lib/db/client";
 import { parseISODate as d } from "@/lib/dates";
 import { ForbiddenError, NotFoundError } from "@/lib/auth/permissions";
-import { addUnit, createProperty, setPropertyStatus } from "@/lib/property/properties";
-import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
+import { addUnit, setPropertyStatus } from "@/lib/property/properties";
+import { cleanupFixtures, makeOrg, seedProperty, type TestOrg } from "@/lib/testing/fixtures";
 import {
   cancelReservation,
   confirmReservation,
@@ -17,15 +17,11 @@ import {
 
 let a: TestOrg;
 let b: TestOrg;
-const base = { city: "Indore", state: "MP", maxGuests: 4, bedrooms: 2, bathrooms: 1, beds: 2, basePrice: 10_000 };
 const owner = () => a.actor("OWNER");
 const guest = (n = "Asha") => ({ name: n });
 
 async function newProperty(org: TestOrg, name: string, active = true) {
-  const res = await createProperty(org.actor("OWNER"), { ...base, name });
-  if (!res.ok) throw new Error("setup");
-  if (active) await setPropertyStatus(org.actor("OWNER"), res.property.id, "ACTIVE");
-  return res.property.id;
+  return (await seedProperty(org.organizationId, name, { active })).propertyId;
 }
 const stay = (propertyId: string, checkIn: string, checkOut: string, extra = {}) => ({
   propertyId, checkIn: d(checkIn), checkOut: d(checkOut), adults: 2, guest: guest(), ...extra,

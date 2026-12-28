@@ -1,4 +1,5 @@
 import "server-only";
+import { LimitError } from "@/lib/billing/entitlements";
 import { type NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { findMembership } from "@/lib/auth/guards";
@@ -34,6 +35,7 @@ export function errorResponse(error: unknown): NextResponse {
   if (error instanceof InventoryConflictError || error instanceof GuestConflictError) {
     return NextResponse.json({ error: "CONFLICT", message: error.message }, { status: 409 });
   }
+  if (error instanceof LimitError) return NextResponse.json({ error: "LIMIT_REACHED", limit: error.limit }, { status: 402 });
   if (error instanceof ZodError) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
   if (error instanceof Error && error.constructor === Error) {
     return NextResponse.json({ error: "INVALID_REQUEST", message: error.message }, { status: 400 });

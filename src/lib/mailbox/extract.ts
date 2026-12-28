@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { BookingSource, Prisma } from "@prisma/client";
-import { FREE_PLAN_AI_EMAILS_PER_MONTH, periodOf } from "./limits";
+import { getEntitlementsTx } from "@/lib/billing/entitlements";
+import { periodOf } from "./limits";
 
-export { FREE_PLAN_AI_EMAILS_PER_MONTH };
 
 export type EmailClassification = "INQUIRY" | "BOOKING_CONFIRMED" | "BOOKING_CANCELLED" | "BOOKING_MODIFIED" | "OTHER";
 const CLASSES: EmailClassification[] = ["INQUIRY", "BOOKING_CONFIRMED", "BOOKING_CANCELLED", "BOOKING_MODIFIED", "OTHER"];
@@ -123,11 +123,12 @@ export async function reserveParse(
   organizationId: string,
   now: Date,
 ): Promise<{ ok: true } | { ok: false; reason: "LIMIT_REACHED" }> {
+  const limit = (await getEntitlementsTx(tx, organizationId, now)).limits.aiEmailsPerMonth;
   const rows = await tx.$queryRaw<{ emails_parsed: number }[]>`
     insert into ai_usage (id, organization_id, period, emails_parsed)
     values (gen_random_uuid()::text, ${organizationId}, ${periodOf(now)}, 1)
     on conflict (organization_id, period) do update set emails_parsed = ai_usage.emails_parsed + 1
-      where ai_usage.emails_parsed < ${FREE_PLAN_AI_EMAILS_PER_MONTH}
+      where ai_usage.emails_parsed < ${limit}
     returning emails_parsed`;
   return rows.length > 0 ? { ok: true } : { ok: false, reason: "LIMIT_REACHED" };
 }

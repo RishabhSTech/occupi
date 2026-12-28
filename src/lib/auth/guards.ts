@@ -17,7 +17,7 @@ export async function findMembership(userId: string, orgSlug: string): Promise<M
   if (!orgSlug) return null;
   return withTenant({ userId }, async (tx) => {
     const org = await tx.organization.findUnique({ where: { slug: orgSlug } });
-    if (!org) return null;
+    if (!org || org.status !== "ACTIVE") return null; // a suspended organization is closed to its members too
     const membership = await tx.membership.findUnique({
       where: { organizationId_userId: { organizationId: org.id, userId } },
     });

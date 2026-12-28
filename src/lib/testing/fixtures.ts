@@ -13,10 +13,17 @@ export type TestOrg = {
 };
 
 /** Creates an organization with one member per requested role (as the owner role, bypassing RLS). */
-export async function makeOrg(roles: MembershipRole[] = ["OWNER", "MANAGER", "STAFF", "OWNER_PORTAL"]): Promise<TestOrg> {
+/** Test organizations are on PRO unless a test asks for FREE, so only limit tests meet the Free limits. */
+export async function makeOrg(
+  roles: MembershipRole[] = ["OWNER", "MANAGER", "STAFF", "OWNER_PORTAL"],
+  options: { plan?: "FREE" | "PRO" } = {},
+): Promise<TestOrg> {
   const run = randomUUID().slice(0, 8);
   const org = await adminDb.organization.create({ data: { slug: `t-${run}`, name: `Test ${run}` } });
   orgIds.push(org.id);
+  if ((options.plan ?? "PRO") === "PRO") {
+    await adminDb.subscription.create({ data: { organizationId: org.id, plan: "PRO", status: "ACTIVE", currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000) } });
+  }
   const actors = new Map<MembershipRole, Actor>();
   for (const role of roles) {
     const user = await adminDb.user.create({ data: { email: `${role.toLowerCase()}-${run}@example.com`, name: role } });
@@ -61,4 +68,18 @@ export async function apiRequest(
     headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
+}
+
+/** A property with one unit created directly in the database, so tests that need many properties do not meet plan limits. */
+export async function seedProperty(
+  organizationId: string,
+  name: string,
+  fields: { active?: boolean; maxGuests?: number; bedrooms?: number; bathrooms?: number; beds?: number; basePrice?: number; city?: string; state?: string } = {},
+): Promise<{ propertyId: string; unitId: string }> {
+  const { active = false, ...rest } = fields;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const p = { maxGuests: 4, bedrooms: 2, bathrooms: 1, beds: 2, basePrice: 10_000, city: "Indore", state: "MP", ...rest };
+  const property = await adminDb.property.create({ data: { organizationId, slug, name, status: active ? "ACTIVE" : "DRAFT", ...p } });
+  const unit = await adminDb.unit.create({ data: { organizationId, propertyId: property.id, name: "Entire home", maxGuests: p.maxGuests, bedrooms: p.bedrooms, bathrooms: p.bathrooms, beds: p.beds } });
+  return { propertyId: property.id, unitId: unit.id };
 }
