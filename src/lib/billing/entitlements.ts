@@ -1,4 +1,5 @@
 import "server-only";
+import type { Prisma } from "@prisma/client";
 import { withTenant } from "@/lib/db/tenant";
 import { type Limits, type PlanId, PLANS } from "./plans";
 
@@ -23,7 +24,12 @@ export const PAST_DUE_GRACE_DAYS = 7;
 
 /** What an organization may do right now. The only place a plan turns into limits. */
 export async function getEntitlements(organizationId: string, now: Date = new Date()): Promise<Entitlements> {
-  const sub = await withTenant({ organizationId }, (tx) => tx.subscription.findUnique({ where: { organizationId } }));
+  return withTenant({ organizationId }, (tx) => getEntitlementsTx(tx, organizationId, now));
+}
+
+/** Same answer, read inside the caller transaction. */
+export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizationId: string, now: Date = new Date()): Promise<Entitlements> {
+  const sub = await tx.subscription.findUnique({ where: { organizationId } });
   if (!sub) return { plan: "FREE", status: "FREE", limits: PLANS.FREE.limits, founding: false, periodEnd: null };
   const end = sub.currentPeriodEnd;
   let pro = false;

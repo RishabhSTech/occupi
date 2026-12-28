@@ -4,13 +4,11 @@ import { parseISODate as d } from "@/lib/dates";
 import { adminDb, db } from "@/lib/db/client";
 import { capturingSender } from "@/lib/email/capture";
 import { createReservation } from "@/lib/booking/reservations";
-import { createProperty, setPropertyStatus } from "@/lib/property/properties";
 import { decryptForOrg } from "@/lib/secrets/crypto";
-import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
+import { cleanupFixtures, makeOrg, seedProperty, type TestOrg } from "@/lib/testing/fixtures";
 import { addFeed, listFeeds, removeFeed, syncFeed } from "./feeds";
 
 let a: TestOrg;
-const base = { city: "Indore", state: "MP", maxGuests: 4, bedrooms: 2, bathrooms: 1, beds: 2, basePrice: 10_000 };
 const NOW = new Date("2027-01-01T08:00:00Z");
 const URL1 = "https://www.airbnb.com/calendar/ical/123.ics?s=SECRETTOKEN";
 
@@ -20,12 +18,9 @@ const ics = (events: [string, string, string][]) =>
   "END:VCALENDAR\r\n";
 
 async function setup(name: string, source: "AIRBNB" | "BOOKING_COM" = "AIRBNB") {
-  const res = await createProperty(a.actor("OWNER"), { ...base, name });
-  if (!res.ok) throw new Error("setup");
-  await setPropertyStatus(a.actor("OWNER"), res.property.id, "ACTIVE");
-  const unit = await adminDb.unit.findFirstOrThrow({ where: { propertyId: res.property.id } });
-  const feed = await addFeed(a.actor("OWNER"), { unitId: unit.id, source, url: URL1 });
-  return { propertyId: res.property.id, unitId: unit.id, feedId: feed.id };
+  const { propertyId, unitId } = await seedProperty(a.organizationId, name, { active: true });
+  const feed = await addFeed(a.actor("OWNER"), { unitId, source, url: URL1 });
+  return { propertyId, unitId, feedId: feed.id };
 }
 const nights = (unitId: string) => adminDb.inventoryNight.findMany({ where: { unitId }, orderBy: { date: "asc" } });
 const sync = (feedId: string, text: string | (() => Promise<string>), extra: { now?: Date; sender?: ReturnType<typeof capturingSender> } = {}) =>

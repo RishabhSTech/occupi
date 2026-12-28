@@ -7,7 +7,7 @@ import { PLANS } from "./plans";
 
 let org: TestOrg;
 beforeAll(async () => {
-  org = await makeOrg();
+  org = await makeOrg(["OWNER"], { plan: "FREE" });
 });
 afterAll(async () => {
   await cleanupFixtures();
@@ -62,8 +62,7 @@ describe("subscription isolation", () => {
   });
   it("hides another organization's subscription", async () => {
     const other = await makeOrg(["OWNER"]);
-    await adminDb.subscription.create({ data: { organizationId: other.organizationId, plan: "PRO", status: "ACTIVE" } });
-    const rows = await withTenant({ organizationId: org.organizationId }, (tx) => tx.subscription.findMany());
-    expect(rows.every((r) => r.organizationId === org.organizationId)).toBe(true);
+        const rows = await withTenant({ organizationId: org.organizationId }, (tx) => tx.subscription.findMany());
+    expect(rows.map((r) => r.organizationId)).not.toContain(other.organizationId);
   });
 });

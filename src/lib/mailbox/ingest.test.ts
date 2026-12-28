@@ -5,15 +5,14 @@ import { parseISODate as d } from "@/lib/dates";
 import { adminDb, db } from "@/lib/db/client";
 import { capturingSender } from "@/lib/email/capture";
 import { addFeed, syncFeed } from "@/lib/ical/feeds";
-import { createProperty, setPropertyStatus } from "@/lib/property/properties";
-import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
-import { FREE_PLAN_AI_EMAILS_PER_MONTH, type ExtractedBookingInfo, type Extractor } from "./extract";
+import { cleanupFixtures, makeOrg, seedProperty, type TestOrg } from "@/lib/testing/fixtures";
+import { PLANS } from "@/lib/billing/plans";
+import { type ExtractedBookingInfo, type Extractor } from "./extract";
 import { ingestEmail } from "./ingest";
 import type { InboundEmail } from "./types";
 
 let a: TestOrg;
 let b: TestOrg;
-const base = { city: "Indore", state: "MP", maxGuests: 4, bedrooms: 2, bathrooms: 1, beds: 2, basePrice: 10_000 };
 const RECEIVED = new Date("2027-01-05T10:00:00Z");
 
 const info = (over: Partial<ExtractedBookingInfo> = {}): ExtractedBookingInfo => ({
@@ -32,11 +31,8 @@ const run = (email: InboundEmail, extractor: Extractor, extra: { sender?: Return
   ingestEmail((extra.org ?? a).organizationId, email, { extractor, now: RECEIVED, sender: extra.sender });
 
 async function home(org: TestOrg, name: string, status: "ACTIVE" | "DRAFT" = "ACTIVE") {
-  const res = await createProperty(org.actor("OWNER"), { ...base, name });
-  if (!res.ok) throw new Error("setup");
-  if (status === "ACTIVE") await setPropertyStatus(org.actor("OWNER"), res.property.id, "ACTIVE");
-  const unit = await adminDb.unit.findFirstOrThrow({ where: { propertyId: res.property.id } });
-  return { propertyId: res.property.id, unitId: unit.id, name };
+  const { propertyId, unitId } = await seedProperty(org.organizationId, name, { active: status === "ACTIVE" });
+  return { propertyId, unitId, name };
 }
 const reservationsOf = (org: TestOrg, propertyId: string) => adminDb.reservation.findMany({ where: { organizationId: org.organizationId, propertyId }, orderBy: { createdAt: "asc" } });
 const rows = (org: TestOrg) => adminDb.processedEmail.findMany({ where: { organizationId: org.organizationId } });
@@ -150,9 +146,9 @@ describe("setting emails aside instead of booking", () => {
   });
 
   it("sets aside emails once the monthly limit is reached, without calling the extractor", async () => {
-    const c = await makeOrg(["OWNER"]);
+    const c = await makeOrg(["OWNER"], { plan: "FREE" });
     await home(c, "Limit Cottage Nine");
-    await adminDb.aiUsage.create({ data: { organizationId: c.organizationId, period: "2027-01", emailsParsed: FREE_PLAN_AI_EMAILS_PER_MONTH } });
+    await adminDb.aiUsage.create({ data: { organizationId: c.organizationId, period: "2027-01", emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
     let called = 0;
     const counting: Extractor = { async extract() { called++; return info(); } };
     const out = await run(mail(), counting, { org: c });

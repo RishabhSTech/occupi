@@ -3,6 +3,8 @@ import { Prisma, type Property, type PropertyStatus, type Unit } from "@prisma/c
 import { z } from "zod";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
+import { LimitError } from "@/lib/billing/entitlements";
+import { assertWithinLimit, lockedPropertyIds } from "@/lib/billing/limits";
 import { validateSlug } from "@/lib/tenancy/slug";
 
 const capacity = {
@@ -65,6 +67,7 @@ export async function createProperty(actor: Actor, input: CreatePropertyInput): 
 
   try {
     const property = await withTenant(ctx(actor), async (tx) => {
+      await assertWithinLimit(tx, actor.organizationId, "properties");
       const created = await tx.property.create({
         data: { ...fields, organizationId: actor.organizationId, slug: slug.slug },
       });
@@ -122,6 +125,7 @@ export async function setPropertyStatus(actor: Actor, propertyId: string, status
     if (!(await tx.property.findUnique({ where: { id: propertyId }, select: { id: true } }))) {
       throw new NotFoundError("Property");
     }
+    if (status === "ACTIVE" && (await lockedPropertyIds(tx, actor.organizationId)).has(propertyId)) throw new LimitError("locked");
     return tx.property.update({ where: { id: propertyId }, data: { status } });
   });
 }

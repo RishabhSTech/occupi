@@ -4,7 +4,8 @@ import { assertCan, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { assertSafeHost } from "@/lib/net/safe-fetch";
 import { decryptForOrg, encryptForOrg } from "@/lib/secrets/crypto";
-import { FREE_PLAN_AI_EMAILS_PER_MONTH, periodOf } from "./limits";
+import { getEntitlementsTx } from "@/lib/billing/entitlements";
+import { periodOf } from "./limits";
 import type { ImapCredentials, LoginResult } from "./types";
 
 const inputSchema = z.object({
@@ -84,7 +85,7 @@ export async function getMailboxStatus(actor: Actor, now = new Date()): Promise<
       lastSyncAt: row.lastSyncAt,
       lastError: row.lastError,
       emailsThisMonth: usage?.emailsParsed ?? 0,
-      limit: FREE_PLAN_AI_EMAILS_PER_MONTH,
+      limit: (await getEntitlementsTx(tx, actor.organizationId, now)).limits.aiEmailsPerMonth,
     };
   });
 }

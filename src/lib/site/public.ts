@@ -1,6 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db/client";
 import { withTenant } from "@/lib/db/tenant";
+import { getEntitlements } from "@/lib/billing/entitlements";
+import { lockedPropertyIds } from "@/lib/billing/limits";
 import { isReservedSlug, normaliseSlug } from "@/lib/tenancy/slug";
 
 export type PublicBranding = { name: string; tagline: string; brandColor: string; contactPhone: string; contactEmail: string; whatsapp: string; showBadge: boolean };
@@ -29,11 +31,12 @@ export async function resolvePublicOrg(rawSlug: string): Promise<{ organizationI
     return tx.organization.findUnique({ where: { slug } });
   });
   if (!org || org.status !== "ACTIVE") return null;
+  const { limits } = await getEntitlements(org.id);
   return {
     organizationId: org.id,
     branding: {
       name: org.name, tagline: org.tagline, brandColor: org.brandColor, contactPhone: org.contactPhone,
-      contactEmail: org.contactEmail, whatsapp: org.whatsapp, showBadge: org.plan === "FREE",
+      contactEmail: org.contactEmail, whatsapp: org.whatsapp, showBadge: !limits.removeBadge,
     },
   };
 }
@@ -43,8 +46,9 @@ const visible = { status: "ACTIVE", isSample: false } as const;
 
 export async function listPublicProperties(organizationId: string): Promise<PublicPropertyCard[]> {
   return withTenant({ organizationId }, async (tx) => {
+    const locked = await lockedPropertyIds(tx, organizationId);
     const rows = await tx.property.findMany({
-      where: visible,
+      where: { ...visible, id: { notIn: [...locked] } },
       orderBy: { createdAt: "asc" },
       select: { slug: true, name: true, tagline: true, city: true, state: true, maxGuests: true, bedrooms: true, bathrooms: true, basePrice: true, photos: PHOTOS },
     });
@@ -61,7 +65,7 @@ export async function getPublicProperty(organizationId: string, propertySlug: st
         bedrooms: true, bathrooms: true, beds: true, basePrice: true, cleaningFee: true, amenities: true, houseRules: true, cancellationPolicy: true, photos: PHOTOS,
       },
     });
-    if (!p) return null;
+    if (!p || (await lockedPropertyIds(tx, organizationId)).has(p.id)) return null;
     const { basePrice, cleaningFee, ...rest } = p;
     return { ...rest, fromPrice: Number(basePrice), cleaningFee: Number(cleaningFee) };
   });

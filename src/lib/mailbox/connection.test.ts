@@ -4,7 +4,7 @@ import { adminDb, db } from "@/lib/db/client";
 import { decryptForOrg } from "@/lib/secrets/crypto";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { connectMailbox, disconnectMailbox, getMailboxStatus } from "./connection";
-import { FREE_PLAN_AI_EMAILS_PER_MONTH } from "./limits";
+import { PLANS } from "@/lib/billing/plans";
 
 let a: TestOrg;
 let b: TestOrg;
@@ -13,7 +13,7 @@ const good = { testLogin: async () => ({ ok: true as const }) };
 const bad = { testLogin: async () => ({ ok: false as const, error: "Login rejected" }) };
 
 beforeAll(async () => {
-  a = await makeOrg();
+  a = await makeOrg(undefined, { plan: "FREE" });
   b = await makeOrg();
 });
 afterAll(async () => {
@@ -63,7 +63,7 @@ describe("getMailboxStatus / disconnectMailbox", () => {
   it("never exposes the password or its ciphertext", async () => {
     await connectMailbox(a.actor("OWNER"), input, good);
     const status = await getMailboxStatus(a.actor("STAFF"));
-    expect(status).toMatchObject({ connected: true, email: "host@example.com", host: "imap.example.com", status: "CONNECTED", emailsThisMonth: 0, limit: FREE_PLAN_AI_EMAILS_PER_MONTH });
+    expect(status).toMatchObject({ connected: true, email: "host@example.com", host: "imap.example.com", status: "CONNECTED", emailsThisMonth: 0, limit: PLANS.FREE.limits.aiEmailsPerMonth });
     const text = JSON.stringify(status);
     expect(text).not.toContain("SECRET");
     expect(text).not.toContain("v1:");
@@ -75,7 +75,7 @@ describe("getMailboxStatus / disconnectMailbox", () => {
   });
 
   it("is invisible to another organization, and null when nothing is connected", async () => {
-    const c = await makeOrg();
+    const c = await makeOrg(undefined, { plan: "FREE" });
     expect(await getMailboxStatus(c.actor("OWNER"))).toBeNull();
     const other = await getMailboxStatus(b.actor("OWNER"));
     expect(other?.email).toBe("host@example.com");

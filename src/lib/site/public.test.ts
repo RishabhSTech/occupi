@@ -11,7 +11,7 @@ async function prop(org: TestOrg, slug: string, extra: Record<string, unknown> =
 }
 
 beforeAll(async () => {
-  a = await makeOrg(["OWNER"]);
+  a = await makeOrg(["OWNER"], { plan: "FREE" });
   b = await makeOrg(["OWNER"]);
   await prop(a, "a-live", { tagline: "Calm", amenities: ["Wifi", "Kitchen"], houseRules: "No smoking", cancellationPolicy: "Flexible" });
   await prop(a, "a-draft", { status: "DRAFT" });

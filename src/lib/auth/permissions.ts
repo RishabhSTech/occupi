@@ -9,7 +9,8 @@ export type Action =
   | "pricing:write"
   | "reservation:read"
   | "reservation:write"
-  | "block:write";
+  | "block:write"
+  | "members:write";
 
 const ALL: Action[] = [
   "property:read",
@@ -19,9 +20,10 @@ const ALL: Action[] = [
   "reservation:write",
   "block:write",
 ];
+// Only owners manage the team and billing.
 
 const ALLOWED: Record<MembershipRole, ReadonlySet<Action>> = {
-  OWNER: new Set(ALL),
+  OWNER: new Set<Action>([...ALL, "members:write"]),
   MANAGER: new Set(ALL),
   STAFF: new Set<Action>(["property:read", "reservation:read", "reservation:write", "block:write"]),
   OWNER_PORTAL: new Set<Action>(["property:read", "reservation:read"]),
