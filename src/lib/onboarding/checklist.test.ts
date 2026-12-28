@@ -74,3 +74,11 @@ describe("checklist", () => {
     expect((await getChecklist(a.actor("STAFF"))).total).toBe(7);
   });
 });
+
+describe("checklist links", () => {
+  it("gives every step a label and an admin link", async () => {
+    const org = await makeOrg(["OWNER"]);
+    const list = await getChecklist(org.actor("OWNER"));
+    expect(list.steps.every((s) => s.label.length > 0 && s.href.startsWith("/admin"))).toBe(true);
+  });
+});

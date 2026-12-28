@@ -1,51 +1,41 @@
 import Link from "next/link";
+import { SetupChecklist } from "@/components/admin/setup-checklist";
+import { TodayList } from "@/components/admin/today-list";
+import { WeekStrip } from "@/components/admin/week-strip";
+import { PageHeader } from "@/components/ui/page-header";
+import { Stat } from "@/components/ui/stat";
 import { requireMembership } from "@/lib/auth/guards";
-import { withTenant } from "@/lib/db/tenant";
-import { getChecklist, type ChecklistStepId } from "@/lib/onboarding/checklist";
-
-const STEPS: Record<ChecklistStepId, { label: string; href: string }> = {
-  business: { label: "Name your business", href: "/admin" },
-  property: { label: "Add your first property", href: "/admin/properties" },
-  photo: { label: "Add a photo", href: "/admin/properties" },
-  price: { label: "Set a nightly price", href: "/admin/properties" },
-  live: { label: "Make a property live", href: "/admin/properties" },
-  inbox: { label: "Connect your booking inbox", href: "/admin/integrations" },
-  calendar: { label: "Add a calendar feed", href: "/admin/integrations" },
-};
+import { can } from "@/lib/auth/permissions";
+import { getToday } from "@/lib/dashboard/today";
+import { getChecklist } from "@/lib/onboarding/checklist";
 
 export default async function AdminPage() {
-  const membership = await requireMembership();
-  const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
-  const [org, checklist] = await Promise.all([
-    withTenant(actor, (tx) => tx.organization.findUniqueOrThrow({ where: { id: membership.organizationId } })),
-    getChecklist(actor),
-  ]);
+  const m = await requireMembership();
+  const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
+  const [today, checklist] = await Promise.all([getToday(actor), can(m.role, "property:write") ? getChecklist(actor) : Promise.resolve(null)]);
+  const nice = new Date(`${today.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-semibold">{org.name}</h1>
-      <p>Signed in as {membership.role.toLowerCase()}.</p>
-      {checklist.doneCount < checklist.total && (
-        <section className="mt-4" aria-label="Setup checklist">
-          <h2 className="font-medium">
-            Setup: {checklist.doneCount} of {checklist.total} done
-          </h2>
-          <ul className="mt-2 flex flex-col gap-1">
-            {checklist.steps.map((s) => (
-              <li key={s.id}>
-                <span aria-hidden>{s.done ? "✓ " : "○ "}</span>
-                {s.done ? <span className="text-muted-foreground line-through">{STEPS[s.id].label}</span> : <Link className="underline" href={STEPS[s.id].href}>{STEPS[s.id].label}</Link>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <nav className="mt-4 flex flex-col gap-2 underline">
-        <Link href="/admin/properties">Properties</Link>
-        <Link href="/admin/calendar">Calendar</Link>
-        <Link href="/admin/reservations/new">New booking</Link>
-        <Link href="/admin/integrations">Integrations</Link>
-        <Link href="/admin/site">Booking site</Link>
-      </nav>
-    </main>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Today"
+        description={nice}
+        actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">Add a booking</Link>}
+      />
+      {checklist && <SetupChecklist checklist={checklist} />}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Arriving today" value={today.arrivals.length} />
+        <Stat label="Leaving today" value={today.departures.length} />
+        <Stat label="Staying now" value={today.inHouse.length} />
+        <Stat label="New enquiries" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <TodayList title="Arrivals" stays={today.arrivals} empty={{ message: "No arrivals today.", href: "/admin/reservations/new", label: "Add a booking" }} />
+        <TodayList title="Departures" stays={today.departures} empty={{ message: "No departures today.", href: "/admin/calendar", label: "Open the calendar" }} />
+      </div>
+      <section aria-label="This week" className="flex flex-col gap-2">
+        <h2 className="text-base font-semibold">The next seven nights</h2>
+        <WeekStrip days={today.weekOccupancy} />
+      </section>
+    </div>
   );
 }
