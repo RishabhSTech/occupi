@@ -1,0 +1,34 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { adminDb, db } from "@/lib/db/client";
+import { createProperty, updateProperty } from "@/lib/property/properties";
+import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
+
+let a: TestOrg;
+let id: string;
+beforeAll(async () => {
+  a = await makeOrg();
+  const res = await createProperty(a.actor("OWNER"), { name: "Detail Home", city: "Indore", state: "MP", maxGuests: 2, bedrooms: 1, bathrooms: 1, beds: 1, basePrice: 2000 });
+  if (!res.ok) throw new Error("setup");
+  id = res.property.id;
+});
+afterAll(async () => {
+  await cleanupFixtures();
+  await Promise.all([db.$disconnect(), adminDb.$disconnect()]);
+});
+
+describe("listing details", () => {
+  it("saves tagline, amenities, house rules and cancellation policy", async () => {
+    const p = await updateProperty(a.actor("OWNER"), id, { tagline: "Quiet lakeside stay", amenities: ["Wifi", " Pool "], houseRules: "No smoking", cancellationPolicy: "Free until 7 days before" });
+    expect(p).toMatchObject({ tagline: "Quiet lakeside stay", amenities: ["Wifi", "Pool"], houseRules: "No smoking", cancellationPolicy: "Free until 7 days before" });
+  });
+  it("rejects over-long or oversized values", async () => {
+    await expect(updateProperty(a.actor("OWNER"), id, { tagline: "x".repeat(121) })).rejects.toThrow();
+    await expect(updateProperty(a.actor("OWNER"), id, { amenities: Array.from({ length: 41 }, (_, i) => `a${i}`) })).rejects.toThrow();
+    await expect(updateProperty(a.actor("OWNER"), id, { amenities: ["x".repeat(41)] })).rejects.toThrow();
+    await expect(updateProperty(a.actor("OWNER"), id, { houseRules: "x".repeat(2001) })).rejects.toThrow();
+  });
+  it("keeps existing details when another field is edited", async () => {
+    await updateProperty(a.actor("OWNER"), id, { name: "Detail Home 2" });
+    expect((await adminDb.property.findUniqueOrThrow({ where: { id } })).amenities).toEqual(["Wifi", "Pool"]);
+  });
+});

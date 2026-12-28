@@ -20,6 +20,10 @@ const propertyFields = {
   addressLine: z.string(),
   basePrice: z.number().min(0),
   cleaningFee: z.number().min(0),
+  tagline: z.string().trim().max(120),
+  amenities: z.array(z.string().trim().min(1).max(40)).max(40),
+  houseRules: z.string().max(2000),
+  cancellationPolicy: z.string().max(2000),
   ...capacity,
 };
 
@@ -29,6 +33,10 @@ const createSchema = z.object({
   description: propertyFields.description.default(""),
   addressLine: propertyFields.addressLine.default(""),
   cleaningFee: propertyFields.cleaningFee.default(0),
+  tagline: propertyFields.tagline.default(""),
+  amenities: propertyFields.amenities.default([]),
+  houseRules: propertyFields.houseRules.default(""),
+  cancellationPolicy: propertyFields.cancellationPolicy.default(""),
   slug: z.string().optional(),
 });
 const patchSchema = z.object(propertyFields).partial();

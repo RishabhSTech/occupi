@@ -44,6 +44,7 @@ export default async function AdminPage() {
         <Link href="/admin/calendar">Calendar</Link>
         <Link href="/admin/reservations/new">New booking</Link>
         <Link href="/admin/integrations">Integrations</Link>
+        <Link href="/admin/site">Booking site</Link>
       </nav>
     </main>
   );
