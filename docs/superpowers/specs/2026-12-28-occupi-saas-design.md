@@ -17,7 +17,7 @@ LKHS runs one boutique stay business in Indore. The owner wants to give the same
 
 ## Non-goals (for now)
 
-- No channel-manager API (Channex-style) and no direct OTA API partnerships. Email ingestion only. No two-way availability/price push to OTAs; hosts keep availability in sync by importing bookings and (later, optional) iCal feeds.
+- No channel-manager API (Channex was considered and rejected for cost: about $130/month flat plus $0.50 per unit against roughly Rs 500-1000 revenue per property per month) and no direct OTA API partnerships. Guest and money details come from email only. Dates are blocked in both directions with iCal feeds (section 3b). No price push to OTAs.
 - No marketplace or guest-side search across hosts.
 - No non-India payments, taxes or languages at launch.
 - No native mobile app; the web app stays installable (PWA already exists).
@@ -25,7 +25,7 @@ LKHS runs one boutique stay business in Indore. The owner wants to give the same
 ## Anti-goals
 
 - A host seeing or affecting another host's data, ever.
-- Silently double-booking because OTA availability is not pushed back. The product must say plainly that OTA calendars are updated by the host (or via iCal later) and show an "OTA calendars may need blocking" prompt on new direct bookings.
+- Silently double-booking because OTAs read iCal feeds slowly. The product must say plainly that OTAs can take hours to pick up changes and show each feed's last-synced time and errors.
 - Per-host AI or email costs the business cannot see or cap.
 
 ## Constraints from the existing code
@@ -66,8 +66,18 @@ Sign up with mobile/email OTP (existing) -> name your business and pick your sit
 - The poller runs per organization; leases and failure counters already exist per row. Polling is staggered so many tenants do not all hit at the same minute.
 - Parsing keeps using Claude Haiku, using one platform Anthropic key. Usage (emails parsed) is metered per organization and capped per plan, with a clear "limit reached, upgrade" state rather than silent failure. The per-organization `AnthropicIntegration` row is removed from host UI.
 - Property matching, inquiry, confirmed, cancelled and modified flows are unchanged but scoped to the organization.
-- Honest status UI: shows last check time, emails imported, and failures, and states that availability is not pushed back to OTAs.
-- Later, not now: a forwarding address per host (`slug@in.occupi.app`) so hosts need no IMAP password, and read-only iCal import/export for calendar sync.
+- Honest status UI: shows last check time, emails imported, and failures, and states that dates reach OTAs through iCal feeds, which they can read slowly (section 3b).
+- Later, not now: a forwarding address per host (`slug@in.occupi.app`) so hosts need no IMAP password.
+
+### 3b. Date blocking with iCal (both directions)
+
+Email creates the real reservation (guest, money). iCal only moves dates.
+
+- **Import:** each property can have one import feed URL per OTA (Airbnb, Booking.com, Agoda). A worker fetches each feed every 15-30 minutes (staggered across organizations) and creates or removes "external blocks" for that property, scoped to the organization. Each feed stores last-synced time, last error and consecutive failures; failures alert the host once, not on every poll.
+- **No duplicates:** when an email reservation matches an external block (same property, same dates, same OTA), the block is replaced by the reservation. A block with no matching email stays and is shown as "Booked on <OTA>, details pending".
+- **Export:** each property gets a secret, unguessable export feed URL per OTA (revocable and regenerable). The feed for OTA X includes direct bookings, email reservations, manual blocks and blocks imported from every OTA except X, so there are no echo loops.
+- **Honesty:** the UI says OTAs can take hours to read feeds. The sync sits behind a small interface (`CalendarSync`) so a channel manager could replace it later without touching callers.
+- **Safety:** export URLs expose dates only, never guest data; feeds are rate-limited; imported feed URLs are fetched with SSRF protections (HTTPS only, no private addresses, size and time limits).
 
 ### 4. Billing and plans
 
@@ -98,7 +108,7 @@ RLS everywhere (above); encrypted per-tenant secrets (existing crypto helper); r
 ## Build order (each step shippable and tested)
 
 1. Tenancy foundation: Organization/Membership, `organizationId`, RLS, request context, LKHS backfill, cross-tenant test suite.
-2. Per-organization mailbox ingestion and platform AI metering.
+2. Per-organization mailbox ingestion and platform AI metering, then iCal date blocking in both directions (needs Plan 2's property, reservation and inventory tables).
 3. Sign-up, onboarding checklist, branded public sites and subdomains.
 4. Plans, limits, Razorpay subscriptions, GST invoices, platform admin.
 5. Growth features and the new interface polish (design skill drives the look from step 3 on).

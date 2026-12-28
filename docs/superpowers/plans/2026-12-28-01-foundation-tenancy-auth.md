@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-28-occupi-saas-design.md` (sections 1 Tenancy, 2 Onboarding first steps, 8 Security).
 
-**Later plans (not in this plan):** 2 properties, inventory, pricing, booking and finance port; 3 per-organization mailbox ingestion and AI metering; 4 onboarding checklist, branded public sites, subdomain/custom-domain routing for guests; 5 plans, limits, Razorpay billing, platform admin; 6 growth features and interface polish (uses the frontend design skill).
+**Later plans (not in this plan):** 2 properties, inventory, pricing, booking and finance port; 3 per-organization email ingestion, AI metering and iCal date blocking in both directions (spec section 3b); 4 onboarding checklist, branded public sites, subdomain/custom-domain routing for guests; 5 plans, limits, Razorpay billing, platform admin; 6 growth features and interface polish (uses the frontend design skill).
 
 ## Global Constraints
 
