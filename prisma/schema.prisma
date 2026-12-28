@@ -9,3 +9,83 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum MembershipRole {
+  OWNER
+  MANAGER
+  STAFF
+  OWNER_PORTAL
+}
+
+// The host's business. Tenant root: other tables point at it via organization_id.
+model Organization {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  currency  String   @default("INR")
+  timezone  String   @default("Asia/Kolkata")
+  plan      String   @default("FREE")
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  memberships Membership[]
+  properties  Property[]
+
+  @@map("organization")
+}
+
+// Global: a person can belong to several organizations.
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  phone     String?  @unique
+  name      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  memberships Membership[]
+
+  @@map("app_user")
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  organizationId String         @map("organization_id")
+  userId         String         @map("user_id")
+  role           MembershipRole
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("membership")
+}
+
+// Global: login codes. Only the SHA-256 hash of a code is stored.
+model OtpCode {
+  id         String    @id @default(cuid())
+  identifier String
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([identifier, createdAt])
+  @@map("otp_code")
+}
+
+// Canary tenant table; Plan 2 expands it.
+model Property {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  slug           String
+  name           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, slug])
+  @@map("property")
+}
