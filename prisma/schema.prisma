@@ -27,6 +27,11 @@ model Organization {
   plan      String   @default("FREE")
   status    String   @default("ACTIVE")
   createdAt DateTime @default(now()) @map("created_at")
+  tagline      String @default("")
+  brandColor   String @default("#1f6f5c") @map("brand_color")
+  contactPhone String @default("") @map("contact_phone")
+  contactEmail String @default("") @map("contact_email")
+  whatsapp     String @default("")
 
   memberships       Membership[]
   properties        Property[]
