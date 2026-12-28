@@ -73,9 +73,9 @@ Sign up with mobile/email OTP (existing) -> name your business and pick your sit
 
 Email creates the real reservation (guest, money). iCal only moves dates.
 
-- **Import:** each property can have one import feed URL per OTA (Airbnb, Booking.com, Agoda). A worker fetches each feed every 15-30 minutes (staggered across organizations) and creates or removes "external blocks" for that property, scoped to the organization. Each feed stores last-synced time, last error and consecutive failures; failures alert the host once, not on every poll.
+- **Import:** each unit (an OTA listing is a unit; a single-unit property behaves as one) can have one import feed URL per OTA (Airbnb, Booking.com, Agoda). A cron-called endpoint (no queue or worker) fetches each due feed every 15-30 minutes (staggered across organizations) and creates or removes "external blocks" for that property, scoped to the organization. Each feed stores last-synced time, last error and consecutive failures; failures alert the host once, not on every poll.
 - **No duplicates:** when an email reservation matches an external block (same property, same dates, same OTA), the block is replaced by the reservation. A block with no matching email stays and is shown as "Booked on <OTA>, details pending".
-- **Export:** each property gets a secret, unguessable export feed URL per OTA (revocable and regenerable). The feed for OTA X includes direct bookings, email reservations, manual blocks and blocks imported from every OTA except X, so there are no echo loops.
+- **Export:** each unit gets a secret, unguessable export feed URL per OTA (revocable and regenerable). The feed for OTA X includes direct bookings, email reservations, manual blocks and blocks imported from every OTA except X, and leaves out reservations whose source is X (so an OTA never hears its own bookings back), so there are no echo loops.
 - **Honesty:** the UI says OTAs can take hours to read feeds. The sync sits behind a small interface (`CalendarSync`) so a channel manager could replace it later without touching callers.
 - **Safety:** export URLs expose dates only, never guest data; feeds are rate-limited; imported feed URLs are fetched with SSRF protections (HTTPS only, no private addresses, size and time limits).
 

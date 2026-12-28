@@ -21,6 +21,8 @@ jobs:
       MIGRATE_DATABASE_URL: postgresql://occupi_owner:occupi_owner_pw@localhost:5433/occupi_test
       PGSSL_DISABLE: "true"
       AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only
+      ENCRYPTION_KEY: ci-only-encryption-key-ci-only-key
+      CRON_SECRET: ci-only-cron-secret
       APP_ROOT_DOMAIN: occupi.localhost:3000
     steps:
       - uses: actions/checkout@v4

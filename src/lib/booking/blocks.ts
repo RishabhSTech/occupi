@@ -52,6 +52,7 @@ export async function unblockDates(actor: Actor, input: Range): Promise<{ remove
       where: {
         unitId: { in: unitIds },
         reservationId: null,
+        feedId: null, // blocks placed by an OTA calendar sync are not the host's to remove
         date: { gte: toUTCDate(input.from), lt: toUTCDate(input.to) },
       },
     });

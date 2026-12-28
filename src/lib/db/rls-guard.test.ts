@@ -4,12 +4,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // Introspects the live schema as the owner role. Adding a tenant table without
 // forced row-level security (or without updating EXPECTED) fails this suite.
 const EXPECTED_TENANT_TABLES = [
+  "ai_usage",
+  "calendar_feed",
   "daily_rate",
   "dynamic_pricing",
+  "export_token",
   "guest",
   "inventory_night",
+  "mailbox_connection",
   "membership",
   "pricing_rule",
+  "processed_email",
   "property",
   "reservation",
   "reservation_guest",

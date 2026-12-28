@@ -32,6 +32,8 @@ export type CreateReservationInput = {
   source?: BookingSource;
   externalReservationId?: string;
   status?: "PENDING" | "CONFIRMED";
+  /** Internal (email ingestion): free this OTA's own calendar-sync blocks on these nights first. */
+  replaceCalendarBlocks?: boolean;
   financials?: { grossRevenue: number; platformFee: number; hostTax: number; otherCharges: number };
 };
 
@@ -114,6 +116,10 @@ export async function createReservation(actor: Actor, input: CreateReservationIn
         if (property.units.length === 0) throw new Error("This property has no bookable unit.");
 
         let unitId = input.unitId;
+        if (input.replaceCalendarBlocks) {
+          const freed = await releaseOwnCalendarBlocks(tx, { propertyId: property.id, unitId }, source, nights);
+          unitId = unitId ?? freed;
+        }
         if (unitId) {
           if (!property.units.some((u) => u.id === unitId)) throw new Error("That unit does not belong to this property.");
         } else {
@@ -181,6 +187,34 @@ export async function createReservation(actor: Actor, input: CreateReservationIn
   throw new Error("Could not allocate a booking code. Please try again.");
 }
 
+/**
+ * Deletes the calendar-sync blocks (not reservations, not manual blocks) that this OTA's feed
+ * placed on these nights, for one unit or any unit of the property. Returns the unit that held
+ * the most of them, so a booking lands where the OTA already blocked the dates.
+ */
+async function releaseOwnCalendarBlocks(
+  tx: Prisma.TransactionClient,
+  where: { propertyId: string; unitId?: string },
+  source: BookingSource,
+  nights: Date[],
+): Promise<string | undefined> {
+  const rows = await tx.inventoryNight.findMany({
+    where: {
+      reservationId: null,
+      date: { in: nights },
+      feed: { source },
+      unit: { propertyId: where.propertyId, ...(where.unitId ? { id: where.unitId } : {}) },
+    },
+    select: { id: true, unitId: true },
+  });
+  if (rows.length === 0) return undefined;
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(r.unitId, (counts.get(r.unitId) ?? 0) + 1);
+  const best = [...counts.entries()].sort((x, y) => y[1] - x[1])[0][0];
+  await tx.inventoryNight.deleteMany({ where: { id: { in: rows.filter((r) => r.unitId === best).map((r) => r.id) } } });
+  return best;
+}
+
 async function requireReservation(tx: Prisma.TransactionClient, id: string): Promise<Reservation> {
   const found = await tx.reservation.findUnique({ where: { id } });
   if (!found) throw new NotFoundError("Reservation");
@@ -239,7 +273,13 @@ export async function cancelReservation(actor: Actor, id: string): Promise<boole
 }
 
 /** Moves a live reservation to new dates on the same unit. All or nothing: a conflict keeps the original nights. */
-export async function updateReservationDates(actor: Actor, id: string, checkIn: Date, checkOut: Date): Promise<Reservation> {
+export async function updateReservationDates(
+  actor: Actor,
+  id: string,
+  checkIn: Date,
+  checkOut: Date,
+  opts: { replaceCalendarBlocks?: boolean } = {},
+): Promise<Reservation> {
   assertCan(actor, "reservation:write");
   const from = toUTCDate(checkIn);
   const to = toUTCDate(checkOut);
@@ -251,6 +291,7 @@ export async function updateReservationDates(actor: Actor, id: string, checkIn: 
       const r = await requireReservation(tx, id);
       if (r.status !== "PENDING" && r.status !== "CONFIRMED") throw new Error("Only a pending or confirmed reservation can change dates.");
       await tx.inventoryNight.deleteMany({ where: { reservationId: id } });
+      if (opts.replaceCalendarBlocks) await releaseOwnCalendarBlocks(tx, { propertyId: r.propertyId, unitId: r.unitId }, r.source, nights);
       await tx.inventoryNight.createMany({
         data: nights.map((date) => ({ organizationId: actor.organizationId, unitId: r.unitId, date, reservationId: id })),
       });

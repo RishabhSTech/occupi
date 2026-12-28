@@ -37,6 +37,11 @@ model Organization {
   dynamicPricing    DynamicPricing[]
   guests            Guest[]
   reservations      Reservation[]
+  calendarFeeds     CalendarFeed[]
+  mailbox           MailboxConnection?
+  processedEmails   ProcessedEmail[]
+  aiUsage           AiUsage[]
+  exportTokens      ExportToken[]
   reservationGuests ReservationGuest[]
 
   @@map("organization")
@@ -171,6 +176,8 @@ model Unit {
   property     Property         @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
   nights       InventoryNight[]
   reservations Reservation[]
+  feeds        CalendarFeed[]
+  exportTokens ExportToken[]
 
   @@unique([organizationId, id])
   @@index([propertyId])
@@ -187,14 +194,17 @@ model InventoryNight {
   date           DateTime @db.Date
   reservationId  String?  @map("reservation_id")
   blockReason    String?  @map("block_reason")
+  feedId         String?  @map("feed_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
-  reservation  Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit          @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+  reservation  Reservation?  @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  feed         CalendarFeed? @relation(fields: [organizationId, feedId], references: [organizationId, id], onDelete: Cascade)
 
   @@unique([unitId, date])
   @@index([reservationId])
+  @@index([feedId])
   @@map("inventory_night")
 }
 
@@ -313,12 +323,13 @@ model Reservation {
   createdAt             DateTime          @default(now()) @map("created_at")
   updatedAt             DateTime          @default(now()) @updatedAt @map("updated_at")
 
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  property     Property           @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: NoAction)
-  unit         Unit               @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: NoAction)
-  guest        Guest              @relation(fields: [organizationId, guestId], references: [organizationId, id], onDelete: NoAction)
-  guests       ReservationGuest[]
-  nightsHeld   InventoryNight[]
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property        Property           @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: NoAction)
+  unit            Unit               @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: NoAction)
+  guest           Guest              @relation(fields: [organizationId, guestId], references: [organizationId, id], onDelete: NoAction)
+  guests          ReservationGuest[]
+  nightsHeld      InventoryNight[]
+  processedEmails ProcessedEmail[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
@@ -341,4 +352,135 @@ model ReservationGuest {
 
   @@index([reservationId])
   @@map("reservation_guest")
+}
+
+enum FeedStatus {
+  OK
+  ERROR
+  PAUSED
+}
+
+// An OTA calendar we read (import). The URL can carry a secret token, so it is encrypted.
+model CalendarFeed {
+  id                  String        @id @default(cuid())
+  organizationId      String        @map("organization_id")
+  unitId              String        @map("unit_id")
+  source              BookingSource
+  urlEncrypted        String        @map("url_encrypted")
+  status              FeedStatus    @default(OK)
+  lastSyncedAt        DateTime?     @map("last_synced_at")
+  lastError           String?       @map("last_error")
+  consecutiveFailures Int           @default(0) @map("consecutive_failures")
+  leaseUntil          DateTime?     @map("lease_until")
+  nextRunAt           DateTime      @default(now()) @map("next_run_at")
+  lastEventCount      Int           @default(0) @map("last_event_count")
+  conflictCount       Int           @default(0) @map("conflict_count")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit             @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+  nights       InventoryNight[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, unitId, source])
+  @@index([nextRunAt])
+  @@map("calendar_feed")
+}
+
+// The secret URL token of a calendar we publish (export) for one OTA.
+model ExportToken {
+  id             String        @id @default(cuid())
+  organizationId String        @map("organization_id")
+  unitId         String        @map("unit_id")
+  source         BookingSource
+  token          String        @unique
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  unit         Unit         @relation(fields: [organizationId, unitId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, unitId, source])
+  @@map("export_token")
+}
+
+enum MailboxStatus {
+  CONNECTED
+  ERROR
+  DISCONNECTED
+}
+
+enum EmailClassification {
+  INQUIRY
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  BOOKING_MODIFIED
+  OTHER
+}
+
+enum ProcessedEmailStatus {
+  PROCESSED
+  NEEDS_REVIEW
+  FAILED
+}
+
+// The host's own mailbox that receives OTA notification emails. One per organization.
+model MailboxConnection {
+  id                  String        @id @default(cuid())
+  organizationId      String        @unique @map("organization_id")
+  email               String
+  imapHost            String        @map("imap_host")
+  imapPort            Int           @map("imap_port")
+  imapSecure          Boolean       @default(true) @map("imap_secure")
+  passwordEncrypted   String        @map("password_encrypted")
+  status              MailboxStatus @default(CONNECTED)
+  lastSyncAt          DateTime?     @map("last_sync_at")
+  consecutiveFailures Int           @default(0) @map("consecutive_failures")
+  lastError           String?       @map("last_error")
+  leaseUntil          DateTime?     @map("lease_until")
+  nextRunAt           DateTime      @default(now()) @map("next_run_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([nextRunAt])
+  @@map("mailbox_connection")
+}
+
+// One row per email the poller has looked at; the Message-ID is the idempotency key.
+model ProcessedEmail {
+  id             String               @id @default(cuid())
+  organizationId String               @map("organization_id")
+  emailMessageId String               @map("email_message_id")
+  receivedAt     DateTime             @map("received_at")
+  fromAddress    String               @map("from_address")
+  subject        String
+  source         BookingSource?
+  classification EmailClassification
+  confidence     Float?
+  reservationId  String?              @map("reservation_id")
+  status         ProcessedEmailStatus
+  error          String?
+  summary        String               @default("")
+  createdAt      DateTime             @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reservation  Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+
+  @@unique([organizationId, emailMessageId])
+  @@index([organizationId, status])
+  @@map("processed_email")
+}
+
+// How many emails were sent to AI parsing this month, per organization.
+model AiUsage {
+  id             String @id @default(cuid())
+  organizationId String @map("organization_id")
+  period         String
+  emailsParsed   Int    @default(0) @map("emails_parsed")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, period])
+  @@map("ai_usage")
 }
