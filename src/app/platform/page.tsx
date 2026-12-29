@@ -24,10 +24,10 @@ export default async function PlatformPage() {
                 <Badge tone={o.status === "ACTIVE" ? "success" : "danger"}>{o.status.toLowerCase()}</Badge>
                 <Badge tone={o.plan === "PRO" ? "info" : "neutral"}>{o.plan}</Badge>
                 {o.founding && <Badge tone="warning">founding</Badge>}
-                <span className="text-muted-foreground">{o.properties} properties · {o.members} members · {o.emailsThisMonth} emails this month</span>
+                <span className="text-muted-foreground">{o.properties} properties · {o.live} live of {o.paidProperties} paid · {o.members} members · {o.emailsThisMonth} emails this month</span>
               </p>
               {o.referredBy && <p className="mt-1 text-sm text-muted-foreground">Referred by {o.referredBy}{o.referralCredited ? " (month granted)" : ""}</p>}
-              <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} canGrantReferral={!!o.referredBy && !o.referralCredited} />
+              <OrgActions id={o.id} status={o.status} plan={o.plan} founding={o.founding} properties={o.live || 1} canGrantReferral={!!o.referredBy && !o.referralCredited} />
             </li>
           ))}
         </ul>

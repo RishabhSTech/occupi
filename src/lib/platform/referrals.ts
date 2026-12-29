@@ -10,7 +10,7 @@ const addMonths = (d: Date, n: number) => {
 };
 
 /**
- * One free month of Pro for the business that referred `referredOrgId`, once per referred business.
+ * One free month for the business that referred `referredOrgId`, once per referred business.
  * Extends the paid period from the later of now and the current end; a Pro grant with no end date stays as it is.
  */
 export async function grantReferralCredit(adminEmail: string, referredOrgId: string, now = new Date()): Promise<{ granted: boolean }> {
@@ -31,8 +31,9 @@ export async function grantReferralCredit(adminEmail: string, referredOrgId: str
       const currentPeriodEnd = addMonths(from, 1);
       await tx.subscription.upsert({
         where: { organizationId: referrerId },
-        create: { organizationId: referrerId, plan: "PRO", status: "ACTIVE", currentPeriodEnd },
-        update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null },
+        // A referrer who never paid gets the free month for one property.
+        create: { organizationId: referrerId, plan: "PRO", status: "ACTIVE", currentPeriodEnd, paidProperties: 1 },
+        update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null, paidProperties: sub?.paidProperties || 1 },
       });
     }
     await tx.auditLog.create({ data: { organizationId: referrerId, actor, action: "referral.granted", detail: { referred: referred.id, months: 1 } } });

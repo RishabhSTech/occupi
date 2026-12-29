@@ -1,5 +1,7 @@
 import { ArrowUpCircle, BellRing, CalendarPlus, CheckCheck, ClipboardPaste, Copy, Gauge, House, ImagePlus, Inbox, KeyRound, Link2, ListChecks, MessageCircle, Palette, PlugZap, ReceiptText, Repeat, Rocket, type LucideIcon } from "lucide-react";
 
+import { FOUNDING_PRICE_PAISE, PRO_PRICE_PAISE, rupees, withGst } from "@/lib/billing/plans";
+
 /* Help articles. Each step names the screen and button as they appear in the app. */
 
 export type HelpArticle = {
@@ -46,14 +48,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
     icon: House,
     short: "Publish a home",
     title: "Add a home and put it on your site",
-    intro: "A home stays private as a draft until you make it live.",
+    intro: "A home stays private as a draft until you pay for it and make it live.",
     steps: [
       { title: "Add the home", icon: House, body: "Open Properties and fill in the name, city, state, how many guests it sleeps and the nightly price." },
       { title: "Add photos and details", icon: ImagePlus, body: "Press Photos and details. Paste up to 12 photo links (each starting with https), then write a tagline, one amenity per line, house rules and your cancellation policy." },
       { title: "Set your branding", icon: Palette, body: "Open Booking site and set the business name, colour, phone, email and WhatsApp number." },
-      { title: "Make it live", icon: Rocket, body: "Back in Properties, press Make live. The home now shows on your booking site." },
+      { title: "Make it live", icon: Rocket, body: "Back in Properties, press Make live. If it is not paid for yet, Occupi takes you to Billing. Once your payment is confirmed, press Make live and the home shows on your booking site." },
     ],
-    notes: ["The Free plan allows one home. Pro allows up to ten."],
+    notes: [`Each live home is ${rupees(PRO_PRICE_PAISE)} a month plus GST, or ${rupees(FOUNDING_PRICE_PAISE)} for the first 100 hosts. Drafts cost nothing.`],
   },
   {
     slug: "handle-enquiries",
@@ -72,15 +74,18 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: "plans-and-billing",
     icon: ReceiptText,
-    short: "Plans and billing",
-    title: "Plans, upgrades and invoices",
-    intro: "Start on Free. Move to Pro when you add a second home.",
+    short: "Price and billing",
+    title: "Price, payment and invoices",
+    intro: "You pay a monthly price for each live home. Setting up and saving drafts costs nothing.",
     steps: [
-      { title: "Check your usage", icon: Gauge, body: "Open Billing to see how many homes and booking emails you have used this month." },
-      { title: "Ask to upgrade", icon: ArrowUpCircle, body: "Press Request upgrade. Our team contacts you, confirms your payment and switches you to Pro. There is no online checkout yet." },
+      { title: "Check your usage", icon: Gauge, body: "Open Billing to see how many live homes you have paid for and how many booking emails were read this month." },
+      { title: "Ask to pay", icon: ArrowUpCircle, body: "Say how many homes you want live and press Ask to pay. Our team contacts you and confirms your payment. There is no online checkout yet." },
       { title: "Get your invoice", icon: ReceiptText, body: "Every payment has a GST invoice, listed on the Billing screen." },
     ],
-    notes: ["Moving back to Free deletes nothing. Homes over the limit are hidden from your public site until you upgrade again."],
+    notes: [
+      `Each live home is ${rupees(PRO_PRICE_PAISE)} a month plus GST (${rupees(withGst(PRO_PRICE_PAISE))} with GST). The first 100 hosts pay ${rupees(FOUNDING_PRICE_PAISE)} plus GST (${rupees(withGst(FOUNDING_PRICE_PAISE))}), locked for as long as they stay.`,
+      "Stopping payment deletes nothing. Your homes are hidden from your public site until you pay again.",
+    ],
   },
 ];
 

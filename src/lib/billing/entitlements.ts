@@ -5,7 +5,7 @@ import { type Limits, type PlanId, PLANS } from "./plans";
 
 /** Thrown when an action would go over the organization's plan. Routes turn it into HTTP 402. */
 export class LimitError extends Error {
-  constructor(public readonly limit: keyof Limits | "locked") {
+  constructor(public readonly limit: keyof Limits | "unpaid") {
     super(`Plan limit reached: ${limit}`);
     this.name = "LimitError";
   }
@@ -39,5 +39,6 @@ export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizati
     else if (sub.status === "CANCELED") pro = !!end && end.getTime() > now.getTime(); // cancelled at period end: paid time stays
   }
   const plan: PlanId = pro ? "PRO" : "FREE";
-  return { plan, status: sub.status, limits: PLANS[plan].limits, founding: sub.founding, periodEnd: end };
+  const limits = pro ? { ...PLANS.PRO.limits, properties: sub.paidProperties } : PLANS.FREE.limits;
+  return { plan, status: sub.status, limits, founding: sub.founding, periodEnd: end };
 }

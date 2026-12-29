@@ -12,7 +12,7 @@ export async function getBillingSummary(actor: Actor, now = new Date()) {
   return withTenant(actor, async (tx) => {
     const e = await getEntitlementsTx(tx, actor.organizationId, now);
     const [properties, teamMembers, usage, locked, invoices] = await Promise.all([
-      tx.property.count({ where: { isSample: false, status: { not: "ARCHIVED" } } }),
+      tx.property.count({ where: { isSample: false, status: "ACTIVE" } }),
       tx.membership.count(),
       tx.aiUsage.findUnique({ where: { organizationId_period: { organizationId: actor.organizationId, period: periodOf(now) } } }),
       lockedPropertyIds(tx, actor.organizationId),
@@ -26,7 +26,7 @@ export async function getBillingSummary(actor: Actor, now = new Date()) {
   });
 }
 
-/** Owner asks the Occupi team to upgrade the organization; the team confirms payment and does it in platform admin. */
+/** Owner asks the Occupi team to take payment for their properties; the team confirms payment and does it in platform admin. */
 export async function requestUpgrade(actor: Actor, note: string, sender: EmailSender = getEmailSender()): Promise<void> {
   if (actor.role !== "OWNER") throw new ForbiddenError("members:write");
   const message = note.trim().slice(0, 1000);
@@ -37,7 +37,7 @@ export async function requestUpgrade(actor: Actor, note: string, sender: EmailSe
   const admins = (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   for (const to of admins) {
     try {
-      await sender.send(to, `Upgrade request: ${org.name}`, `${org.name} (${org.slug}) asked to move to PRO.\n\n${message || "(no note)"}`);
+      await sender.send(to, `Payment request: ${org.name}`, `${org.name} (${org.slug}) asked to pay for live properties.\n\n${message || "(no note)"}`);
     } catch (error) {
       console.error("[billing] could not email a platform admin", error instanceof Error ? error.message : "unknown error");
     }

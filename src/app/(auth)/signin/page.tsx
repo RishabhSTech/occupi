@@ -45,7 +45,7 @@ export default function SignInPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-3xl">{step === "email" ? "Sign in or start free" : "Check your email"}</h1>
+        <h1 className="text-3xl">{step === "email" ? "Sign in or sign up" : "Check your email"}</h1>
         <p className="mt-1.5 text-muted-foreground">{step === "email" ? "We email you a 6-digit code. There is no password to remember." : `We sent a 6-digit code to ${email}.`}</p>
       </div>
       {step === "email" ? (

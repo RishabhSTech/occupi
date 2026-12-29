@@ -38,9 +38,9 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
       <div className="panel mx-auto flex max-w-xl flex-col gap-4 p-6 sm:p-8">
         {steps(3)}
         <h1 className="text-3xl">{businessName} is set up</h1>
-        <p className="text-muted-foreground">Your home is saved as a draft. Add photos and make it live, and it appears on your booking site:</p>
+        <p className="text-muted-foreground">Your home is saved as a draft. Add photos, pay for it and make it live, and it appears on your booking site:</p>
         <p className="rounded-xl bg-mist px-4 py-3 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
-        <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos and go live</Link>
+        <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos</Link>
         <Link href="/admin" className="link self-center">Go to Today</Link>
       </div>
     );
@@ -56,7 +56,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
         <Field id="state" name="state" label="State" required />
       </div>
       <Field id="basePrice" name="basePrice" label="Price per night (₹)" type="number" min={1} required />
-      {limit && <p role="alert" className="font-medium text-destructive">Your plan allows no more homes. <Link className="link" href="/admin/billing">See plans</Link></p>}
+      {limit && <p role="alert" className="font-medium text-destructive">You have reached the limit of saved homes. <Link className="link" href="/contact">Talk to us</Link></p>}
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
       <button type="submit" disabled={busy} className="btn btn-primary btn-lg">{busy ? "Saving..." : "Save home"}</button>
       <Link href="/admin" className="link self-center">Skip for now</Link>

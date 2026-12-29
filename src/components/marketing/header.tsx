@@ -56,7 +56,7 @@ export function MarketingHeader() {
             Sign in
           </Link>
           <Link href="/signin" className="btn btn-cta">
-            Start free
+            Get started
           </Link>
           <button type="button" className="btn btn-secondary w-11 !px-0 lg:hidden" aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpenOn(open ? null : pathname)}>
             {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}

@@ -3,12 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Ring } from "@/components/ui/ring";
+import { FOUNDING_PRICE_PAISE, PRO_PRICE_PAISE, rupees, withGst } from "@/lib/billing/plans";
 import type { getBillingSummary } from "@/lib/billing/summary";
 
 type BillingSummary = Awaited<ReturnType<typeof getBillingSummary>>;
 import { UpgradeRequestForm } from "./upgrade-request-form";
-
-const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 
 function Meter({ label, used, limit }: { label: string; used: number; limit: number }) {
   return (
@@ -24,29 +23,30 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
   );
 }
 
-/** Pure view of the billing summary. `canUpgrade` is true only for roles that may change the plan. */
+/** Pure view of the billing summary. `canUpgrade` is true only for roles that may ask to pay. */
 export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: boolean }) {
+  const each = s.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE;
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <PageHeader title="Plan and billing" actions={<><Badge tone={s.plan === "PRO" ? "success" : "neutral"}>{s.plan === "PRO" ? "Pro" : "Free"}</Badge>{s.founding && <Badge tone="warning">Founding host</Badge>}</>} description={s.plan === "PRO" && s.periodEnd ? `Paid until ${s.periodEnd.toISOString().slice(0, 10)}` : undefined} />
+      <PageHeader title="Plan and billing" actions={<><Badge tone={s.plan === "PRO" ? "success" : "neutral"}>{s.plan === "PRO" ? "Paid" : "Not paid"}</Badge>{s.founding && <Badge tone="warning">Founding host</Badge>}</>} description={s.plan === "PRO" && s.periodEnd ? `Paid until ${s.periodEnd.toISOString().slice(0, 10)}` : undefined} />
       {s.lockedProperties > 0 && (
         <Card className="!border-[#e3a008] !bg-[#fdf0c9]">
-          <p className="flex flex-wrap items-center gap-2 font-semibold"><Badge tone="warning">Locked</Badge>{s.lockedProperties} of your properties {s.lockedProperties === 1 ? "is" : "are"} over your plan</p>
-          <p className="mt-1">Their calendars and bookings keep working, but they are hidden from your public site until you upgrade.</p>
+          <p className="flex flex-wrap items-center gap-2 font-semibold"><Badge tone="warning">Hidden</Badge>{s.lockedProperties} of your live properties {s.lockedProperties === 1 ? "is" : "are"} not paid for</p>
+          <p className="mt-1">Their calendars and bookings keep working, but they are hidden from your public site until you pay.</p>
         </Card>
       )}
       <Card>
         <CardTitle>Usage</CardTitle>
         <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Meter label="Properties" used={s.usage.properties} limit={s.limits.properties} />
+          <Meter label="Live properties paid for" used={s.usage.properties} limit={s.limits.properties} />
           <Meter label="Team members" used={s.usage.teamMembers} limit={s.limits.teamMembers} />
           <Meter label="Booking emails read this month" used={s.usage.emailsThisMonth} limit={s.limits.aiEmailsPerMonth} />
         </ul>
       </Card>
-      {s.plan === "FREE" && canUpgrade && (
+      {canUpgrade && (
         <Card className="!border-[3px] !border-primary">
-          <CardTitle>Upgrade to Pro</CardTitle>
-          <p className="mt-1 text-muted-foreground">Tell us and our team will contact you, confirm your payment and switch you to Pro. There is no online checkout yet.</p>
+          <CardTitle>{s.plan === "PRO" ? "Add more properties" : "Put your property live"}</CardTitle>
+          <p className="mt-1 text-muted-foreground">Each live property is {rupees(each)} a month plus GST ({rupees(withGst(each))} with GST). Tell us how many, and our team will confirm your payment. There is no online checkout yet.</p>
           <UpgradeRequestForm />
         </Card>
       )}

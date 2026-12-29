@@ -18,7 +18,7 @@ export function SectionTitle({ eyebrow, title, accent, children, id, center = tr
   );
 }
 
-export function PageHero({ pill, icon, title, accent, intro, primary = { href: "/signin", label: "Start free" }, secondary, children }: {
+export function PageHero({ pill, icon, title, accent, intro, primary = { href: "/signin", label: "Get started" }, secondary, children }: {
   pill: string; icon?: ReactNode; title: string; accent?: string; intro?: string;
   primary?: { href: string; label: string } | null; secondary?: { href: string; label: string }; children?: ReactNode;
 }) {

@@ -26,7 +26,7 @@ export function ContactForm() {
     return (
       <div role="status" className="panel p-8">
         <h2 className="text-2xl">Got it</h2>
-        <p className="mt-2 text-muted-foreground">We have your number and will call or message you. You can start a free account while you wait.</p>
+        <p className="mt-2 text-muted-foreground">We have your number and will call or message you. You can create your account while you wait.</p>
       </div>
     );
   }

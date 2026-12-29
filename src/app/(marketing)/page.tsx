@@ -11,19 +11,19 @@ import { SavingsCalculator } from "@/components/marketing/savings-calculator";
 import { Story } from "@/components/marketing/story";
 import { Support } from "@/components/marketing/support";
 import { BookingSiteDemo } from "@/components/marketing/booking-site-demo";
-import { FOUNDING_PRICE_PAISE } from "@/lib/billing/plans";
+import { FOUNDING_PRICE_PAISE, PRO_PRICE_PAISE, rupees } from "@/lib/billing/plans";
 import { foundingSeatsLeft } from "@/lib/platform/founding";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
   title: { absolute: "Occupi: booking calendar and website for homestays and villas" },
-  description: "Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. Free for one property.",
+  description: `Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. ${rupees(PRO_PRICE_PAISE)} plus GST per live property a month.`,
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
   const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
-  const founding = seats ? { price: `₹${(FOUNDING_PRICE_PAISE / 100).toLocaleString("en-IN")}`, left: seats } : null;
+  const founding = seats ? { price: rupees(FOUNDING_PRICE_PAISE), left: seats } : null;
   return (
     <>
       <Hero founding={founding} />

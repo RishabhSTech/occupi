@@ -72,7 +72,7 @@ export const FEATURES: Feature[] = [
     limits: [
       { text: "Needs IMAP and an app password", icon: Lock },
       { text: "An AI model (Claude, by Anthropic) reads those three senders' emails", icon: Bot },
-      { text: "100 emails a month on Free, 1,500 on Pro", icon: Mail },
+      { text: "100 emails a month before you pay, 1,500 after", icon: Mail },
     ],
     questions: [
       ["Will it read my other email?", "No. It searches the inbox for mail sent by Airbnb, Booking.com and Agoda."],
@@ -127,7 +127,7 @@ export const FEATURES: Feature[] = [
     limits: [
       { text: "Guests can't pay online yet", icon: IndianRupee },
       { text: "Photos are added as links, no upload yet", icon: ClipboardPaste },
-      { text: "Free sites show a Powered by Occupi line", icon: Tag },
+      { text: "A property shows on your site once it is paid for", icon: Tag },
     ],
     questions: [
       ["Where is my site?", "At your own address, chosen when you sign up, such as yourname followed by the Occupi domain."],

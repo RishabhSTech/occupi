@@ -4,7 +4,7 @@ import { errorResponse, readJson } from "@/lib/auth/api-guard";
 import { recordPayment } from "@/lib/platform/actions";
 import { authenticatePlatformRequest } from "@/lib/platform/auth";
 
-const body = z.object({ baseAmountPaise: z.number(), reference: z.string(), paidOn: z.coerce.date(), months: z.number() });
+const body = z.object({ baseAmountPaise: z.number(), reference: z.string(), paidOn: z.coerce.date(), months: z.number(), properties: z.number() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await authenticatePlatformRequest(request);

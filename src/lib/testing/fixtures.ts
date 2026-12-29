@@ -22,7 +22,7 @@ export async function makeOrg(
   const org = await adminDb.organization.create({ data: { slug: `t-${run}`, name: `Test ${run}` } });
   orgIds.push(org.id);
   if ((options.plan ?? "PRO") === "PRO") {
-    await adminDb.subscription.create({ data: { organizationId: org.id, plan: "PRO", status: "ACTIVE", currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000) } });
+    await adminDb.subscription.create({ data: { organizationId: org.id, plan: "PRO", status: "ACTIVE", paidProperties: 10, currentPeriodEnd: new Date(Date.now() + 365 * 86_400_000) } });
   }
   const actors = new Map<MembershipRole, Actor>();
   for (const role of roles) {

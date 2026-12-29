@@ -15,13 +15,13 @@ const TIMELINE = [
   { label: "A homestay in Indore", sub: "Bookings in too many places", icon: Home },
   { label: "Built its own tool", sub: "To run those stays", icon: Wrench },
   { label: "One place for all of it", sub: "Calendar, emails, booking site", icon: CalendarDays },
-  { label: "Open to every host", sub: "Free for the first home", icon: Users },
+  { label: "Open to every host", sub: "Set up before you pay", icon: Users },
 ];
 
 const PRINCIPLES = [
   { title: "Your guest is yours", line: "They book and pay you. No commission.", icon: UserRound },
   { title: "We say what it can't do", line: "Calendar links are slow. No online payment yet.", icon: Info },
-  { title: "Nothing held hostage", line: "Going back to Free deletes nothing.", icon: Lock },
+  { title: "Nothing held hostage", line: "Stopping payment deletes nothing.", icon: Lock },
   { title: "Hosts never see each other", line: "Data is separated inside the database.", icon: Database },
 ];
 

@@ -72,7 +72,7 @@ export function PictureCards() {
             <p className="eyebrow">Everything you need</p>
             <h2 id="cards-title" className="mt-3 max-w-2xl text-[2rem] sm:text-5xl">One app for every booking <span className="accent">and every guest</span></h2>
           </div>
-          <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
+          <Link href="/signin" className={PRIMARY_CTA}>Get started</Link>
         </div>
         <ul className="mt-10 grid gap-5 lg:grid-cols-3">
           {cards.map((c) => (

@@ -11,8 +11,8 @@ beforeAll(async () => {
   process.env.PLATFORM_ADMIN_EMAILS = "boss@occupi.test, second@occupi.test";
   free = await makeOrg(["OWNER", "MANAGER", "STAFF"], { plan: "FREE" });
   pro = await makeOrg(["OWNER"]);
-  await seedProperty(free.organizationId, "Home One");
-  await seedProperty(free.organizationId, "Home Two");
+  await seedProperty(free.organizationId, "Home One", { active: true });
+  await seedProperty(free.organizationId, "Home Two", { active: true });
 });
 afterAll(async () => {
   await cleanupFixtures();
@@ -24,8 +24,8 @@ describe("getBillingSummary", () => {
     const s = await getBillingSummary(free.actor("OWNER"));
     expect(s.plan).toBe("FREE");
     expect(s.usage).toMatchObject({ properties: 2, teamMembers: 3, emailsThisMonth: 0 });
-    expect(s.limits).toMatchObject({ properties: 1, teamMembers: 2 });
-    expect(s.lockedProperties).toBe(1);
+    expect(s.limits).toMatchObject({ properties: 0, teamMembers: 2 });
+    expect(s.lockedProperties).toBe(2);
     expect(s.invoices).toEqual([]);
     expect((await getBillingSummary(pro.actor("OWNER"))).plan).toBe("PRO");
   });

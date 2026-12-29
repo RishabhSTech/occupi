@@ -44,11 +44,11 @@ export default function ContactPage() {
           <ContactForm />
         ) : (
           <div className="card lift self-start p-6 sm:p-9">
-            <h2 className="text-2xl">Start with a free account</h2>
+            <h2 className="text-2xl">Start with your account</h2>
             <p className="mt-2 text-muted-foreground">
-              The walkthrough form is not open yet. Create your free account, and if you want help moving your bookings in, send a note from the Billing screen and our team will contact you.
+              The walkthrough form is not open yet. Create your account, and if you want help moving your bookings in, send a note from the Billing screen and our team will contact you.
             </p>
-            <Link href="/signin" className="btn btn-cta btn-lg mt-6">Start free</Link>
+            <Link href="/signin" className="btn btn-cta btn-lg mt-6">Get started</Link>
           </div>
         )}
       </div>
