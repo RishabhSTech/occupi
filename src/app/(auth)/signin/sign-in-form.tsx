@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Field } from "@/components/ui/field";
 
-const primary = "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50";
-const link = "inline-flex min-h-11 items-center justify-center text-sm underline";
+const primary = "btn btn-primary btn-lg w-full";
+const link = "link min-h-11 self-center";
 
 type Step = "password" | "email" | "code" | "newPassword";
 type SignedIn = { organizationSlug: string | null; hasPassword: boolean; platformAdmin: boolean };
@@ -52,7 +52,7 @@ export function SignInForm({ startWithCode }: { startWithCode: boolean }) {
     event.preventDefault();
     const res = await post("/api/auth/otp/request", { email });
     if (res.ok) setStep("code");
-    else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : "Enter a valid email address.");
+    else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : res.data.error ? "Enter a valid email address." : "We could not send the code. Try again in a few minutes.");
   }
 
   async function verify(event: React.FormEvent) {
@@ -81,13 +81,13 @@ export function SignInForm({ startWithCode }: { startWithCode: boolean }) {
   }[step];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{lead}</p>
+        <h1 className="text-3xl">{title}</h1>
+        <p className="mt-1.5 text-muted-foreground">{lead}</p>
       </div>
       {step === "password" && (
-        <form onSubmit={signIn} className="flex flex-col gap-3">
+        <form onSubmit={signIn} className="flex flex-col gap-4">
           {emailField}
           <Field id="password" label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Signing in..." : "Sign in"}</button>
@@ -96,27 +96,27 @@ export function SignInForm({ startWithCode }: { startWithCode: boolean }) {
         </form>
       )}
       {step === "email" && (
-        <form onSubmit={sendCode} className="flex flex-col gap-3">
+        <form onSubmit={sendCode} className="flex flex-col gap-4">
           {emailField}
           <button type="submit" disabled={busy} className={primary}>{busy ? "Sending..." : "Send code"}</button>
           <button type="button" className={link} onClick={() => go("password")}>Sign in with a password</button>
         </form>
       )}
       {step === "code" && (
-        <form onSubmit={verify} className="flex flex-col gap-3">
-          <Field id="code" label={`6-digit code sent to ${email}`} inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value)} />
+        <form onSubmit={verify} className="flex flex-col gap-4">
+          <Field id="code" label={`6-digit code sent to ${email}`} inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Checking..." : "Continue"}</button>
           <button type="button" className={link} onClick={() => go("email")}>Use a different email</button>
         </form>
       )}
       {step === "newPassword" && (
-        <form onSubmit={savePassword} className="flex flex-col gap-3">
+        <form onSubmit={savePassword} className="flex flex-col gap-4">
           <input type="email" autoComplete="username" value={email} readOnly hidden />
           <Field id="password" label="New password" type="password" autoComplete="new-password" minLength={8} maxLength={200} hint="At least 8 characters." required value={password} onChange={(e) => setPassword(e.target.value)} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Saving..." : "Save and continue"}</button>
         </form>
       )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </div>
   );
 }

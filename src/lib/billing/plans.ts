@@ -15,3 +15,9 @@ export const PLANS: Record<PlanId, { name: string; limits: Limits; pricePaise: n
   FREE: { name: "Free", pricePaise: 0, limits: { properties: 0, aiEmailsPerMonth: 100, teamMembers: 2, ownerPortal: false, removeBadge: false } },
   PRO: { name: "Pro", pricePaise: PRO_PRICE_PAISE, limits: { properties: MAX_SAVED_PROPERTIES, aiEmailsPerMonth: 1500, teamMembers: 10, ownerPortal: true, removeBadge: true } },
 };
+
+/** A price with 18% GST added, rounded to the paisa the same way the invoice does it. */
+export const withGst = (paise: number) => paise + Math.round((paise * GST_RATE_PERCENT) / 100);
+
+/** "₹999" or "₹1,178.82": paise appear only when there are some. */
+export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;

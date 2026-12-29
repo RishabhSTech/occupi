@@ -1,69 +1,119 @@
+import { ArrowDownToLine, ArrowUpFromLine, Mail } from "lucide-react";
+import { FlowStrip } from "@/components/marketing/infographics";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
+import { withTenant } from "@/lib/db/tenant";
+import { getExportUrls } from "@/lib/ical/export";
 import { listFeeds, OTA_LABELS } from "@/lib/ical/feeds";
 import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
+import { marketingUrl } from "@/lib/marketing/url";
+import { DisconnectButton, ExportLinks, FeedActions, FeedForm, MailboxForm } from "./forms";
 
-import { can } from "@/lib/auth/permissions";
-import { withTenant } from "@/lib/db/tenant";
-import { CalendarLinkForms, FeedActions, MailboxForm } from "./connect-forms";
+const when = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
-const day = (d: Date) => d.toISOString().slice(0, 10);
-
-// Status for everyone who may see it; the connect forms only for owners and managers (the APIs enforce this too).
 export default async function IntegrationsPage() {
   const membership = await requireMembership();
   const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
-  const [mailbox, feeds, review] = await Promise.all([getMailboxStatus(actor), listFeeds(actor), listNeedsReview(actor, 20)]);
-  const canWrite = can(membership.role, "property:write");
-  const units = canWrite
-    ? (await withTenant(actor, (tx) => tx.unit.findMany({ where: { property: { isSample: false, status: { not: "ARCHIVED" } } }, select: { id: true, name: true, property: { select: { name: true } } } })))
-        .map((u) => ({ id: u.id, label: `${u.property.name}: ${u.name}` }))
-    : [];
-  const muted = "mt-2 text-sm text-muted-foreground";
+  const canEdit = can(membership.role, "property:write");
+  const [mailbox, feeds, review, units] = await Promise.all([
+    getMailboxStatus(actor),
+    listFeeds(actor),
+    listNeedsReview(actor, 20),
+    withTenant(actor, (tx) =>
+      tx.unit.findMany({
+        where: { property: { isSample: false, status: { not: "ARCHIVED" } } },
+        select: { id: true, name: true, property: { select: { id: true, name: true } } },
+        orderBy: [{ property: { name: "asc" } }, { name: "asc" }],
+      }),
+    ),
+  ]);
+  const choices = units.map((u) => ({ id: u.id, name: u.name === "Entire home" ? u.property.name : `${u.property.name}, ${u.name}` }));
+  const links = canEdit ? (await Promise.all([...new Set(units.map((u) => u.property.id))].map((id) => getExportUrls(actor, id)))).flat() : [];
+  const base = marketingUrl();
+  const connected = mailbox?.connected;
+
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Inbox and calendars" description="Where your bookings come from, and how dates are kept in sync." />
+    <div className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Inbox and calendars" description="Where your bookings come from, and how dates are closed on other sites." />
+
+      <div className="panel px-4 py-6">
+        <FlowStrip
+          label="How your bookings are connected"
+          nodes={[
+            { label: "Booking email", sub: connected && mailbox.status === "CONNECTED" ? "Connected" : "Not connected", icon: Mail, tone: connected && mailbox.status === "CONNECTED" ? "direct" : "sun" },
+            { label: "Calendars coming in", sub: `${feeds.length} linked`, icon: ArrowDownToLine, tone: feeds.length > 0 ? "direct" : "sun" },
+            { label: "Links going out", sub: `${links.length} made`, icon: ArrowUpFromLine, tone: links.length > 0 ? "direct" : "sun" },
+          ]}
+        />
+      </div>
+
       <Card>
-        <CardTitle>Booking email</CardTitle>
-        {!mailbox || !mailbox.connected ? (
-          <p className={muted}>No mailbox connected. Bookings from Airbnb, Booking.com and Agoda are not being imported.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Booking email</CardTitle>
+          {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
+        </div>
+        {connected ? (
+          <>
+            <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+              <div><dt className="text-sm text-muted-foreground">Inbox</dt><dd className="font-semibold break-all">{mailbox.email}</dd></div>
+              <div><dt className="text-sm text-muted-foreground">Last checked</dt><dd className="font-semibold">{mailbox.lastSyncAt ? when(mailbox.lastSyncAt) : "Not yet"}</dd></div>
+              <div><dt className="text-sm text-muted-foreground">Emails read this month</dt><dd className="font-semibold tabular-nums">{mailbox.emailsThisMonth} of {mailbox.limit}</dd></div>
+            </dl>
+            {mailbox.lastError && <p role="alert" className="mt-3 rounded-xl bg-[#fbdcd8] p-3 font-medium text-[#8c1d16]">Problem: {mailbox.lastError}</p>}
+            {canEdit && <DisconnectButton />}
+          </>
         ) : (
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            <li>{mailbox.email} on {mailbox.host} <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status.toLowerCase()}</Badge></li>
-            <li>Last checked: {mailbox.lastSyncAt ? mailbox.lastSyncAt.toISOString() : "not yet"}</li>
-            <li>Emails read this month: {mailbox.emailsThisMonth} of {mailbox.limit}</li>
-            {mailbox.lastError ? <li role="alert" className="text-destructive">Problem: {mailbox.lastError}</li> : null}
-          </ul>
+          <>
+            <p className="mt-1 text-muted-foreground">No inbox connected, so bookings from Airbnb, Booking.com and Agoda are not being imported. <a className="link" href={new URL("/help/connect-booking-email", base).toString()}>How to get an app password</a></p>
+            {canEdit && <MailboxForm />}
+          </>
         )}
-        {canWrite && <MailboxForm connected={!!mailbox?.connected} />}
       </Card>
+
       <Card>
-        <CardTitle>Calendar feeds</CardTitle>
-        {feeds.length === 0 ? (
-          <p className={muted}>No calendar feeds yet. Without them, dates blocked on other sites do not block here.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-border text-sm">
+        <CardTitle>Calendars from travel sites</CardTitle>
+        <p className="mt-1 text-muted-foreground">Nights booked or blocked there show up on your calendar.</p>
+        {feeds.length > 0 && (
+          <ul className="mt-4 divide-y divide-border border-y border-border">
             {feeds.map((f) => (
-              <li key={f.id} className="py-2">
-                <p className="font-medium">{f.unitName}: {OTA_LABELS[f.source]} <Badge tone={f.status === "OK" ? "success" : "warning"}>{f.status.toLowerCase()}</Badge></p>
-                <p className="text-muted-foreground">{f.host} · {f.lastSyncedAt ? `synced ${f.lastSyncedAt.toISOString()}` : "not synced yet"}</p>
-                {f.lastError && <p className="text-destructive">Problem: {f.lastError}</p>}
-                {f.conflictCount > 0 && <p className="text-amber-800">{f.conflictCount} date(s) clash with a booking here</p>}
-                {canWrite && <FeedActions id={f.id} />}
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">{choices.find((c) => c.id === f.unitId)?.name ?? f.unitName}: {OTA_LABELS[f.source]} <Badge tone={f.status === "OK" ? "success" : "warning"}>{f.status === "OK" ? "working" : f.status === "PAUSED" ? "paused" : "problem"}</Badge></p>
+                  <p className="text-sm text-muted-foreground">{f.host}, {f.lastSyncedAt ? `read ${when(f.lastSyncedAt)}` : "not read yet"}</p>
+                  {f.lastError && <p className="text-sm font-medium text-destructive">Problem: {f.lastError}</p>}
+                  {f.conflictCount > 0 && <p className="text-sm font-medium text-[#8a5a00]">{f.conflictCount} date(s) clash with a booking here</p>}
+                </div>
+                {canEdit && <FeedActions id={f.id} />}
               </li>
             ))}
           </ul>
         )}
-        {canWrite && <CalendarLinkForms units={units} />}
+        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-3">Add a home first, then link its calendars.</p>)}
       </Card>
+
+      {canEdit && choices.length > 0 && (
+        <Card>
+          <CardTitle>Links to paste into travel sites</CardTitle>
+          <p className="mt-1 text-muted-foreground">Each link is for one home on one site. It shows only which nights are taken.</p>
+          <ExportLinks units={choices} links={links.map((l) => ({ unitId: l.unitId, source: l.source, url: new URL(l.path, base).toString() }))} />
+        </Card>
+      )}
+
       <Card>
         <CardTitle>Emails that need a look</CardTitle>
-        {review.length === 0 ? <p className={muted}>Nothing waiting.</p> : (
-          <ul className="mt-2 divide-y divide-border text-sm">
-            {review.map((e) => <li key={e.id} className="py-2">{day(e.receivedAt)} · {e.subject || "(no subject)"} · {e.error ?? e.status}</li>)}
+        {review.length === 0 ? <p className="mt-2 text-muted-foreground">Nothing waiting.</p> : (
+          <ul className="mt-3 divide-y divide-border">
+            {review.map((e) => (
+              <li key={e.id} className="py-3">
+                <p className="font-semibold">{e.subject || "(no subject)"}</p>
+                <p className="text-sm text-[#8a5a00]">{e.error ?? e.status}</p>
+                <p className="text-sm text-muted-foreground">Received {when(e.receivedAt)}</p>
+              </li>
+            ))}
           </ul>
         )}
       </Card>

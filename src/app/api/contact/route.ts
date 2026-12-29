@@ -1,29 +1,45 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getEmailSender } from "@/lib/email/send";
+import { contactFormReady, contactRecipient } from "@/lib/marketing/contact";
+import { clientIp } from "@/lib/site/request";
 import { createRateLimiter } from "@/lib/site/rate-limit";
 
-const allow = createRateLimiter({ limit: 5, windowMs: 60 * 60_000 });
+const allow = createRateLimiter({ limit: 5, windowMs: 3_600_000 });
+
+const oneLine = z.string().trim().transform((s) => s.replace(/[\r\n\t\u0000-\u001f\u2028\u2029]+/g, " "));
 const Body = z.object({
-  name: z.string().trim().min(1).max(80),
-  email: z.string().trim().max(254).pipe(z.email()),
-  message: z.string().trim().min(10).max(2000),
-  website: z.string().max(200).optional(), // honeypot: people never see it
+  name: oneLine.pipe(z.string().min(1).max(80)),
+  phone: oneLine.pipe(z.string().regex(/^[0-9+\- ]{7,20}$/)),
+  email: z.union([z.literal(""), z.string().trim().pipe(z.email()).pipe(z.string().max(120))]),
+  homes: oneLine.pipe(z.string().max(20)),
+  message: z.string().trim().max(1500),
+  website: z.string().max(200).optional(),
 });
 
 export async function POST(request: NextRequest) {
-  const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
-  if (parsed.data.website) return NextResponse.json({ ok: true });
-  const to = process.env.SUPPORT_EMAIL || process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
-  if (!to) return NextResponse.json({ error: "NOT_CONFIGURED" }, { status: 503 });
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allow(ip)) return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
-  const { name, email, message } = parsed.data;
+  if (!contactFormReady()) return NextResponse.json({ error: "NOT_CONFIGURED" }, { status: 503 });
+  const text = await request.text();
+  if (text.length > 8 * 1024) return NextResponse.json({ error: "TOO_LARGE" }, { status: 413 });
+  let json: unknown;
   try {
-    await getEmailSender().send(to, "Occupi contact form", `From: ${name} <${email}>\n\n${message}`);
+    json = JSON.parse(text);
+  } catch {
+    return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+  }
+  const parsed = Body.safeParse(json);
+  if (!parsed.success) return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+  const d = parsed.data;
+  if (d.website) return NextResponse.json({ ok: true }); // honeypot
+  if (!allow(clientIp(request))) return NextResponse.json({ error: "TOO_MANY_REQUESTS" }, { status: 429 });
+  try {
+    await getEmailSender().send(
+      contactRecipient()!,
+      `Occupi walkthrough request from ${d.name}`,
+      [`Name: ${d.name}`, `Phone: ${d.phone}`, d.email && `Email: ${d.email}`, d.homes && `Homes: ${d.homes}`, d.message && `\n${d.message}`].filter(Boolean).join("\n"),
+    );
   } catch (error) {
-    console.error("Contact form email failed", error);
+    console.error("[contact] send failed", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: "SEND_FAILED" }, { status: 502 });
   }
   return NextResponse.json({ ok: true });

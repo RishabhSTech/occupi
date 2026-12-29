@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { Stat } from "@/components/ui/stat";
+import { SourceTag } from "@/components/admin/today-list";
 import { requireMembership } from "@/lib/auth/guards";
 import { assertCan, can, NotFoundError } from "@/lib/auth/permissions";
 import { toISODate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
-import { formatINR } from "@/lib/format";
+import { formatDateShort, formatINR } from "@/lib/format";
 import { ReservationActions } from "./actions";
 
 export default async function ReservationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,24 +22,28 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
     throw e;
   });
   if (!r) notFound();
-  const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 py-2 text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium">{v}</dd></div>;
+  const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="min-w-0 text-right font-semibold break-words">{v}</dd></div>;
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title={r.guest.name} description={`${r.code} · ${r.property.name}`} actions={<Badge tone={r.status === "CONFIRMED" ? "success" : r.status === "PENDING" ? "warning" : "neutral"}>{r.status.replace("_", " ").toLowerCase()}</Badge>} />
+    <div className="flex max-w-3xl flex-col gap-5">
+      <p>
+        <Link className="link" href="/admin/reservations">All reservations</Link>
+      </p>
+      <PageHeader title={r.guest.name} description={`${r.property.name}, booking ${r.code}`} actions={<><SourceTag source={r.source} /><Badge tone={r.status === "CONFIRMED" ? "success" : r.status === "PENDING" ? "warning" : "neutral"}>{r.status.replace("_", " ").toLowerCase()}</Badge></>} />
+      <div className="panel grid grid-cols-3 gap-px overflow-hidden bg-border">
+        <Stat label="Check-in" value={<span className="text-2xl sm:text-3xl">{formatDateShort(toISODate(r.checkIn))}</span>} />
+        <Stat label="Check-out" value={<span className="text-2xl sm:text-3xl">{formatDateShort(toISODate(r.checkOut))}</span>} />
+        <Stat label={r.nights === 1 ? "Night" : "Nights"} value={<span className="text-2xl sm:text-3xl">{r.nights}</span>} />
+      </div>
       <Card>
-        <dl className="divide-y divide-border">
-          {row("Check-in", toISODate(r.checkIn))}
-          {row("Check-out", toISODate(r.checkOut))}
-          {row("Nights", r.nights)}
+        <dl className="-my-3 divide-y divide-border">
           {row("Guests", r.adults + r.children)}
-          {row("Unit", r.unit.name)}
-          {row("Phone", r.guest.phone ?? "Not given")}
+          {row("Room", r.unit.name)}
+          {row("Phone", r.guest.phone ? <a className="link" href={`tel:${r.guest.phone}`}>{r.guest.phone}</a> : "Not given")}
           {row("Email", r.guest.email ?? "Not given")}
           {row("Total", formatINR(Number(r.total)))}
         </dl>
       </Card>
       {can(m.role, "reservation:write") && <ReservationActions id={r.id} status={r.status} />}
-      <Link className="text-sm underline" href="/admin/reservations">Back to reservations</Link>
     </div>
   );
 }

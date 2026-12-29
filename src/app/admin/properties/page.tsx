@@ -11,28 +11,32 @@ import { ActivateButton } from "./activate-button";
 import { NewPropertyForm } from "./new-property-form";
 
 const TONE = { ACTIVE: "success", DRAFT: "warning", ARCHIVED: "neutral" } as const;
+const STATUS = { ACTIVE: "Live", DRAFT: "Draft", ARCHIVED: "Archived" } as const;
 
 export default async function PropertiesPage() {
   const m = await requireMembership();
   const properties = await listProperties({ userId: m.userId, organizationId: m.organizationId, role: m.role });
   const canWrite = can(m.role, "property:write");
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Properties" />
+    <div className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Properties" description="A home appears on your booking site once it is live." />
       {properties.length === 0 ? (
-        <EmptyState message="No properties yet. Add your first one below." />
+        <EmptyState message="No homes yet. Add your first one below." />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-3">
           {properties.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-              <div>
-                <Link className="font-medium underline-offset-2 hover:underline" href={`/admin/calendar`}>{p.name}</Link>
-                <p className="text-sm text-muted-foreground">{p.city} · {formatINR(Number(p.basePrice))} / night</p>
+            <li key={p.id} className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="font-heading text-xl font-semibold">{p.name}</span>
+                  <Badge tone={TONE[p.status]}>{STATUS[p.status]}</Badge>
+                </p>
+                <p className="text-muted-foreground">{p.city}, {formatINR(Number(p.basePrice))} a night, sleeps {p.maxGuests}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge tone={TONE[p.status]}>{p.status.toLowerCase()}</Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link className="btn btn-secondary" href="/admin/calendar">Calendar</Link>
+                {canWrite && <Link className="btn btn-secondary" href={`/admin/properties/${p.id}/listing`}>Photos and details</Link>}
                 {p.status === "DRAFT" && canWrite && <ActivateButton propertyId={p.id} />}
-                {canWrite && <Link className="inline-flex h-11 items-center text-sm underline" href={`/admin/properties/${p.id}/listing`}>Photos and details</Link>}
               </div>
             </li>
           ))}
@@ -40,7 +44,7 @@ export default async function PropertiesPage() {
       )}
       {canWrite && (
         <Card>
-          <CardTitle>Add a property</CardTitle>
+          <CardTitle>Add a home</CardTitle>
           <NewPropertyForm />
         </Card>
       )}

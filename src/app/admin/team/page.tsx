@@ -12,8 +12,8 @@ export default async function TeamPage() {
   }
   const members = await listMembers({ userId: m.userId, organizationId: m.organizationId, role: m.role });
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Team" description="Give each person only what they need. They sign in with their email and a code." />
+    <div className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Team" description="Give each person only what they need. They sign in with their email. The first time, we email them a code to set a password." />
       <TeamManager members={members} />
     </div>
   );

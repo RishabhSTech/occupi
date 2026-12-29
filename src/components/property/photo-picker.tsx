@@ -39,12 +39,12 @@ export function PhotoPicker({ propertyId, multiple = false, label, onUploaded }:
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 has-disabled:opacity-50">
+      <label className="btn btn-primary cursor-pointer focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 has-disabled:opacity-50">
         {progress || label}
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple={multiple} disabled={Boolean(progress)} onChange={(e) => void pick(e.currentTarget)} className="sr-only" />
       </label>
       <p role="status" className="sr-only">{progress}</p>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </div>
   );
 }

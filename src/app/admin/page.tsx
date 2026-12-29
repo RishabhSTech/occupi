@@ -1,3 +1,4 @@
+import { BedDouble, BellRing, LogIn, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { SetupChecklist } from "@/components/admin/setup-checklist";
 import { TodayList } from "@/components/admin/today-list";
@@ -19,21 +20,22 @@ export default async function AdminPage() {
       <PageHeader
         title="Today"
         description={nice}
-        actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="inline-flex h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">Add a booking</Link>}
+        actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a booking</Link>}
       />
       {checklist && <SetupChecklist checklist={checklist} />}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Arriving today" value={today.arrivals.length} />
-        <Stat label="Leaving today" value={today.departures.length} />
-        <Stat label="Staying now" value={today.inHouse.length} />
-        <Stat label="New enquiries" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
+      <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+        <Stat icon={LogIn} label="Arriving today" value={today.arrivals.length} />
+        <Stat icon={LogOut} label="Leaving today" value={today.departures.length} />
+        <Stat icon={BedDouble} label="Staying now" value={today.inHouse.length} />
+        <Stat icon={BellRing} label="New requests" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <TodayList title="Arrivals" stays={today.arrivals} empty={{ message: "No arrivals today.", href: "/admin/reservations/new", label: "Add a booking" }} />
-        <TodayList title="Departures" stays={today.departures} empty={{ message: "No departures today.", href: "/admin/calendar", label: "Open the calendar" }} />
+        <TodayList title="Arrivals" stays={today.arrivals} empty={{ message: "No one is arriving today.", href: "/admin/reservations/new", label: "Add a booking" }} />
+        <TodayList title="Departures" stays={today.departures} empty={{ message: "No one is leaving today.", href: "/admin/calendar", label: "Open the calendar" }} />
       </div>
-      <section aria-label="This week" className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold">The next seven nights</h2>
+      {today.inHouse.length > 0 && <TodayList title="Staying now" stays={today.inHouse} empty={{ message: "", href: "/admin", label: "" }} />}
+      <section aria-label="This week" className="flex flex-col gap-3">
+        <h2 className="text-xl">The next seven nights</h2>
         <WeekStrip days={today.weekOccupancy} />
       </section>
     </div>

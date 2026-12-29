@@ -2,11 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Card, CardTitle } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
+import { Field, SelectField } from "@/components/ui/field";
 
 const ROLES: Record<string, string> = { OWNER: "Owner", MANAGER: "Manager: everything but team", STAFF: "Staff: calendar and bookings", OWNER_PORTAL: "Property owner: view only" };
-const control = "h-11 rounded-lg border border-input bg-card px-3 text-base";
 
 export function TeamManager({ members }: { members: { id: string; email: string; role: string }[] }) {
   const router = useRouter();
@@ -22,7 +20,7 @@ export function TeamManager({ members }: { members: { id: string; email: string;
     setBusy(false);
     if (res?.ok) {
       form.reset();
-      setMessage({ ok: true, text: `Added. Ask them to sign in with ${body.email}.` });
+      setMessage({ ok: true, text: `Added. Ask them to press Get started and use ${body.email}.` });
       return router.refresh();
     }
     const data = await res?.json().catch(() => ({}));
@@ -38,30 +36,28 @@ export function TeamManager({ members }: { members: { id: string; email: string;
 
   return (
     <>
-      <Card>
-        <CardTitle>People</CardTitle>
-        <ul className="mt-2 divide-y divide-border text-sm">
+      <section className="panel p-5 sm:p-6" aria-labelledby="people-title">
+        <h2 id="people-title" className="text-xl">People</h2>
+        <ul className="mt-3 divide-y divide-border">
           {members.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span><span className="block break-all font-medium">{m.email}</span><span className="text-muted-foreground">{ROLES[m.role]}</span></span>
-              {m.role !== "OWNER" && <button type="button" onClick={() => void remove(m.id, m.email)} className="min-h-11 rounded-lg border border-border px-3">Remove</button>}
+            <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <span><span className="block break-all font-semibold">{m.email}</span><span className="text-muted-foreground">{ROLES[m.role]}</span></span>
+              {m.role !== "OWNER" && <button type="button" onClick={() => void remove(m.id, m.email)} className="btn btn-danger btn-sm">Remove</button>}
             </li>
           ))}
         </ul>
-      </Card>
-      <Card>
-        <CardTitle>Add someone</CardTitle>
-        <form onSubmit={(e) => void add(e)} className="mt-3 flex flex-col gap-3">
+      </section>
+      <section className="panel p-5 sm:p-6" aria-labelledby="add-title">
+        <h2 id="add-title" className="text-xl">Add someone</h2>
+        <form onSubmit={(e) => void add(e)} className="mt-4 flex flex-col gap-4">
           <Field id="email" name="email" label="Their email" type="email" required />
-          <label className="flex flex-col gap-1 text-sm font-medium">Role
-            <select name="role" defaultValue="STAFF" className={control}>
-              {(["STAFF", "MANAGER", "OWNER_PORTAL"] as const).map((r) => <option key={r} value={r}>{ROLES[r]}</option>)}
-            </select>
-          </label>
-          <button type="submit" disabled={busy} className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Adding..." : "Add to team"}</button>
+          <SelectField id="role" name="role" label="Role" defaultValue="STAFF">
+            {(["STAFF", "MANAGER", "OWNER_PORTAL"] as const).map((r) => <option key={r} value={r}>{ROLES[r]}</option>)}
+          </SelectField>
+          <button type="submit" disabled={busy} className="btn btn-primary self-start">{busy ? "Adding..." : "Add to team"}</button>
         </form>
-        {message && <p role={message.ok ? "status" : "alert"} className={`mt-2 text-sm ${message.ok ? "" : "text-destructive"}`}>{message.text}</p>}
-      </Card>
+        {message && <p role={message.ok ? "status" : "alert"} className={`mt-3 font-medium ${message.ok ? "" : "text-destructive"}`}>{message.text}</p>}
+      </section>
     </>
   );
 }

@@ -28,7 +28,7 @@ export default async function PropertyPage({ params }: Props) {
   const place = [property.city, property.state].filter(Boolean).join(", ");
   const facts = [
     { icon: Users, label: `${property.maxGuests} ${property.maxGuests === 1 ? "guest" : "guests"}` },
-    { icon: BedDouble, label: `${property.bedrooms} ${property.bedrooms === 1 ? "bedroom" : "bedrooms"} · ${property.beds} ${property.beds === 1 ? "bed" : "beds"}` },
+    { icon: BedDouble, label: `${property.bedrooms} ${property.bedrooms === 1 ? "bedroom" : "bedrooms"}, ${property.beds} ${property.beds === 1 ? "bed" : "beds"}` },
     { icon: Bath, label: `${property.bathrooms} ${property.bathrooms === 1 ? "bathroom" : "bathrooms"}` },
   ];
   const rules = property.houseRules.trim();
@@ -41,17 +41,17 @@ export default async function PropertyPage({ params }: Props) {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div>
-          <h1 className="text-3xl text-foreground sm:text-4xl">{property.name}</h1>
+          <h1 className="text-4xl text-foreground sm:text-6xl">{property.name}</h1>
           {place && (
             <p className="mt-3 flex items-center gap-1.5 text-muted-foreground">
               <MapPin className="size-4" />
               {place}
             </p>
           )}
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground">
+          <ul className="mt-5 grid grid-cols-3 gap-3 text-sm text-foreground">
             {facts.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2">
-                <Icon className="size-4 text-muted-foreground" />
+              <li key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-muted p-4 text-center font-medium">
+                <Icon className="size-7 text-primary" strokeWidth={1.6} aria-hidden />
                 {label}
               </li>
             ))}
@@ -91,13 +91,13 @@ export default async function PropertyPage({ params }: Props) {
           <div className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
             {rules && (
               <div>
-                <h3 className="font-heading text-lg text-foreground">House rules</h3>
+                <h3 className="text-2xl text-foreground">House rules</h3>
                 <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-foreground">{rules}</p>
               </div>
             )}
             {cancellation && (
               <div>
-                <h3 className="font-heading text-lg text-foreground">Cancellation policy</h3>
+                <h3 className="text-2xl text-foreground">Cancellation policy</h3>
                 <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-foreground">{cancellation}</p>
               </div>
             )}

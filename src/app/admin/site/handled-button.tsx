@@ -8,5 +8,5 @@ export function HandledButton({ id }: { id: string }) {
     const res = await fetch(`/api/enquiries/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "HANDLED" }) });
     if (res.ok) router.refresh();
   }
-  return <button type="button" onClick={() => void mark()} className="ml-2 rounded border px-2 py-1">Mark handled</button>;
+  return <button type="button" onClick={() => void mark()} className="btn btn-secondary">Mark handled</button>;
 }

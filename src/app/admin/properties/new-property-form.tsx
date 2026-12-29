@@ -1,18 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
-const field = "rounded border p-2";
+import { Field } from "@/components/ui/field";
 
 export function NewPropertyForm() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<React.ReactNode>(null);
+  const [busy, setBusy] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const f = new FormData(event.currentTarget);
+    setBusy(true);
+    const form = event.currentTarget;
+    const f = new FormData(form);
     const num = (k: string) => Number(f.get(k));
     const res = await fetch("/api/properties", {
       method: "POST",
@@ -23,24 +26,34 @@ export function NewPropertyForm() {
         basePrice: num("basePrice"),
       }),
     });
-    if (res.ok) return router.refresh();
+    setBusy(false);
+    if (res.ok) {
+      form.reset();
+      return router.refresh();
+    }
     const data = await res.json().catch(() => ({}));
-    setError(data.error === "SLUG_TAKEN" ? "You already have a property with that name." : data.error === "FORBIDDEN" ? "Your role cannot add properties." : "Check the details and try again.");
+    setError(
+      res.status === 402 ? <>Your plan allows no more homes. <Link className="link" href="/admin/billing">See plans</Link></>
+      : data.error === "SLUG_TAKEN" ? "You already have a home with that name."
+      : data.error === "FORBIDDEN" ? "Your role cannot add homes."
+      : "Check the details and try again.",
+    );
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 flex flex-col gap-2">
-      <h2 className="text-lg font-medium">Add a property</h2>
-      <input name="name" required placeholder="Name" className={field} />
-      <input name="city" required placeholder="City" className={field} />
-      <input name="state" required placeholder="State" className={field} />
-      <input name="maxGuests" type="number" min={1} defaultValue={2} aria-label="Max guests" className={field} />
-      <input name="bedrooms" type="number" min={0} defaultValue={1} aria-label="Bedrooms" className={field} />
-      <input name="bathrooms" type="number" min={0} defaultValue={1} aria-label="Bathrooms" className={field} />
-      <input name="beds" type="number" min={0} defaultValue={1} aria-label="Beds" className={field} />
-      <input name="basePrice" type="number" min={0} required placeholder="Price per night (INR)" className={field} />
-      <button type="submit" className="rounded bg-black p-2 text-white">Add property</button>
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+    <form onSubmit={submit} className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <Field id="p-name" name="name" label="Name of the home" required className="col-span-2 sm:col-span-4" />
+      <Field id="p-city" name="city" label="City" required className="col-span-1 sm:col-span-2" />
+      <Field id="p-state" name="state" label="State" required className="col-span-1 sm:col-span-2" />
+      <Field id="p-guests" name="maxGuests" label="Sleeps" type="number" min={1} defaultValue={2} required />
+      <Field id="p-bedrooms" name="bedrooms" label="Bedrooms" type="number" min={0} defaultValue={1} required />
+      <Field id="p-beds" name="beds" label="Beds" type="number" min={0} defaultValue={1} required />
+      <Field id="p-baths" name="bathrooms" label="Bathrooms" type="number" min={0} defaultValue={1} required />
+      <Field id="p-price" name="basePrice" label="Price per night (₹)" type="number" min={0} required className="col-span-2" />
+      {error && <p role="alert" className="col-span-2 font-medium text-destructive sm:col-span-4">{error}</p>}
+      <div className="col-span-2 sm:col-span-4">
+        <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Saving..." : "Add home"}</button>
+      </div>
     </form>
   );
 }

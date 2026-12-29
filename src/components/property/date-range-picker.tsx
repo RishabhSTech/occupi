@@ -85,10 +85,10 @@ export function DateRangePicker({
             <span className="flex-1">
               {checkIn && checkOut ? (
                 <span className="font-medium text-foreground">
-                  {formatDateShort(checkIn)} → {formatDateShort(checkOut)}
+                  {formatDateShort(checkIn)} to {formatDateShort(checkOut)}
                 </span>
               ) : checkIn ? (
-                <span className="text-muted-foreground">{formatDateShort(checkIn)} → select checkout</span>
+                <span className="text-muted-foreground">From {formatDateShort(checkIn)}, now pick check-out</span>
               ) : (
                 <span className="text-muted-foreground">Add your dates</span>
               )}

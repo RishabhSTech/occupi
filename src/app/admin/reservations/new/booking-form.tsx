@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Field, SelectField } from "@/components/ui/field";
+import { formatINR } from "@/lib/format";
 
 type Quote = { nightCount: number; subtotal: number; cleaningFee: number; taxes: number; total: number };
 
@@ -9,19 +11,21 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function preview(form: HTMLFormElement) {
     setMessage(null);
     const f = new FormData(form);
     const qs = new URLSearchParams({ propertyId: String(f.get("propertyId")), checkIn: String(f.get("checkIn")), checkOut: String(f.get("checkOut")) });
     const res = await fetch(`/api/quote?${qs}`);
-    if (!res.ok) return setMessage("Check the property and dates.");
+    if (!res.ok) return setMessage("Choose a check-in date and a later check-out date.");
     setQuote((await res.json()).quote);
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    setBusy(true);
     const f = new FormData(event.currentTarget);
     const res = await fetch("/api/reservations", {
       method: "POST",
@@ -32,27 +36,35 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
       }),
     });
     if (res.ok) return router.push("/admin/calendar");
+    setBusy(false);
     const data = await res.json().catch(() => ({}));
     setMessage(res.status === 409 ? (data.message ?? "Those dates are taken.") : data.message ?? "Check the details and try again.");
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
-      <select name="propertyId" required defaultValue={defaults.propertyId} className="rounded border p-2">
+    <form onSubmit={submit} className="panel grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+      <SelectField id="propertyId" name="propertyId" label="Home" required defaultValue={defaults.propertyId} className="sm:col-span-2" onChange={() => setQuote(null)}>
         {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-      </select>
-      <label>Check-in <input name="checkIn" type="date" required defaultValue={defaults.checkIn} className="rounded border p-1" onChange={() => setQuote(null)} /></label>
-      <label>Check-out <input name="checkOut" type="date" required defaultValue={defaults.checkOut} className="rounded border p-1" onChange={() => setQuote(null)} /></label>
-      <input name="adults" type="number" min={1} defaultValue={2} aria-label="Adults" className="rounded border p-2" />
-      <input name="name" required placeholder="Guest name" className="rounded border p-2" />
-      <input name="email" type="email" placeholder="Guest email" className="rounded border p-2" />
-      <input name="phone" placeholder="Guest phone" className="rounded border p-2" />
-      <button type="button" className="rounded border p-2" onClick={(e) => void preview(e.currentTarget.form!)}>Show price</button>
+      </SelectField>
+      <Field id="checkIn" name="checkIn" label="Check-in" type="date" required defaultValue={defaults.checkIn} onChange={() => setQuote(null)} />
+      <Field id="checkOut" name="checkOut" label="Check-out" type="date" required defaultValue={defaults.checkOut} onChange={() => setQuote(null)} />
+      <Field id="name" name="name" label="Guest name" required />
+      <Field id="adults" name="adults" label="Guests" type="number" min={1} defaultValue={2} required />
+      <Field id="phone" name="phone" label="Phone (optional)" type="tel" />
+      <Field id="email" name="email" label="Email (optional)" type="email" />
       {quote && (
-        <p>{quote.nightCount} nights: Rs {quote.subtotal} + cleaning Rs {quote.cleaningFee} + tax Rs {quote.taxes} = <strong>Rs {quote.total}</strong></p>
+        <dl role="status" className="rounded-xl bg-mist p-4 sm:col-span-2">
+          <div className="flex justify-between"><dt>{quote.nightCount} {quote.nightCount === 1 ? "night" : "nights"}</dt><dd className="tabular-nums">{formatINR(quote.subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Cleaning fee</dt><dd className="tabular-nums">{formatINR(quote.cleaningFee)}</dd></div>
+          <div className="flex justify-between"><dt>Tax</dt><dd className="tabular-nums">{formatINR(quote.taxes)}</dd></div>
+          <div className="mt-2 flex justify-between border-t border-border pt-2 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatINR(quote.total)}</dd></div>
+        </dl>
       )}
-      <button type="submit" className="rounded bg-black p-2 text-white">Create booking</button>
-      {message && <p role="alert" className="text-red-700">{message}</p>}
+      {message && <p role="alert" className="font-medium text-destructive sm:col-span-2">{message}</p>}
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Saving..." : "Create booking"}</button>
+        <button type="button" className="btn btn-secondary" onClick={(e) => void preview(e.currentTarget.form!)}>Show price</button>
+      </div>
     </form>
   );
 }

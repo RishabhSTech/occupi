@@ -74,7 +74,7 @@ export async function listEnquiries(actor: Actor, opts: { status?: "NEW" | "HAND
       include: { property: { select: { name: true } } },
     });
     return rows.map((r) => ({
-      id: r.id, propertyName: r.property.name, guestName: r.guestName, guestPhone: r.guestPhone, guestEmail: r.guestEmail,
+      id: r.id, propertyId: r.propertyId, propertyName: r.property.name, guestName: r.guestName, guestPhone: r.guestPhone, guestEmail: r.guestEmail,
       checkIn: toISODate(r.checkIn), checkOut: toISODate(r.checkOut), guests: r.guests, message: r.message, status: r.status, createdAt: r.createdAt,
     }));
   });
