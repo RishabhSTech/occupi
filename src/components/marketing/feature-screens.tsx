@@ -1,4 +1,5 @@
 import type { FeatureSlug } from "@/lib/marketing/features";
+import { HomeScene } from "./kit";
 import { BookingFormScreen, CalendarScreen, LinksScreen, ReviewScreen, ScreenFrame, TodayScreen } from "./screens";
 
 function SiteScreen() {
@@ -8,9 +9,9 @@ function SiteScreen() {
         <p className="font-[family-name:var(--font-display-serif)] text-3xl">Palm Court Stays</p>
         <p className="text-muted-foreground">Two quiet rooms and a villa, ten minutes from the beach.</p>
         <ul className="mt-4 grid grid-cols-2 gap-3">
-          {[["Palm Court", "4 guests", "₹6,500", "bg-[#bfe0ea]"], ["Garden Room", "2 guests", "₹3,200", "bg-[#d8e8c9]"]].map(([name, guests, price, tone]) => (
+          {([["Palm Court", "4 guests", "₹6,500", "beach"], ["Garden Room", "2 guests", "₹3,200", "garden"]] as const).map(([name, guests, price, scene]) => (
             <li key={name}>
-              <span aria-hidden className={`block aspect-[4/3] rounded-xl ${tone}`} />
+              <HomeScene kind={scene} className="aspect-[4/3] w-full rounded-xl" />
               <span className="mt-2 block font-semibold">{name}</span>
               <span className="block text-sm text-muted-foreground">{guests}</span>
               <span className="block text-sm"><b className="tabular-nums">{price}</b> a night</span>

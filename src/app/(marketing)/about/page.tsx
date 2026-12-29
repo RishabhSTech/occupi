@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CalendarDays, Database, Home, Info, Lock, UserRound, Users, Wrench } from "lucide-react";
+import { ArrowRight, CalendarDays, Database, Home, House, Info, Lock, UserRound, Users, Wrench } from "lucide-react";
 import { FinalCta } from "@/components/marketing/final-cta";
-import { FlowStrip, IconDisc, SectionHead } from "@/components/marketing/infographics";
+import { PageHero, SectionTitle } from "@/components/marketing/kit";
 
 export const metadata: Metadata = { title: "About", description: "Occupi is software for homestay and villa hosts in India, built from a working homestay business.", alternates: { canonical: "/about" } };
 
@@ -10,6 +9,13 @@ const PROBLEM = [
   ["4", "apps holding your bookings"],
   ["1", "notebook by the phone"],
   ["1", "chat with the only copy of Friday's arrivals"],
+];
+
+const TIMELINE = [
+  { label: "A homestay in Indore", sub: "Bookings in too many places", icon: Home },
+  { label: "Built its own tool", sub: "To run those stays", icon: Wrench },
+  { label: "One place for all of it", sub: "Calendar, emails, booking site", icon: CalendarDays },
+  { label: "Open to every host", sub: "Free for the first home", icon: Users },
 ];
 
 const PRINCIPLES = [
@@ -22,47 +28,42 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <>
-      <div className="bg-mist">
-        <div className="wrap py-14 text-center sm:py-20">
-          <h1 className="mx-auto max-w-[18ch] text-4xl sm:text-6xl">Small hosts deserve big-brand tools</h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg">Three homes is a real business. Today it often looks like this:</p>
-          <ul className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-3">
-            {PROBLEM.map(([n, label]) => (
-              <li key={label} className="rounded-3xl border border-border bg-white p-6">
-                <span className="block font-heading text-6xl font-bold text-primary">{n}</span>
-                <span className="mt-1 block font-medium">{label}</span>
+      <PageHero pill="About" icon={<House aria-hidden className="size-4" />} title="Small hosts deserve" accent="big-brand tools" intro="Three homes is a real business. Today it often looks like this:" primary={null}>
+        <ul className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
+          {PROBLEM.map(([n, label]) => (
+            <li key={label} className="card p-7 text-center">
+              <span className="block text-6xl font-bold text-direct">{n}</span>
+              <span className="mt-2 block font-semibold">{label}</span>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
+      <section aria-labelledby="story" className="bg-tint">
+        <div className="wrap py-16 sm:py-24">
+          <SectionTitle id="story" eyebrow="Our story" title="Where Occupi" accent="came from" />
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {TIMELINE.map((t, i) => (
+              <li key={t.label} className="card relative p-6">
+                <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-tint text-direct"><t.icon className="size-6" /></span>
+                <p className="mt-5 text-lg leading-snug font-bold">{t.label}</p>
+                <p className="mt-1.5 text-muted-foreground">{t.sub}</p>
+                {i < TIMELINE.length - 1 && <span aria-hidden className="absolute top-1/2 -right-4 z-10 hidden size-8 place-items-center rounded-full bg-ink text-white lg:grid"><ArrowRight className="size-4" /></span>}
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
-      </div>
-      <section aria-labelledby="story" className="wrap py-16 sm:py-20">
-        <SectionHead id="story" title="Where Occupi came from" />
-        <FlowStrip
-          className="mx-auto mt-10 max-w-4xl"
-          label="Where Occupi came from"
-          nodes={[
-            { label: "A homestay in Indore", sub: "Bookings in too many places", icon: Home, tone: "sun" },
-            { label: "Built its own tool", sub: "To run those stays", icon: Wrench, tone: "direct" },
-            { label: "One place for all of it", sub: "Calendar, emails, booking site", icon: CalendarDays, tone: "airbnb" },
-            { label: "Open to every host", sub: "Free for the first home", icon: Users, tone: "deep" },
-          ]}
-        />
       </section>
-      <section aria-labelledby="principles" className="bg-mist">
-        <div className="wrap py-16 sm:py-20">
-          <SectionHead id="principles" title="What we hold ourselves to" />
-          <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {PRINCIPLES.map((p) => (
-              <li key={p.title} className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-white p-5 text-center">
-                <IconDisc icon={p.icon} tone="direct" size="lg" />
-                <h3 className="text-lg leading-snug">{p.title}</h3>
-                <p className="text-sm text-muted-foreground">{p.line}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 text-center text-lg">Want to see it first? <Link href="/contact" className="link">Talk to us</Link>.</p>
-        </div>
+      <section aria-labelledby="principles" className="wrap py-16 sm:py-24">
+        <SectionTitle id="principles" eyebrow="Our rules" title="What we hold" accent="ourselves to" />
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PRINCIPLES.map((p) => (
+            <li key={p.title} className="card p-6">
+              <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-tint text-direct"><p.icon className="size-6" /></span>
+              <h3 className="mt-5 text-lg leading-snug">{p.title}</h3>
+              <p className="mt-1.5 text-muted-foreground">{p.line}</p>
+            </li>
+          ))}
+        </ul>
       </section>
       <FinalCta />
     </>

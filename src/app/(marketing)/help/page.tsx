@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq } from "@/components/marketing/faq";
-import { IconDisc } from "@/components/marketing/infographics";
+import { ArrowRight, LifeBuoy } from "lucide-react";
+import { FinalCta } from "@/components/marketing/final-cta";
+import { PageHero } from "@/components/marketing/kit";
 import { HELP_ARTICLES } from "@/lib/marketing/help";
 
 export const metadata: Metadata = { title: "Help centre", description: "Connect your booking email, link calendars, publish a home and answer requests in Occupi.", alternates: { canonical: "/help" } };
@@ -9,30 +11,21 @@ export const metadata: Metadata = { title: "Help centre", description: "Connect 
 export default function HelpPage() {
   return (
     <>
-      <div className="bg-mist">
-        <div className="wrap py-14 sm:py-20">
-          <h1 className="text-4xl sm:text-6xl">Help centre</h1>
-          <p className="mt-4 max-w-xl text-lg">Short, step by step.</p>
-        </div>
-      </div>
-      <ul className="wrap grid gap-4 py-12 sm:grid-cols-2 lg:grid-cols-3">
-        {HELP_ARTICLES.map((a) => (
-          <li key={a.slug}>
-            <Link href={`/help/${a.slug}`} className="flex h-full flex-col items-center gap-4 rounded-3xl border border-border p-7 text-center hover:border-primary">
-              <IconDisc icon={a.icon} tone="direct" size="lg" />
-              <span className="font-heading text-xl leading-snug font-semibold">{a.title}</span>
-              <span aria-hidden className="flex gap-1.5">
-                {a.steps.map((s) => <span key={s.title} className="h-1.5 w-7 rounded-full bg-sky" />)}
-              </span>
-              <span className="text-sm text-muted-foreground">{a.steps.length} steps</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <PageHero pill="Help centre" icon={<LifeBuoy aria-hidden className="size-4" />} title="How can we" accent="help you?" intro="Short guides, one step at a time." primary={null}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HELP_ARTICLES.map((a) => (
+            <li key={a.slug}>
+              <Link href={`/help/${a.slug}`} className="card group flex h-full flex-col p-7 hover:border-direct">
+                <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-tint text-direct"><a.icon className="size-6" /></span>
+                <span className="mt-5 text-xl leading-snug font-bold">{a.title}</span>
+                <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-direct">{a.steps.length} steps <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
       <Faq />
-      <p className="wrap pb-16 text-lg">
-        Still stuck? <Link href="/contact" className="link">Contact us</Link>.
-      </p>
+      <FinalCta title="Still stuck?" accent="Talk to us" body="Tell us where you got to." />
     </>
   );
 }

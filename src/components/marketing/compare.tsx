@@ -1,68 +1,49 @@
-import { Ban, CalendarCheck, Copy, KeyRound, LogIn, Mail, NotebookPen, OctagonAlert, RotateCcw, Send, Sun, type LucideIcon } from "lucide-react";
-import { OccupiMark } from "@/components/site/occupi-mark";
-import { IconDisc, SectionHead } from "./infographics";
+import { ArrowRight, Check, X } from "lucide-react";
+import { SectionTitle } from "./kit";
 
-const BY_HAND: [string, LucideIcon][] = [
-  ["Open the email", Mail],
-  ["Copy it to a notebook", NotebookPen],
-  ["Log in to Booking.com", LogIn],
-  ["Block the dates", Ban],
-  ["Log in to Agoda", KeyRound],
-  ["Block them again", Copy],
-];
+const BY_HAND = ["Copying each booking into a notebook or sheet", "Logging in to block dates on every other site", "Double bookings you hear about from the guest", "Paying commission again for a returning guest", "Searching chats for who arrives today"];
 
-const ALSO: [string, LucideIcon][] = [
-  ["Cancelled stays free the nights", RotateCcw],
-  ["Double bookings get flagged", OctagonAlert],
-  ["Past guests book you direct", Send],
-  ["Arrivals wait on one screen", Sun],
+const FACTS = [
+  { big: "1", title: "calendar", sub: "For every home and every source" },
+  { big: "3", title: "sites read by email", sub: "Airbnb, Booking.com, Agoda" },
+  { big: "2-way", title: "calendar links", sub: "Booked here, closed there" },
+  { big: "₹0", title: "to start", sub: "One home, no card" },
 ];
 
 export function Compare() {
   return (
-    <section aria-labelledby="cmp-title" className="bg-mist">
-      <div className="wrap py-16 sm:py-24">
-        <SectionHead id="cmp-title" title="One new booking, two ways" />
-
-        <div className="mt-10 rounded-3xl border border-border bg-white p-5 sm:p-8">
-          <div className="flex items-baseline justify-between gap-4">
-            <h3 className="text-xl">By hand</h3>
-            <p className="font-semibold text-muted-foreground"><span className="font-heading text-4xl font-bold text-ink">6</span> chores</p>
-          </div>
-          <ol className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-            {BY_HAND.map(([label, Icon], i) => (
-              <li key={label} className="relative flex flex-col items-center gap-3 text-center">
-                {i < BY_HAND.length - 1 && <span aria-hidden className="absolute top-7 left-[calc(50%+2.25rem)] hidden w-[calc(100%-3.75rem)] border-t-2 border-dashed border-input lg:block" />}
-                <span aria-hidden className="grid size-14 place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"><Icon className="size-6" /></span>
-                <span className="text-sm leading-snug font-medium">{label}</span>
+    <section aria-labelledby="cmp-title" className="wrap py-16 sm:py-24">
+      <SectionTitle id="cmp-title" eyebrow="Less admin, more hosting" title="Spend less time copying." accent="More time hosting." center={false} />
+      <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1.15fr]">
+        <div className="rounded-[1.75rem] bg-[#8b90a0] p-6 text-white sm:p-8">
+          <p className="inline-block rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest uppercase">Without Occupi</p>
+          <h3 className="mt-5 text-2xl">Hosting by hand</h3>
+          <ul className="mt-5 flex flex-col gap-3.5">
+            {BY_HAND.map((t) => (
+              <li key={t} className="flex gap-3"><span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-white/20"><X className="size-3.5" /></span>{t}</li>
+            ))}
+          </ul>
+          <ul aria-hidden className="mt-8 flex flex-wrap gap-2 text-sm font-semibold text-ink">
+            {[["Notebook", "-rotate-3"], ["Spreadsheet", "rotate-2"], ["3 logins", "-rotate-2"], ["WhatsApp chats", "rotate-3"], ["Sticky notes", "-rotate-1"]].map(([t, r]) => (
+              <li key={t} className={`rounded-xl bg-white/90 px-3.5 py-2 shadow-md ${r}`}>{t}</li>
+            ))}
+          </ul>
+        </div>
+        <span aria-hidden className="z-10 -my-8 grid size-14 place-items-center self-center justify-self-center rounded-full border-4 border-white bg-ink text-white lg:-mx-9 lg:my-0"><ArrowRight className="size-6 rotate-90 lg:rotate-0" /></span>
+        <div className="lift rounded-[1.75rem] border border-border bg-white p-6 sm:p-8">
+          <p className="inline-block rounded-full bg-tint px-4 py-1.5 text-xs font-bold tracking-widest text-direct uppercase">With Occupi</p>
+          <h3 className="mt-5 text-2xl">Your homes, in one place</h3>
+          <p className="mt-5 flex items-center gap-4 rounded-2xl bg-tint p-5"><b className="text-5xl text-direct">0%</b><span className="font-medium">commission on bookings from your own site</span></p>
+          <ul className="mt-3 grid grid-cols-2 gap-3">
+            {FACTS.map((f) => (
+              <li key={f.title} className="rounded-2xl border border-border p-4">
+                <p className="leading-tight"><b className="text-2xl">{f.big}</b> <span className="font-semibold">{f.title}</span></p>
+                <p className="mt-1.5 text-sm text-muted-foreground">{f.sub}</p>
               </li>
             ))}
-          </ol>
+          </ul>
+          <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-direct" />Unsure emails wait for you, and clashes get flagged.</p>
         </div>
-
-        <div className="mt-4 rounded-3xl bg-deep p-5 text-white sm:p-8">
-          <div className="flex items-baseline justify-between gap-4">
-            <h3 className="text-xl">With Occupi</h3>
-            <p className="font-semibold text-white/75"><span className="font-heading text-4xl font-bold text-marigold">0</span> chores</p>
-          </div>
-          <div className="mt-6 flex items-center [&>span]:max-w-24">
-            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><IconDisc icon={Mail} tone="airbnb" />Email arrives</span>
-            <span aria-hidden className="mx-1 mb-7 h-2.5 min-w-4 flex-1 rounded-full bg-direct sm:mx-2" />
-            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><span className="grid size-20 place-items-center rounded-full bg-white"><OccupiMark className="size-12" /></span>Occupi reads it</span>
-            <span aria-hidden className="mx-1 mb-7 h-2.5 min-w-4 flex-1 rounded-full bg-direct sm:mx-2" />
-            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><IconDisc icon={CalendarCheck} tone="sun" />Calendar filled</span>
-          </div>
-          <p className="mt-5 text-center text-sm text-white/65">Set up once. Other sites close the dates when they next read your calendar link.</p>
-        </div>
-
-        <ul aria-label="Also handled" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {ALSO.map(([label, icon]) => (
-            <li key={label} className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-white p-5 text-center">
-              <IconDisc icon={icon} />
-              <span className="leading-snug font-semibold">{label}</span>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

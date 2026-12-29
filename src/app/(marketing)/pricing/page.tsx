@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Check, Minus } from "lucide-react";
+import { Check, IndianRupee, Minus } from "lucide-react";
+import { PageHero } from "@/components/marketing/kit";
 import { Faq, type Question } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Plans } from "@/components/marketing/plans";
@@ -45,19 +46,14 @@ export default async function PricingPage() {
   const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
   return (
     <>
-      <div className="bg-mist">
-        <div className="wrap pt-14 pb-10 text-center sm:pt-20">
-          <h1 className="mx-auto max-w-[18ch] text-4xl sm:text-6xl">One price, however many guests</h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg">Free for your first home. No share of what guests pay you.</p>
-        </div>
-      </div>
+      <PageHero pill="Pricing" icon={<IndianRupee aria-hidden className="size-4" />} title="One price," accent="however many guests" intro="Free for your first home. No share of what guests pay you." primary={null} />
       <Plans seatsLeft={seats} heading={false} />
       <section aria-labelledby="cmp" className="wrap max-w-4xl pb-16">
-        <h2 id="cmp" className="text-center text-2xl sm:text-3xl">Plans side by side</h2>
-        <div className="mt-5 overflow-x-auto">
+        <h2 id="cmp" className="text-center text-[2rem] sm:text-[2.75rem]">Plans <span className="accent">side by side</span></h2>
+        <div className="card lift mt-8 overflow-x-auto px-4 py-2 sm:px-8">
           <table className="w-full border-collapse text-left text-sm sm:text-base">
             <thead>
-              <tr className="border-b-2 border-ink">
+              <tr className="border-b border-border">
                 <th scope="col" className="py-3 pr-3 font-semibold">What you get</th>
                 <th scope="col" className="w-16 py-3 pr-2 font-semibold sm:w-32">Free</th>
                 <th scope="col" className="w-16 py-3 font-semibold text-primary sm:w-32">Pro</th>
@@ -77,7 +73,7 @@ export default async function PricingPage() {
         <p className="mt-3 text-sm text-muted-foreground">Prices exclude GST (18%).</p>
       </section>
       <SavingsCalculator />
-      <Faq questions={QUESTIONS} title="Pricing questions" />
+      <Faq questions={QUESTIONS} title="Pricing" accent="questions" />
       <FinalCta />
     </>
   );

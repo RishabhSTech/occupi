@@ -1,45 +1,46 @@
 import Link from "next/link";
-import { CalendarDays, Mail, Phone } from "lucide-react";
-import { Arms } from "@/components/marketing/infographics";
-import { OccupiMark, Wordmark } from "@/components/site/occupi-mark";
+import { Check, Lock } from "lucide-react";
+import { CHANNEL_NAME, ChannelMark, type Channel } from "@/components/marketing/kit";
+import { Wordmark } from "@/components/site/occupi-mark";
 
-const SOURCES = [
-  { icon: Mail, tone: "bg-airbnb" },
-  { icon: Mail, tone: "bg-booking" },
-  { icon: Mail, tone: "bg-agoda" },
-  { icon: Phone, tone: "bg-direct" },
-];
+const ROWS: Channel[] = ["airbnb", "booking", "agoda", "phone"];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="oc-theme grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-      <aside className="on-deep hidden flex-col justify-between bg-deep p-12 text-white lg:flex">
-        <Link href="/" aria-label="Occupi home">
+    <div className="oc-theme grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <aside className="on-deep relative m-4 hidden flex-col justify-between overflow-hidden rounded-[2rem] bg-night p-10 text-white lg:flex">
+        <span aria-hidden className="absolute inset-0 [background-image:radial-gradient(rgb(255_255_255_/_0.09)_1px,transparent_1px)] [background-size:18px_18px]" />
+        <span aria-hidden className="absolute -top-24 -right-16 size-80 rounded-full bg-direct/50 blur-3xl" />
+        <Link href="/" aria-label="Occupi home" className="relative">
           <Wordmark />
         </Link>
-        <div>
-          <p className="text-center font-heading text-4xl leading-tight font-bold">Every booking on one calendar.</p>
-          <div aria-hidden className="mx-auto mt-10 max-w-sm">
-            <ul className="grid grid-cols-4">
-              {SOURCES.map(({ icon: Icon, tone }) => (
-                <li key={tone} className="grid place-items-center"><span className={`grid size-12 place-items-center rounded-full text-white ${tone}`}><Icon className="size-5" /></span></li>
-              ))}
-            </ul>
-            <Arms count={4} from="top" className="mt-1 h-24 w-full" />
-            <div className="grid place-items-center">
-              <span className="grid size-28 place-items-center rounded-full bg-white"><OccupiMark className="size-16" /></span>
-              <span className="h-8 w-2 bg-direct" />
-              <span className="grid size-16 place-items-center rounded-full bg-marigold text-ink"><CalendarDays className="size-7" /></span>
-            </div>
+        <div className="relative mx-auto w-full max-w-md">
+          <p className="text-[2.5rem] leading-tight font-bold">Every booking on <span className="accent">one calendar.</span></p>
+          <div aria-hidden className="mt-8 rounded-2xl bg-white p-4 text-ink">
+            {ROWS.map((row, r) => (
+              <div key={row} className="mt-1.5 flex items-center gap-3 first:mt-0">
+                <ChannelMark channel={row} className="size-9" />
+                <div className="relative grid h-11 flex-1 grid-cols-6 gap-1">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <span key={i} className={`grid place-items-center rounded-lg ${r > 0 && i >= 2 && i <= 4 ? "bg-tint text-direct" : "bg-muted"}`}>{r > 0 && i >= 2 && i <= 4 && <Lock className="size-3.5" />}</span>
+                  ))}
+                  {r === 0 && <span className="absolute inset-y-1 left-[33.6%] flex w-[49%] items-center rounded-lg bg-airbnb px-2 text-xs font-semibold text-white">Asha · 3 nights</span>}
+                </div>
+                <span className="sr-only">{CHANNEL_NAME[row]}</span>
+              </div>
+            ))}
           </div>
+          <p aria-hidden className="mt-3 flex items-center gap-3 rounded-2xl bg-white p-3.5 text-sm font-semibold text-ink">
+            <span className="grid size-9 place-items-center rounded-full bg-direct text-white"><Check className="size-5" /></span>Booking email read. Calendar links updated.
+          </p>
         </div>
-        <p className="text-white/65">Free for one property. No card needed.</p>
+        <p className="relative text-white/65">Free for one property. No card needed.</p>
       </aside>
-      <main className="flex flex-col items-center justify-center bg-mist p-5 sm:p-10">
+      <main className="wash flex flex-col items-center justify-center p-5 sm:p-10">
         <Link href="/" aria-label="Occupi home" className="mb-8 lg:hidden">
           <Wordmark />
         </Link>
-        <div className="panel w-full max-w-md p-6 sm:p-8">{children}</div>
+        <div className="card lift w-full max-w-md p-6 sm:p-9">{children}</div>
       </main>
     </div>
   );

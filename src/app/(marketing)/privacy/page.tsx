@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Bot, Cookie, Database, Filter, Inbox, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
-import { FlowStrip, IconDisc } from "@/components/marketing/infographics";
+import { ArrowRight, Bot, Cookie, Database, Filter, Inbox, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { PageHero } from "@/components/marketing/kit";
 
 export const metadata: Metadata = { title: "Your data", description: "What Occupi stores, what it reads from your email and who can see it.", alternates: { canonical: "/privacy" } };
 
@@ -43,30 +43,37 @@ const SECTIONS: { title: string; icon: LucideIcon; points: string[] }[] = [
   },
 ];
 
+const FLOW: { label: string; sub: string; icon: LucideIcon }[] = [
+  { label: "Your inbox", sub: "Only if you connect it", icon: Inbox },
+  { label: "3 senders", sub: "Airbnb, Booking.com, Agoda", icon: Filter },
+  { label: "AI reads", sub: "Claude, by Anthropic", icon: Bot },
+  { label: "Summary kept", sub: "Not the full email", icon: ShieldCheck },
+];
+
 export default function PrivacyPage() {
   return (
-    <div className="wrap max-w-4xl py-14 sm:py-20">
-      <h1 className="text-center text-4xl sm:text-5xl">Your data</h1>
-      <p className="mx-auto mt-4 max-w-2xl text-center text-muted-foreground">How the software handles information today. Not a formal privacy policy: formal terms are not published yet.</p>
-      <FlowStrip
-        className="mt-10"
-        label="What happens to a booking email"
-        nodes={[
-          { label: "Your inbox", sub: "Only if you connect it", icon: Inbox, tone: "direct" },
-          { label: "3 senders", sub: "Airbnb, Booking.com, Agoda", icon: Filter, tone: "airbnb" },
-          { label: "AI reads", sub: "Claude, by Anthropic", icon: Bot, tone: "sun" },
-          { label: "Summary kept", sub: "Not the full email", icon: ShieldCheck, tone: "deep" },
-        ]}
-      />
-      <div className="mt-14 grid gap-4 md:grid-cols-2">
+    <>
+      <PageHero pill="Your data" icon={<ShieldCheck aria-hidden className="size-4" />} title="What happens to" accent="your data" intro="How the software handles information today. Not a formal privacy policy: formal terms are not published yet." primary={null}>
+        <ol aria-label="What happens to a booking email" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FLOW.map((f, i) => (
+            <li key={f.label} className="card relative p-6">
+              <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-tint text-direct"><f.icon className="size-6" /></span>
+              <p className="mt-4 text-lg font-bold">{f.label}</p>
+              <p className="text-muted-foreground">{f.sub}</p>
+              {i < FLOW.length - 1 && <span aria-hidden className="absolute top-1/2 -right-4 z-10 hidden size-8 place-items-center rounded-full bg-ink text-white lg:grid"><ArrowRight className="size-4" /></span>}
+            </li>
+          ))}
+        </ol>
+      </PageHero>
+      <div className="wrap grid max-w-5xl gap-4 pb-20 md:grid-cols-2">
         {SECTIONS.map((s) => (
-          <section key={s.title} className="rounded-3xl border border-border p-6">
-            <IconDisc icon={s.icon} />
+          <section key={s.title} className="card p-7">
+            <span aria-hidden className="grid size-12 place-items-center rounded-xl bg-tint text-direct"><s.icon className="size-6" /></span>
             <h2 className="mt-4 text-xl">{s.title}</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
           </section>
         ))}
       </div>
-    </div>
+    </>
   );
 }

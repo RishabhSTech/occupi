@@ -55,7 +55,8 @@ export function BookingSiteDemo() {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
       <div>
-        <h2 className="text-3xl sm:text-[2.75rem]">A booking website with your name on it</h2>
+        <p className="eyebrow">Booking website</p>
+        <h2 className="mt-3 text-[2rem] sm:text-5xl">A booking website <span className="accent">with your name on it</span></h2>
         <p className="mt-4 max-w-lg text-lg">
           Guests pick dates and ask. You confirm, and they pay you.
         </p>

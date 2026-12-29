@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconDisc } from "@/components/marketing/infographics";
 import { helpBySlug, HELP_ARTICLES } from "@/lib/marketing/help";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,22 +17,23 @@ export default async function HelpArticlePage({ params }: Props) {
   const article = helpBySlug((await params).slug);
   if (!article) notFound();
   return (
+    <div className="wash">
     <div className="wrap grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <article className="max-w-2xl">
         <p>
           <Link href="/help" className="link">Help centre</Link>
         </p>
-        <h1 className="mt-4 text-3xl sm:text-5xl">{article.title}</h1>
+        <h1 className="mt-4 text-[2rem] sm:text-5xl">{article.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{article.intro}</p>
         <ol className="mt-10">
           {article.steps.map((s, i) => (
             <li key={s.title} className="relative grid grid-cols-[3.5rem_1fr] gap-4 pb-6 last:pb-0">
               {i < article.steps.length - 1 && <span aria-hidden className="absolute top-14 bottom-0 left-[1.625rem] w-1 rounded-full bg-sky" />}
               <span className="relative">
-                <IconDisc icon={s.icon} tone="direct" />
-                <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-white bg-marigold text-xs font-bold text-ink">{i + 1}</span>
+                <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-tint text-direct"><s.icon className="size-6" /></span>
+                <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-white bg-direct text-xs font-bold text-white">{i + 1}</span>
               </span>
-              <div className="rounded-2xl border border-border p-5">
+              <div className="card p-5">
                 <h2 className="text-xl">{s.title}</h2>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">{s.body}</p>
               </div>
@@ -57,6 +57,7 @@ export default async function HelpArticlePage({ params }: Props) {
           ))}
         </ul>
       </nav>
+    </div>
     </div>
   );
 }

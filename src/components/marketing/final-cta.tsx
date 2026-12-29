@@ -1,17 +1,15 @@
 import Link from "next/link";
-import { PRIMARY_CTA } from "./cta";
+import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
 
-export function FinalCta({ title = "Run your stays like a big brand.", body = "Your first home is free." }: { title?: string; body?: string }) {
+export function FinalCta({ title = "See every booking", accent = "in one calendar", body = "Your first home is free." }: { title?: string; accent?: string; body?: string }) {
   return (
     <section className="wrap py-16 sm:py-24">
-      <div className="flex flex-col items-start justify-between gap-8 rounded-3xl bg-marigold p-8 text-ink sm:p-12 lg:flex-row lg:items-center">
-        <div>
-          <h2 className="text-3xl sm:text-[2.75rem]">{title}</h2>
-          <p className="mt-3 max-w-xl text-lg">{body}</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/signin" className={`${PRIMARY_CTA} !bg-ink !text-white`}>Start free</Link>
-          <Link href="/contact" className="btn btn-lg border-ink text-ink hover:bg-ink/5">Talk to us</Link>
+      <div className="wash rounded-[2rem] border border-border bg-white px-6 py-14 text-center sm:py-20">
+        <h2 className="mx-auto max-w-2xl text-[2rem] sm:text-5xl">{title} <span className="accent">{accent}</span></h2>
+        <p className="mt-4 text-lg text-muted-foreground">{body}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
+          <Link href="/contact" className={SECONDARY_CTA}>Talk to us</Link>
         </div>
       </div>
     </section>

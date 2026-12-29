@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { SectionTitle } from "./kit";
 
 export type Question = [question: string, answer: string];
 
@@ -13,20 +14,22 @@ export const GENERAL_QUESTIONS: Question[] = [
   ["How do I pay for Pro?", "Ask from your billing page. Our team confirms your payment, switches you to Pro and sends a GST invoice. There is no online checkout yet."],
 ];
 
-export function Faq({ questions = GENERAL_QUESTIONS, title = "Questions hosts ask" }: { questions?: Question[]; title?: string }) {
+export function Faq({ questions = GENERAL_QUESTIONS, title = "Frequently asked", accent = "questions" }: { questions?: Question[]; title?: string; accent?: string }) {
   return (
-    <section aria-labelledby="faq-title" className="wrap grid gap-8 py-16 sm:py-20 lg:grid-cols-[1fr_1.6fr]">
-      <h2 id="faq-title" className="text-3xl sm:text-[2.75rem]">{title}</h2>
-      <div className="border-b border-border">
-        {questions.map(([q, a]) => (
-          <details key={q} className="group border-t border-border">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-              {q}
-              <Plus className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" aria-hidden />
-            </summary>
-            <p className="max-w-2xl pb-5 text-muted-foreground">{a}</p>
-          </details>
-        ))}
+    <section aria-labelledby="faq-title" className="bg-tint">
+      <div className="wrap py-16 sm:py-24">
+        <SectionTitle id="faq-title" eyebrow="FAQ" title={title} accent={accent} />
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col gap-3">
+          {questions.map(([q, a]) => (
+            <details key={q} className="group rounded-2xl border border-border bg-white px-5">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[1.0625rem] font-bold [&::-webkit-details-marker]:hidden">
+                {q}
+                <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-direct group-open:bg-direct group-open:text-white"><Plus className="size-4 transition-transform group-open:rotate-45" /></span>
+              </summary>
+              <p className="pb-5 text-muted-foreground">{a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );

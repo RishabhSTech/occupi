@@ -3,7 +3,7 @@ import { OccupiMark, Wordmark } from "@/components/site/occupi-mark";
 
 export default function NotFound() {
   return (
-    <main className="oc-theme grid min-h-screen place-items-center bg-mist p-6">
+    <main className="oc-theme wash grid min-h-screen place-items-center p-6">
       <div className="max-w-md">
         <Wordmark />
         <div aria-hidden className="mt-8 flex items-center gap-2">

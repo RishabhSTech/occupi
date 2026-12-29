@@ -1,34 +1,43 @@
-import { CalendarDays, Globe, Lock, Mail, Phone, Sun } from "lucide-react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
-import { Hub, type Node } from "./infographics";
+import { HeroStage } from "./hero-stage";
+import { CHANNEL_NAME, ChannelMark, type Channel } from "./kit";
 
-export const HUB_IN: Node[] = [
-  { label: "Airbnb", icon: Mail, tone: "airbnb" },
-  { label: "Booking.com", icon: Mail, tone: "booking" },
-  { label: "Agoda", icon: Mail, tone: "agoda" },
-  { label: "Phone and walk-in", icon: Phone, tone: "direct" },
-];
-export const HUB_OUT: Node[] = [
-  { label: "One calendar", icon: CalendarDays, tone: "deep" },
-  { label: "Your booking site", icon: Globe, tone: "sun" },
-  { label: "Today's arrivals", icon: Sun, tone: "soft" },
-  { label: "Dates closed", icon: Lock, tone: "soft" },
-];
+const SOURCES: Channel[] = ["airbnb", "booking", "agoda", "phone", "site"];
 
-export function Hero() {
+export function Hero({ founding }: { founding?: { price: string; left: number } | null }) {
   return (
-    <section className="overflow-hidden bg-mist">
-      <div className="wrap pt-12 pb-14 text-center sm:pt-16 sm:pb-20">
-        <h1 className="mx-auto max-w-[16ch] text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-[4.5rem]">Every booking lands on one calendar.</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg sm:text-xl">Read from your email. Shown on your own booking site. 0% commission.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
-          <Link href="#demo" className={SECONDARY_CTA}>Watch it work</Link>
+    <section className="wash overflow-hidden">
+      <div className="wrap grid grid-cols-1 items-center gap-12 pt-10 [&>*]:min-w-0 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 lg:pt-16 lg:pb-24">
+        <div>
+          <Link href={founding ? "/pricing" : "#pricing"} className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-white py-1.5 pr-4 pl-1.5 text-sm shadow-sm">
+            <span className="shrink-0 rounded-full bg-marigold px-2.5 py-1 text-xs font-bold whitespace-nowrap text-ink">{founding ? "Founding 100" : "Free"}</span>
+            <span className="truncate">{founding ? <><span className="hidden sm:inline">Pro at </span>{founding.price}<span className="hidden sm:inline">/month</span> · <b>{founding.left} places left</b></> : "Your first home costs nothing"}</span>
+            <ArrowRight className="size-4 shrink-0 text-direct" aria-hidden />
+          </Link>
+          <h1 className="mt-6 text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[3.9rem]">
+            Booking calendar and website for <span className="accent">homestays and villas</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-lg text-muted-foreground sm:text-xl">
+            Airbnb, Booking.com, Agoda, walk-ins and your own site, on <b className="font-bold text-direct">one calendar</b>.
+          </p>
+          <p className="mt-7 text-sm font-semibold text-muted-foreground">Every source in one place</p>
+          <ul className="mt-3 flex flex-wrap gap-2.5">
+            {SOURCES.map((c) => (
+              <li key={c} title={CHANNEL_NAME[c]}>
+                <ChannelMark channel={c} className="size-12 shadow-sm" />
+                <span className="sr-only">{CHANNEL_NAME[c]}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
+            <Link href="#calendar" className={SECONDARY_CTA}>See the calendar</Link>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">No card needed. 0% commission on direct bookings.</p>
         </div>
-        <div className="mt-10 text-left sm:mt-14">
-          <Hub inputs={HUB_IN} outputs={HUB_OUT} label="Booking emails from Airbnb, Booking.com and Agoda, plus phone and walk-in bookings you add, go into Occupi. Out come one calendar, your booking site, today's arrivals and closed dates on your calendar links." />
-        </div>
+        <HeroStage />
       </div>
     </section>
   );

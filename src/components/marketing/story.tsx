@@ -1,22 +1,17 @@
-import { Home, Users, Wrench } from "lucide-react";
 import Link from "next/link";
-import { FlowStrip, SectionHead } from "./infographics";
 
 export function Story() {
   return (
-    <section aria-labelledby="story-title" className="bg-mist">
-      <div className="wrap py-16 sm:py-20">
-        <SectionHead id="story-title" title="Built for running real homes" />
-        <FlowStrip
-          className="mx-auto mt-10 max-w-3xl"
-          label="How Occupi started"
-          nodes={[
-            { label: "A homestay in Indore", sub: "Bookings in too many places", icon: Home, tone: "sun" },
-            { label: "Built its own tool", sub: "Calendar, emails, booking site", icon: Wrench, tone: "direct" },
-            { label: "Open to every host", sub: "Each host's data kept apart", icon: Users, tone: "deep" },
-          ]}
-        />
-        <p className="mt-8 text-center"><Link href="/about" className="link">Read about Occupi</Link></p>
+    <section aria-labelledby="story-title" className="bg-tint">
+      <div className="wrap grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr_1fr]">
+        <div>
+          <p className="eyebrow">Why Occupi?</p>
+          <h2 id="story-title" className="mt-3 text-[2rem] sm:text-[2.75rem]">Built from a homestay <span className="accent">in Indore</span></h2>
+          <p className="mt-3 max-w-md text-muted-foreground">Bookings were in too many places, so we built one tool for calendar, emails and direct bookings.</p>
+          <Link href="/about" className="btn btn-cta btn-lg mt-6">Read our story</Link>
+        </div>
+        <p><b className="block text-6xl tracking-tight">0%</b><span className="text-muted-foreground">commission on bookings from your own site</span></p>
+        <p><b className="block text-6xl tracking-tight">1</b><span className="text-muted-foreground">calendar for every home, room and booking source</span></p>
       </div>
     </section>
   );

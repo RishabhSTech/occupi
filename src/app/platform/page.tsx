@@ -12,7 +12,7 @@ export default async function PlatformPage() {
   if (!email) notFound();
   const orgs = await listOrganizations(email);
   return (
-    <div className="oc-theme min-h-screen !bg-[#f6f9f7]">
+    <div className="oc-theme min-h-screen !bg-muted">
       <div className="mx-auto max-w-5xl p-4 sm:p-8">
         <PageHeader title="Platform admin" description={`Signed in as ${email}. Every change here is audit-logged.`} />
         {orgs.length === 0 && <p className="text-muted-foreground">No businesses yet.</p>}

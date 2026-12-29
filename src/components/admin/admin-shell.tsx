@@ -11,7 +11,7 @@ const ICONS: Record<NavItem["icon"], LucideIcon> = {
 
 const isCurrent = (href: string, pathname: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
 
-function NavLink({ item, pathname, compact, deep }: { item: NavItem; pathname: string; compact?: boolean; deep?: boolean }) {
+function NavLink({ item, pathname, compact }: { item: NavItem; pathname: string; compact?: boolean }) {
   const Icon = ICONS[item.icon];
   const current = isCurrent(item.href, pathname);
   return (
@@ -19,11 +19,11 @@ function NavLink({ item, pathname, compact, deep }: { item: NavItem; pathname: s
       href={item.href}
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium",
+        "flex min-h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium",
         compact && "min-h-15 flex-col justify-center gap-1 rounded-none px-1 text-xs",
-        deep
-          ? current ? "bg-marigold font-semibold text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"
-          : current ? (compact ? "font-bold text-primary shadow-[inset_0_3px_0_var(--primary)]" : "bg-mist font-semibold text-primary") : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        current
+          ? compact ? "font-bold text-primary shadow-[inset_0_3px_0_var(--primary)]" : "rounded-full bg-tint font-bold text-primary"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="size-5 shrink-0" aria-hidden />
@@ -38,15 +38,15 @@ export function AdminShell({ orgName, role, pathname, children }: { orgName: str
   const quick = items.filter((i) => i.mobile);
   const more = items.filter((i) => !i.mobile);
   return (
-    <div className="oc-theme min-h-screen !bg-[#f6f9f7] lg:flex">
-      <aside className="on-deep hidden w-64 shrink-0 bg-deep p-4 text-white lg:block">
+    <div className="oc-theme min-h-screen !bg-muted lg:flex">
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-white p-4 lg:block">
         <div className="sticky top-4">
           <div className="px-2">
             <Wordmark />
           </div>
-          <p className="mt-5 mb-3 truncate rounded-[10px] border border-white/15 px-3 py-2 font-semibold">{orgName}</p>
+          <p className="mt-5 mb-3 truncate rounded-2xl bg-muted px-4 py-2.5 font-bold">{orgName}</p>
           <nav aria-label="Main" className="flex flex-col gap-1">
-            {items.map((i) => <NavLink key={i.href} item={i} pathname={pathname} deep />)}
+            {items.map((i) => <NavLink key={i.href} item={i} pathname={pathname} />)}
           </nav>
         </div>
       </aside>
