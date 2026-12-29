@@ -11,7 +11,7 @@ async function prop(org: TestOrg, slug: string, extra: Record<string, unknown> =
 }
 
 beforeAll(async () => {
-  a = await makeOrg(["OWNER"], { plan: "FREE" });
+  a = await makeOrg(["OWNER"]);
   b = await makeOrg(["OWNER"]);
   await prop(a, "a-live", { tagline: "Calm", amenities: ["Wifi", "Kitchen"], houseRules: "No smoking", cancellationPolicy: "Flexible" });
   await prop(a, "a-draft", { status: "DRAFT" });
@@ -28,8 +28,11 @@ describe("resolvePublicOrg", () => {
   it("finds an active organization by slug, with branding and the badge flag", async () => {
     const found = await resolvePublicOrg(a.slug);
     expect(found?.organizationId).toBe(a.organizationId);
-    expect(found?.branding).toMatchObject({ brandColor: "#1f6f5c", showBadge: true });
+    expect(found?.branding).toMatchObject({ brandColor: "#1f6f5c", showBadge: false });
     expect(Object.keys(found!.branding).sort()).toEqual(["brandColor", "contactEmail", "contactPhone", "name", "showBadge", "tagline", "whatsapp"]);
+  });
+  it("shows the badge until the business has paid", async () => {
+    expect((await resolvePublicOrg((await makeOrg(["OWNER"], { plan: "FREE" })).slug))?.branding.showBadge).toBe(true);
   });
   it("hides the badge on a paid plan", async () => {
     await adminDb.organization.update({ where: { id: b.organizationId }, data: { plan: "PRO" } });

@@ -41,7 +41,7 @@ export default async function SharePage() {
       </Card>
       <Card>
         <CardTitle>Invite another host</CardTitle>
-        <p className="mt-1 text-sm text-muted-foreground">When a host you invite joins, you get a free month of Pro, confirmed by our team.</p>
+        <p className="mt-1 text-sm text-muted-foreground">When a host you invite joins, you get a free month, confirmed by our team.</p>
         <p className="mt-2 break-all text-sm font-medium">{referral.url}</p>
         <div className="mt-3"><CopyButton text={referral.url} label="Copy invite link" /></div>
       </Card>

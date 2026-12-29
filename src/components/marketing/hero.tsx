@@ -1,21 +1,18 @@
-import Link from "next/link";
-import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
+import { CalendarDemo } from "./calendar-demo";
+import { ClaimForm } from "./claim-form";
 
-export function Hero() {
+export function Hero({ seatsLeft }: { seatsLeft: number | null }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center sm:pt-20">
-      <p className="mx-auto inline-flex rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">For homestay and villa hosts in India</p>
-      <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-semibold leading-tight sm:text-6xl">
-        Run your stays <span className="font-[family-name:var(--font-display-serif)] italic">like a big brand.</span>
-      </h1>
-      <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
-        Bookings from your email land on one calendar. Dates block everywhere else. Your own booking site takes direct bookings, and you keep 100% of them.
-      </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
-        <Link href="/pricing" className={SECONDARY_CTA}>See pricing</Link>
+    <section className="bg-muted">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-[1fr_1.05fr] lg:py-20">
+        <div className="min-w-0">
+          <h1 className="text-4xl sm:text-5xl xl:text-6xl">Your bookings on one calendar. Your guests on your own site.</h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground">Occupi reads your Airbnb, Booking.com and Agoda emails, keeps your dates straight, and gives your stay a booking page with 0% commission.</p>
+          <div className="mt-7"><ClaimForm /></div>
+          {seatsLeft !== null && seatsLeft > 0 && <p className="mt-4 text-sm font-medium">Founding price: {seatsLeft} of 100 places left.</p>}
+        </div>
+        <div className="min-w-0"><CalendarDemo /></div>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">Free for one property. No card needed.</p>
     </section>
   );
 }

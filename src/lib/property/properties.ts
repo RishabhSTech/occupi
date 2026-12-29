@@ -3,8 +3,7 @@ import { Prisma, type Property, type PropertyStatus, type Unit } from "@prisma/c
 import { z } from "zod";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
-import { LimitError } from "@/lib/billing/entitlements";
-import { assertWithinLimit, lockedPropertyIds } from "@/lib/billing/limits";
+import { assertCanGoLive, assertWithinLimit } from "@/lib/billing/limits";
 import { validateSlug } from "@/lib/tenancy/slug";
 
 const capacity = {
@@ -124,9 +123,10 @@ export async function setPropertyStatus(actor: Actor, propertyId: string, status
   return withTenant(ctx(actor), async (tx) => {
     const current = await tx.property.findUnique({ where: { id: propertyId }, select: { id: true, status: true, isSample: true } });
     if (!current) throw new NotFoundError("Property");
-    // Restoring an archived property takes a slot again, so it must fit the plan like a new one.
+    // Restoring an archived property counts against the saved-property cap like a new one.
     if (current.status === "ARCHIVED" && status !== "ARCHIVED" && !current.isSample) await assertWithinLimit(tx, actor.organizationId, "properties");
-    if (status === "ACTIVE" && (await lockedPropertyIds(tx, actor.organizationId)).has(propertyId)) throw new LimitError("locked");
+    // The sample never reaches the public site, so it needs no payment.
+    if (status === "ACTIVE" && !current.isSample) await assertCanGoLive(tx, actor.organizationId, propertyId);
     return tx.property.update({ where: { id: propertyId }, data: { status } });
   });
 }

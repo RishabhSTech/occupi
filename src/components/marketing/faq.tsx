@@ -1,21 +1,22 @@
-const QA = [
-  ["Does Occupi connect to Airbnb or Booking.com directly?", "No. We read the confirmation emails you already receive and use iCal calendar links to block dates both ways. There is no channel-manager connection."],
-  ["Do guests pay online on my booking site?", "Not yet. Guests send an enquiry or request dates and you collect payment yourself, so every rupee goes straight to you."],
-  ["What do you charge on direct bookings?", "Nothing. There is no commission, on any plan."],
-  ["Do I need a card to start?", "No. The Free plan has no card and no time limit."],
-  ["What happens if I go back to Free?", "Nothing is deleted. Properties above the Free limit are locked: hidden from your public site, with their calendars and bookings still working."],
-  ["How do I pay for Pro?", "Tell us from your billing page. Our team confirms your payment and switches you to Pro, and you get a GST invoice."],
+const QA: [string, string][] = [
+  ["Does Occupi connect to Airbnb or Booking.com directly?", "No. It reads the confirmation emails you already receive and uses iCal calendar links to block dates. There is no channel-manager connection."],
+  ["How fast do dates update?", "Occupi checks your inbox about every 5 minutes and reads other sites' calendar links about every 20 minutes. Those sites read your link on their own schedule, which can take a few hours."],
+  ["Do guests pay online on my booking site?", "Not yet. Guests send an enquiry or request dates and you collect payment yourself."],
+  ["What do you charge on direct bookings?", "Nothing. There is no commission."],
+  ["Do I pay before I can try it?", "You can set up your account and save your property without paying. You pay when you put it live."],
+  ["What happens if I stop paying?", "Nothing is deleted. Your properties are hidden from your public site, and their calendars and bookings keep working."],
+  ["How do I pay?", "Ask from your billing page. Our team confirms your payment, lets your property go live and sends a GST invoice."],
 ];
 
-export function Faq() {
+export function Faq({ items = QA, title = "Questions hosts ask" }: { items?: [string, string][]; title?: string }) {
   return (
-    <section aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 py-10">
-      <h2 id="faq-title" className="text-center text-2xl font-semibold sm:text-3xl">Questions</h2>
-      <div className="mt-6 flex flex-col gap-2">
-        {QA.map(([q, a]) => (
-          <details key={q} className="rounded-xl border border-border bg-card p-4">
-            <summary className="min-h-11 cursor-pointer font-medium leading-[2.75rem]">{q}</summary>
-            <p className="pb-2 text-sm text-muted-foreground">{a}</p>
+    <section aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 py-16">
+      <h2 id="faq-title" className="text-3xl sm:text-4xl">{title}</h2>
+      <div className="mt-6">
+        {items.map(([q, a]) => (
+          <details key={q} className="border-b border-border">
+            <summary className="flex min-h-14 cursor-pointer items-center py-2 font-semibold">{q}</summary>
+            <p className="pb-4 text-muted-foreground">{a}</p>
           </details>
         ))}
       </div>

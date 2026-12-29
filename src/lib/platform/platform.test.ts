@@ -20,7 +20,7 @@ afterAll(async () => {
   await Promise.all([db.$disconnect(), adminDb.$disconnect()]);
 });
 const audits = (orgId: string) => adminDb.auditLog.findMany({ where: { organizationId: orgId }, orderBy: { createdAt: "asc" } });
-const pay = (ref: string, over: Record<string, unknown> = {}) => recordPayment(ADMIN, free.organizationId, { baseAmountPaise: 99_900, reference: ref, paidOn: new Date(), months: 1, ...over } as never);
+const pay = (ref: string, over: Record<string, unknown> = {}) => recordPayment(ADMIN, free.organizationId, { baseAmountPaise: 99_900, properties: 2, reference: ref, paidOn: new Date(), months: 1, ...over } as never);
 
 describe("isPlatformAdmin", () => {
   it("matches the allow-list ignoring case and spaces", () => {
@@ -65,10 +65,10 @@ describe("recordPayment", () => {
     await expect(pay("X3", { months: 0 })).rejects.toThrow();
     await expect(pay("X4", { months: 25 })).rejects.toThrow();
     await expect(pay("   ")).rejects.toThrow();
-    await expect(recordPayment(ADMIN, "does-not-exist", { baseAmountPaise: 1000, reference: "Z", paidOn: new Date(), months: 1 })).rejects.toThrow();
+    await expect(recordPayment(ADMIN, "does-not-exist", { baseAmountPaise: 1000, reference: "Z", paidOn: new Date(), months: 1, properties: 1 })).rejects.toThrow();
   });
   it("refuses a caller who is not a platform admin", async () => {
-    await expect(recordPayment("owner@host.test", free.organizationId, { baseAmountPaise: 1000, reference: "NOPE", paidOn: new Date(), months: 1 })).rejects.toThrow(/platform admin/i);
+    await expect(recordPayment("owner@host.test", free.organizationId, { baseAmountPaise: 1000, reference: "NOPE", paidOn: new Date(), months: 1, properties: 1 })).rejects.toThrow(/platform admin/i);
   });
 });
 
@@ -116,8 +116,22 @@ describe("listOrganizations", () => {
   it("returns counts and plan only, never guest or reservation data", async () => {
     const rows = await listOrganizations(ADMIN);
     const mine = rows.find((r) => r.id === free.organizationId)!;
-    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "founding", "id", "members", "name", "plan", "planStatus", "properties", "referralCredited", "referredBy", "slug", "status"]);
+    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "founding", "id", "live", "members", "name", "paidProperties", "plan", "planStatus", "properties", "referralCredited", "referredBy", "slug", "status"]);
     expect(mine).toMatchObject({ plan: "PRO", members: 1, properties: 0 });
     await expect(listOrganizations("owner@host.test")).rejects.toThrow(/platform admin/i);
+  });
+});
+
+describe("properties paid for", () => {
+  const limit = async () => (await getEntitlements(free.organizationId)).limits.properties;
+  it("is the number on the latest payment", async () => {
+    await pay("UTR-COUNT-1", { properties: 3 });
+    expect(await limit()).toBe(3);
+  });
+  it("is set by an admin grant, and ends with the paid time", async () => {
+    await setPlan(ADMIN, free.organizationId, "PRO", { properties: 4 });
+    expect(await limit()).toBe(4);
+    await setPlan(ADMIN, free.organizationId, "FREE");
+    expect(await limit()).toBe(0);
   });
 });

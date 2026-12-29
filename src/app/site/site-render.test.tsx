@@ -27,7 +27,7 @@ async function seed(org: TestOrg, slug: string, name: string, extra: Record<stri
 }
 
 beforeAll(async () => {
-  a = await makeOrg(undefined, { plan: "FREE" });
+  a = await makeOrg();
   b = await makeOrg(["OWNER"]);
   await adminDb.organization.update({ where: { id: a.organizationId }, data: { name: "Alpha Stays", whatsapp: "+91 98765-43210", brandColor: "#aa3311", plan: "FREE" } });
   await adminDb.organization.update({ where: { id: b.organizationId }, data: { name: "Beta Stays", plan: "PRO" } });
@@ -69,13 +69,13 @@ describe("public site rendering", () => {
     currentSlug = null;
     await expect(SiteHome()).rejects.toThrow("NEXT_NOT_FOUND");
   });
-  it("shows the Powered by Occupi badge on the FREE plan only, and a digits-only WhatsApp link", async () => {
+  it("shows the Powered by Occupi badge on unpaid sites only, and a digits-only WhatsApp link", async () => {
     currentSlug = a.slug;
-    const free = await html(SiteLayout({ children: null }));
-    expect(free).toContain("Powered by Occupi");
-    expect(free).toContain('href="https://wa.me/919876543210"');
-    expect(free).toContain("--site-accent:#aa3311");
-    currentSlug = b.slug;
-    expect(await html(SiteLayout({ children: null }))).not.toContain("Powered by Occupi");
+    const paid = await html(SiteLayout({ children: null }));
+    expect(paid).not.toContain("Powered by Occupi");
+    expect(paid).toContain('href="https://wa.me/919876543210"');
+    expect(paid).toContain("--site-accent:#aa3311");
+    currentSlug = (await makeOrg(["OWNER"], { plan: "FREE" })).slug;
+    expect(await html(SiteLayout({ children: null }))).toContain("Powered by Occupi");
   });
 });

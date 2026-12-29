@@ -8,7 +8,7 @@ import { getPublicProperty, listPublicProperties, resolvePublicOrg } from "@/lib
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { publicBlockedDates, publicQuote } from "@/lib/site/availability";
 import { submitEnquiry } from "@/lib/site/enquiry";
-import { lockedPropertyIds } from "./limits";
+import { lockedPropertyIds, MAX_SAVED_PROPERTIES } from "./limits";
 import { LimitError } from "./entitlements";
 import { PLANS } from "./plans";
 
@@ -25,38 +25,54 @@ afterAll(async () => {
   await Promise.all([db.$disconnect(), adminDb.$disconnect()]);
 });
 
-describe("property limit", () => {
-  it("FREE allows one property and refuses the second", async () => {
-    expect((await createProperty(free.actor("OWNER"), input("Home First"))).ok).toBe(true);
-    await expect(createProperty(free.actor("OWNER"), input("Home Second"))).rejects.toBeInstanceOf(LimitError);
+const goLive = (org: TestOrg, id: string) => setPropertyStatus(org.actor("OWNER"), id, "ACTIVE");
+async function make(org: TestOrg, name: string) {
+  const r = await createProperty(org.actor("OWNER"), input(name));
+  if (!r.ok) throw new Error("setup");
+  return r.property.id;
+}
+const payFor = (org: TestOrg, paidProperties: number) =>
+  adminDb.subscription.upsert({
+    where: { organizationId: org.organizationId },
+    create: { organizationId: org.organizationId, plan: "PRO", status: "ACTIVE", paidProperties },
+    update: { paidProperties, status: "ACTIVE", currentPeriodEnd: null },
   });
-  it("two concurrent creates at the limit leave exactly one new row", async () => {
-    const org = await makeOrg(["OWNER"], { plan: "FREE" });
-    const results = await Promise.allSettled([createProperty(org.actor("OWNER"), input("Home A")), createProperty(org.actor("OWNER"), input("Home B"))]);
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(await adminDb.property.count({ where: { organizationId: org.organizationId } })).toBe(1);
-  });
-  it("PRO allows 10 and refuses the 11th", async () => {
-    for (let i = 0; i < PLANS.PRO.limits.properties; i++) expect((await createProperty(pro.actor("OWNER"), input(`Property ${i}`))).ok).toBe(true);
-    await expect(createProperty(pro.actor("OWNER"), input("Home P-extra"))).rejects.toBeInstanceOf(LimitError);
-  });
-  it("does not count sample or archived properties", async () => {
-    const org = await makeOrg(["OWNER"], { plan: "FREE" });
-    await adminDb.property.create({ data: { organizationId: org.organizationId, slug: "sample-villa", name: "Sample", isSample: true, maxGuests: 2, basePrice: 1 } });
-    await adminDb.property.create({ data: { organizationId: org.organizationId, slug: "old", name: "Old", status: "ARCHIVED", maxGuests: 2, basePrice: 1 } });
-    expect((await createProperty(org.actor("OWNER"), input("Home Real"))).ok).toBe(true);
-  });
-});
 
-describe("restoring an archived property", () => {
-  it("cannot be used to get past the property limit", async () => {
+describe("paying per property", () => {
+  it("lets an unpaid business save drafts but not put any property live", async () => {
     const org = await makeOrg(["OWNER"], { plan: "FREE" });
-    const first = await createProperty(org.actor("OWNER"), input("Home First"));
-    if (!first.ok) throw new Error("setup");
-    await setPropertyStatus(org.actor("OWNER"), first.property.id, "ARCHIVED");
-    expect((await createProperty(org.actor("OWNER"), input("Home Second"))).ok).toBe(true);
-    await expect(setPropertyStatus(org.actor("OWNER"), first.property.id, "DRAFT")).rejects.toBeInstanceOf(LimitError);
-    await expect(setPropertyStatus(org.actor("OWNER"), first.property.id, "ACTIVE")).rejects.toBeInstanceOf(LimitError);
+    const first = await make(org, "Home First");
+    await make(org, "Home Second");
+    await expect(goLive(org, first)).rejects.toMatchObject({ limit: "unpaid" });
+    expect(await listPublicProperties(org.organizationId)).toEqual([]);
+  });
+  it("lets as many properties go live as were paid for, whichever the host picks", async () => {
+    const org = await makeOrg(["OWNER"], { plan: "FREE" });
+    const first = await make(org, "Home First");
+    const second = await make(org, "Home Second");
+    await payFor(org, 1);
+    await goLive(org, second);
+    await expect(goLive(org, first)).rejects.toMatchObject({ limit: "unpaid" });
+    await goLive(org, second); // already live: nothing more to pay
+    await setPropertyStatus(org.actor("OWNER"), second, "DRAFT");
+    await goLive(org, first);
+  });
+  it("cannot be beaten by going live twice at once", async () => {
+    const org = await makeOrg(["OWNER"], { plan: "FREE" });
+    const ids = [await make(org, "Home First"), await make(org, "Home Second")];
+    await payFor(org, 1);
+    const results = await Promise.allSettled(ids.map((id) => goLive(org, id)));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  });
+  it("caps saved properties, not counting sample or archived ones", async () => {
+    const org = await makeOrg(["OWNER"], { plan: "FREE" });
+    const row = (slug: string, extra: object = {}) => ({ organizationId: org.organizationId, slug, name: slug, maxGuests: 2, basePrice: 1, ...extra });
+    await adminDb.property.createMany({ data: Array.from({ length: MAX_SAVED_PROPERTIES - 1 }, (_, i) => row(`p${i}`)) });
+    await adminDb.property.createMany({ data: [row("sample-villa", { isSample: true }), row("old", { status: "ARCHIVED" })] });
+    await make(org, "Home Last");
+    await expect(createProperty(org.actor("OWNER"), input("Home Over"))).rejects.toMatchObject({ limit: "properties" });
+    const old = await adminDb.property.findFirstOrThrow({ where: { organizationId: org.organizationId, slug: "old" } });
+    await expect(setPropertyStatus(org.actor("OWNER"), old.id, "DRAFT")).rejects.toBeInstanceOf(LimitError);
   });
 });
 
@@ -71,7 +87,7 @@ describe("downgrade locks instead of deleting", () => {
       await setPropertyStatus(org.actor("OWNER"), r.property.id, "ACTIVE");
       await new Promise((r2) => setTimeout(r2, 5));
     }
-    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { status: "CANCELED", currentPeriodEnd: new Date(Date.now() - 86_400_000) } });
+    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { paidProperties: 1 } });
     expect(await adminDb.property.count({ where: { organizationId: org.organizationId } })).toBe(3);
     const locked = await withTenant({ organizationId: org.organizationId }, (tx) => lockedPropertyIds(tx, org.organizationId));
     expect([...locked].sort()).toEqual([ids[1], ids[2]].sort());
@@ -88,11 +104,20 @@ describe("downgrade locks instead of deleting", () => {
       await setPropertyStatus(org.actor("OWNER"), r.property.id, "ACTIVE");
       await new Promise((r2) => setTimeout(r2, 5));
     }
-    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { status: "CANCELED", currentPeriodEnd: new Date(Date.now() - 86_400_000) } });
+    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { paidProperties: 1 } });
     expect((await publicBlockedDates(org.organizationId, "home-one", "2031-01-01", "2031-01-10")).ok).toBe(true);
     expect(await publicBlockedDates(org.organizationId, "home-two", "2031-01-01", "2031-01-10")).toEqual({ ok: false, reason: "NOT_FOUND" });
     expect(await publicQuote(org.organizationId, "home-two", "2031-01-01", "2031-01-03", 2)).toEqual({ ok: false, reason: "NOT_FOUND" });
     expect(await submitEnquiry(org.organizationId, { propertySlug: "home-two", name: "Asha Rao", phone: "9876543210", checkIn: "2031-01-01", checkOut: "2031-01-03", guests: 2 })).toEqual({ ok: false, reason: "NOT_FOUND" });
+  });
+});
+
+describe("when paid time ends", () => {
+  it("hides every live property", async () => {
+    const org = await makeOrg(["OWNER"]);
+    await goLive(org, await make(org, "Home One"));
+    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { status: "CANCELED", currentPeriodEnd: new Date(Date.now() - 86_400_000) } });
+    expect(await listPublicProperties(org.organizationId)).toEqual([]);
   });
 });
 

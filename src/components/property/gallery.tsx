@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 type GalleryImage = { url: string; alt: string };
 
-/* Host-supplied photo links are shown with plain <img>: they can live on any https host, and the
+/* Photos are shown with plain <img>: pasted links can live on any https host, and the
    Next.js image optimiser would have to be allow-listed per host. */
 function Photo({ image, fallbackAlt, priority, className }: { image: GalleryImage; fallbackAlt: string; priority?: boolean; className: string }) {
   return (

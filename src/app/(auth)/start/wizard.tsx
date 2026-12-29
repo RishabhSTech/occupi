@@ -7,10 +7,12 @@ import { Field } from "@/components/ui/field";
 type Check = { status: "AVAILABLE" | "TAKEN" | "RESERVED" | "INVALID"; slug: string } | null;
 const MESSAGE = { AVAILABLE: null, TAKEN: "That address is taken.", RESERVED: "That address is reserved.", INVALID: "Use 3 or more letters or numbers." } as const;
 
-export function StartWizard({ referralCode }: { referralCode?: string }) {
+const toSlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+
+export function StartWizard({ referralCode, initialName = "" }: { referralCode?: string; initialName?: string }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
+  const [name, setName] = useState(initialName);
+  const [slug, setSlug] = useState(toSlug(initialName));
   const [touched, setTouched] = useState(false);
   const [check, setCheck] = useState<Check>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
 
   function onName(value: string) {
     setName(value);
-    if (!touched) setSlug(value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40));
+    if (!touched) setSlug(toSlug(value));
   }
 
   async function create(event: React.FormEvent) {
@@ -51,8 +53,8 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
   return (
     <form onSubmit={create} className="flex flex-col gap-4">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Step 1 of 3</p>
-        <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={1} className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full w-1/3 bg-primary" /></div>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Step 1 of 4</p>
+        <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={4} aria-valuenow={1} className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full w-1/4 bg-primary" /></div>
         <h1 className="mt-4 text-2xl font-semibold">Name your business</h1>
         <p className="mt-1 text-sm text-muted-foreground">This is what guests see on your booking site.</p>
       </div>

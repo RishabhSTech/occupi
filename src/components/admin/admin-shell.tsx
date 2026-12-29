@@ -1,11 +1,11 @@
 import type { MembershipRole } from "@prisma/client";
-import { CalendarDays, CreditCard, Globe, Home, Inbox, type LucideIcon, Menu, Share2, Ticket, Building2 } from "lucide-react";
+import { CalendarDays, CreditCard, Globe, Home, Inbox, type LucideIcon, Menu, Share2, Ticket, Building2, Users } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { type NavItem, navItemsFor } from "./nav-items";
 
 const ICONS: Record<NavItem["icon"], LucideIcon> = {
-  today: Home, calendar: CalendarDays, reservations: Ticket, properties: Building2, site: Globe, inbox: Inbox, share: Share2, billing: CreditCard,
+  today: Home, calendar: CalendarDays, reservations: Ticket, properties: Building2, site: Globe, inbox: Inbox, share: Share2, team: Users, billing: CreditCard,
 };
 
 const isCurrent = (href: string, pathname: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));

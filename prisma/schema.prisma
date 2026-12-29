@@ -71,6 +71,7 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
 
   memberships Membership[]
+  password    PasswordCredential?
 
   @@map("app_user")
 }
@@ -91,6 +92,19 @@ model Membership {
 }
 
 // Global: login codes. Only the SHA-256 hash of a code is stored.
+/// Kept apart from the user row so a query that includes a user can never carry the hash along.
+model PasswordCredential {
+  userId         String    @id @map("user_id")
+  hash           String
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_credential")
+}
+
 model OtpCode {
   id         String    @id @default(cuid())
   identifier String
@@ -570,6 +584,8 @@ model Subscription {
   plan                   SubscriptionPlan
   status                 SubscriptionStatus
   currentPeriodEnd       DateTime?          @map("current_period_end")
+  /// How many properties may be live at once.
+  paidProperties         Int                @default(0) @map("paid_properties")
   founding               Boolean            @default(false)
   canceledAt             DateTime?          @map("canceled_at")
   createdAt              DateTime           @default(now()) @map("created_at")

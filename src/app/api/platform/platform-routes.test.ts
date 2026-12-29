@@ -47,10 +47,10 @@ describe("platform routes", () => {
     expect(list.status).toBe(200);
     expect((await list.json()).organizations.some((o: { id: string }) => o.id === host.organizationId)).toBe(true);
 
-    const pay = await payPOST(await as(adminId(), "/x", { method: "POST", body: { baseAmountPaise: 99_900, reference: "UTR-R1", paidOn: new Date().toISOString(), months: 1 } }), ctx(host.organizationId));
+    const pay = await payPOST(await as(adminId(), "/x", { method: "POST", body: { baseAmountPaise: 99_900, properties: 1, reference: "UTR-R1", paidOn: new Date().toISOString(), months: 1 } }), ctx(host.organizationId));
     expect(pay.status).toBe(200);
     expect((await pay.json()).invoiceNumber).toMatch(/^OCC\//);
-    expect((await payPOST(await as(adminId(), "/x", { method: "POST", body: { baseAmountPaise: -5, reference: "UTR-R2", paidOn: new Date().toISOString(), months: 1 } }), ctx(host.organizationId))).status).toBe(400);
+    expect((await payPOST(await as(adminId(), "/x", { method: "POST", body: { baseAmountPaise: -5, properties: 1, reference: "UTR-R2", paidOn: new Date().toISOString(), months: 1 } }), ctx(host.organizationId))).status).toBe(400);
 
     const sus = await PATCH(await as(adminId(), "/x", { method: "PATCH", body: { status: "SUSPENDED", reason: "test" } }), ctx(host.organizationId));
     expect(sus.status).toBe(200);

@@ -6,13 +6,22 @@ import { listFeeds, OTA_LABELS } from "@/lib/ical/feeds";
 import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
 
+import { can } from "@/lib/auth/permissions";
+import { withTenant } from "@/lib/db/tenant";
+import { CalendarLinkForms, FeedActions, MailboxForm } from "./connect-forms";
+
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-// Status page: forms for connecting a mailbox or a feed are the /api/integrations/* routes.
+// Status for everyone who may see it; the connect forms only for owners and managers (the APIs enforce this too).
 export default async function IntegrationsPage() {
   const membership = await requireMembership();
   const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
   const [mailbox, feeds, review] = await Promise.all([getMailboxStatus(actor), listFeeds(actor), listNeedsReview(actor, 20)]);
+  const canWrite = can(membership.role, "property:write");
+  const units = canWrite
+    ? (await withTenant(actor, (tx) => tx.unit.findMany({ where: { property: { isSample: false, status: { not: "ARCHIVED" } } }, select: { id: true, name: true, property: { select: { name: true } } } })))
+        .map((u) => ({ id: u.id, label: `${u.property.name}: ${u.name}` }))
+    : [];
   const muted = "mt-2 text-sm text-muted-foreground";
   return (
     <div className="flex max-w-2xl flex-col gap-4">
@@ -29,6 +38,7 @@ export default async function IntegrationsPage() {
             {mailbox.lastError ? <li role="alert" className="text-destructive">Problem: {mailbox.lastError}</li> : null}
           </ul>
         )}
+        {canWrite && <MailboxForm connected={!!mailbox?.connected} />}
       </Card>
       <Card>
         <CardTitle>Calendar feeds</CardTitle>
@@ -42,10 +52,12 @@ export default async function IntegrationsPage() {
                 <p className="text-muted-foreground">{f.host} · {f.lastSyncedAt ? `synced ${f.lastSyncedAt.toISOString()}` : "not synced yet"}</p>
                 {f.lastError && <p className="text-destructive">Problem: {f.lastError}</p>}
                 {f.conflictCount > 0 && <p className="text-amber-800">{f.conflictCount} date(s) clash with a booking here</p>}
+                {canWrite && <FeedActions id={f.id} />}
               </li>
             ))}
           </ul>
         )}
+        {canWrite && <CalendarLinkForms units={units} />}
       </Card>
       <Card>
         <CardTitle>Emails that need a look</CardTitle>

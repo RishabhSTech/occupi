@@ -1,10 +1,15 @@
 import "server-only";
-import { jwtVerify, SignJWT } from "jose";
+import { decodeJwt, jwtVerify, SignJWT } from "jose";
 
 export const SESSION_COOKIE = "occupi_session";
 const SESSION_DAYS = 30;
 
-export type SessionClaims = { userId: string; activeOrganizationId?: string };
+export type SessionClaims = {
+  userId: string;
+  activeOrganizationId?: string;
+  /** The session came from an emailed code, so it proves the mailbox was just opened. */
+  emailVerified?: boolean;
+};
 
 function secretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
@@ -17,6 +22,7 @@ export async function createSession(claims: SessionClaims, opts: { now?: Date } 
   const issuedAt = Math.floor((opts.now ?? new Date()).getTime() / 1000);
   const payload: Record<string, unknown> = { userId: claims.userId };
   if (claims.activeOrganizationId) payload.activeOrganizationId = claims.activeOrganizationId;
+  if (claims.emailVerified) payload.emailVerified = true;
   return new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(issuedAt)
@@ -35,6 +41,13 @@ export async function readSession(token: string | undefined): Promise<SessionCla
   } catch {
     return null;
   }
+}
+
+/** Whether this session came from an emailed code used within the last `maxAgeMs`. */
+export async function verifiedByCodeWithin(token: string | undefined, maxAgeMs: number, now = Date.now()): Promise<boolean> {
+  if (!token || !(await readSession(token))) return false;
+  const payload = decodeJwt(token); // signature already checked above
+  return payload.emailVerified === true && typeof payload.iat === "number" && now - payload.iat * 1000 <= maxAgeMs;
 }
 
 /** Domain without port, so one sign-in covers every <org>.<root> subdomain. */

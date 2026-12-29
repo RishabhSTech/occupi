@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { NotFoundError } from "@/lib/auth/permissions";
 import { issueInvoice } from "@/lib/billing/invoice";
+import { MAX_SAVED_PROPERTIES } from "@/lib/billing/plans";
 import { adminDb } from "@/lib/db/client";
 import { assertPlatformAdmin } from "./guard";
 
@@ -10,6 +11,8 @@ const paymentSchema = z.object({
   reference: z.string().trim().min(1).max(100),
   paidOn: z.date(),
   months: z.number().int().min(1).max(24),
+  /** How many properties may be live once this is paid. */
+  properties: z.number().int().min(1).max(MAX_SAVED_PROPERTIES),
 });
 
 const addMonths = (d: Date, n: number) => {
@@ -37,23 +40,30 @@ export async function recordPayment(adminEmail: string, organizationId: string, 
     const currentPeriodEnd = addMonths(paid, p.months);
     await tx.subscription.upsert({
       where: { organizationId },
-      create: { organizationId, plan: "PRO", status: "ACTIVE", currentPeriodEnd },
-      update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null },
+      create: { organizationId, plan: "PRO", status: "ACTIVE", currentPeriodEnd, paidProperties: p.properties },
+      update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null, paidProperties: p.properties },
     });
-    await tx.auditLog.create({ data: { organizationId, actor, action: "payment.recorded", detail: { reference: p.reference, baseAmountPaise: p.baseAmountPaise, months: p.months, invoice: invoice.number } } });
+    await tx.auditLog.create({ data: { organizationId, actor, action: "payment.recorded", detail: { reference: p.reference, baseAmountPaise: p.baseAmountPaise, months: p.months, properties: p.properties, invoice: invoice.number } } });
     return { invoiceNumber: invoice.number, duplicate: false };
   });
 }
 
-/** FREE ends paid time now (nothing is deleted; extra properties get locked). PRO is a grant with no end date. */
-export async function setPlan(adminEmail: string, organizationId: string, plan: "FREE" | "PRO", now = new Date()): Promise<void> {
+/** FREE ends paid time now (nothing is deleted; live properties are hidden). PRO is a grant with no end date. */
+export async function setPlan(
+  adminEmail: string,
+  organizationId: string,
+  plan: "FREE" | "PRO",
+  { properties, now = new Date() }: { properties?: number; now?: Date } = {},
+): Promise<void> {
   const actor = assertPlatformAdmin(adminEmail);
   if (plan !== "FREE" && plan !== "PRO") throw new Error("Plan must be FREE or PRO.");
   await adminDb.$transaction(async (tx) => {
     if (!(await tx.organization.findUnique({ where: { id: organizationId }, select: { id: true } }))) throw new NotFoundError("Organization");
     const data = plan === "FREE" ? { plan: "PRO" as const, status: "CANCELED" as const, currentPeriodEnd: now, canceledAt: now } : { plan: "PRO" as const, status: "ACTIVE" as const, currentPeriodEnd: null, canceledAt: null };
-    await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, ...data }, update: data });
-    await tx.auditLog.create({ data: { organizationId, actor, action: "plan.set", detail: { plan } } });
+    const current = await tx.subscription.findUnique({ where: { organizationId }, select: { paidProperties: true } });
+    const paidProperties = plan === "PRO" ? (properties ?? (current?.paidProperties || 1)) : (current?.paidProperties ?? 0);
+    await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, ...data, paidProperties }, update: { ...data, paidProperties } });
+    await tx.auditLog.create({ data: { organizationId, actor, action: "plan.set", detail: { plan, properties: paidProperties } } });
   });
 }
 

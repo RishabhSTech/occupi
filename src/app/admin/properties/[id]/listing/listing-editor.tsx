@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PhotoPicker } from "@/components/property/photo-picker";
 
 type Photo = { id: string; url: string; alt: string };
 type Details = { tagline: string; amenities: string[]; houseRules: string; cancellationPolicy: string };
@@ -56,18 +57,24 @@ export function ListingEditor({ propertyId, photos, details }: { propertyId: str
             <li key={p.id} className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt={p.alt} className="h-12 w-16 rounded object-cover" />
-              <span className="flex-1 truncate">{p.alt || p.url}</span>
+              <span className="flex-1 truncate">{p.alt || `Photo ${i + 1}`}</span>
               <button type="button" onClick={() => void move(i, -1)} className="rounded border px-2" aria-label="Move up">↑</button>
               <button type="button" onClick={() => void move(i, 1)} className="rounded border px-2" aria-label="Move down">↓</button>
               <button type="button" onClick={() => void removePhoto(p.id)} className="rounded border px-2">Remove</button>
             </li>
           ))}
         </ul>
-        <form onSubmit={(e) => void addPhoto(e)} className="mt-3 flex flex-col gap-2">
-          <input name="url" required type="url" placeholder="https://… link to a photo" className={input} />
-          <input name="alt" maxLength={120} placeholder="Short description (optional)" className={input} />
-          <button type="submit" className="self-start rounded border px-3 py-1">Add photo</button>
-        </form>
+        <div className="mt-3 flex flex-col gap-3">
+          <PhotoPicker propertyId={propertyId} multiple label="Choose photos" onUploaded={() => { setMessage(""); router.refresh(); }} />
+          <details>
+            <summary className="cursor-pointer py-2 text-sm underline">Add a photo link instead</summary>
+            <form onSubmit={(e) => void addPhoto(e)} className="mt-2 flex flex-col gap-2">
+              <input name="url" required type="url" placeholder="https://… link to a photo" aria-label="Photo link" className={input} />
+              <input name="alt" maxLength={120} placeholder="Short description (optional)" aria-label="Short description" className={input} />
+              <button type="submit" className="self-start rounded border px-3 py-1">Add link</button>
+            </form>
+          </details>
+        </div>
       </section>
 
       <form onSubmit={(e) => void saveDetails(e)} className="flex flex-col gap-2">

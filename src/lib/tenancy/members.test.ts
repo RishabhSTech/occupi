@@ -3,7 +3,7 @@ import { ForbiddenError } from "@/lib/auth/permissions";
 import { LimitError } from "@/lib/billing/entitlements";
 import { adminDb, db } from "@/lib/db/client";
 import { cleanupFixtures, makeOrg } from "@/lib/testing/fixtures";
-import { addMember } from "./members";
+import { addMember, listMembers, removeMember } from "./members";
 
 afterAll(async () => {
   await cleanupFixtures();
@@ -30,5 +30,21 @@ describe("addMember", () => {
     await addMember(org.actor("OWNER"), { email: "s1@example.com", role: "STAFF" });
     await expect(addMember(org.actor("OWNER"), { email: "s2@example.com", role: "STAFF" })).rejects.toBeInstanceOf(LimitError);
     await adminDb.user.deleteMany({ where: { email: { in: ["s1@example.com", "p@example.com", "s2@example.com"] } } });
+  });
+});
+
+describe("listMembers and removeMember", () => {
+  it("is owner-only, stays inside the organization and never removes an owner", async () => {
+    const org = await makeOrg(["OWNER", "MANAGER", "STAFF"]);
+    const other = await makeOrg(["OWNER"]);
+    await expect(listMembers(org.actor("MANAGER"))).rejects.toBeInstanceOf(ForbiddenError);
+    const members = await listMembers(org.actor("OWNER"));
+    expect(members.map((m) => m.role).sort()).toEqual(["MANAGER", "OWNER", "STAFF"]);
+    const staff = members.find((m) => m.role === "STAFF")!;
+    const owner = members.find((m) => m.role === "OWNER")!;
+    await expect(removeMember(other.actor("OWNER"), staff.id)).rejects.toThrow();
+    await expect(removeMember(org.actor("OWNER"), owner.id)).rejects.toThrow();
+    await removeMember(org.actor("OWNER"), staff.id);
+    expect(await listMembers(org.actor("OWNER"))).toHaveLength(2);
   });
 });

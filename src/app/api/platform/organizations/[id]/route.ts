@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { errorResponse, readJson } from "@/lib/auth/api-guard";
+import { MAX_SAVED_PROPERTIES } from "@/lib/billing/plans";
 import { setFounding, setPlan } from "@/lib/platform/actions";
 import { authenticatePlatformRequest } from "@/lib/platform/auth";
 import { setOrganizationStatus } from "@/lib/platform/organizations";
@@ -9,6 +10,7 @@ const body = z.object({
   status: z.enum(["ACTIVE", "SUSPENDED"]).optional(),
   reason: z.string().max(500).default(""),
   plan: z.enum(["FREE", "PRO"]).optional(),
+  properties: z.number().int().min(1).max(MAX_SAVED_PROPERTIES).optional(),
   founding: z.boolean().optional(),
 });
 
@@ -20,7 +22,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params;
   try {
     if (parsed.data.status) await setOrganizationStatus(auth.email, id, parsed.data.status, parsed.data.reason);
-    if (parsed.data.plan) await setPlan(auth.email, id, parsed.data.plan);
+    if (parsed.data.plan) await setPlan(auth.email, id, parsed.data.plan, { properties: parsed.data.properties });
     if (parsed.data.founding !== undefined) await setFounding(auth.email, id, parsed.data.founding);
     return NextResponse.json({ ok: true });
   } catch (error) {

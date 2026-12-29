@@ -4,10 +4,11 @@ import { PLANS, PRO_PRICE_PAISE } from "@/lib/billing/plans";
 import { Plans } from "./plans";
 
 describe("Plans", () => {
-  it("shows limits and the Pro price from the plan config, excluding GST", () => {
+  it("shows the per-property price from the plan config, excluding GST, and nothing free", () => {
     const html = renderToStaticMarkup(<Plans seatsLeft={97} />);
-    expect(html).toContain(`${PLANS.FREE.limits.properties} property`);
-    expect(html).toContain(`${PLANS.PRO.limits.properties} properties`);
+    expect(html).toContain("/ property / month");
+    expect(html).toContain(`${PLANS.PRO.limits.teamMembers} team members`);
+    expect(html).not.toMatch(/\bfree\b|Rs 0\b/i);
     expect(html).toContain((PRO_PRICE_PAISE / 100).toLocaleString("en-IN"));
     expect(html).toContain("excl. GST");
     expect(html).toContain("97");

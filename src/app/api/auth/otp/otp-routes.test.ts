@@ -40,7 +40,7 @@ describe("OTP routes", () => {
 
     const ok = await verifyCode(json({ email, code: sender.lastCode() }));
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ isNewUser: true, organizationSlug: null });
+    expect(await ok.json()).toEqual({ isNewUser: true, organizationSlug: null, hasPassword: false, platformAdmin: false });
 
     const cookie = ok.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("occupi_session=");

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarDemo } from "@/components/marketing/calendar-demo";
+import { ClosingCta } from "@/components/marketing/closing-cta";
 import { Compare } from "@/components/marketing/compare";
 import { Faq } from "@/components/marketing/faq";
 import { Features } from "@/components/marketing/features";
@@ -11,23 +11,23 @@ import { foundingSeatsLeft } from "@/lib/platform/founding";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
-  title: "Occupi: run your stays like a big brand",
-  description: "Bookings from your email, dates blocked on every channel, your own booking site. Free for one property.",
-  openGraph: { title: "Occupi", description: "Run your stays like a big brand." },
+  title: "Occupi: one calendar and your own booking site for your stays",
+  description: "Bookings from your email land on one calendar, and your stay gets a booking site with 0% commission.",
+  openGraph: { title: "Occupi", description: "Your bookings on one calendar. Your guests on your own site." },
 };
 
 export default async function HomePage() {
   const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
   return (
     <>
-      <Hero />
-      <CalendarDemo />
+      <Hero seatsLeft={seats} />
       <HowItWorks />
       <Compare />
       <Features />
       <SavingsCalculator />
       <Plans seatsLeft={seats} />
       <Faq />
+      <ClosingCta />
     </>
   );
 }

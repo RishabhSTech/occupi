@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { adminDb, db } from "@/lib/db/client";
 import { apiRequest, cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { GET as brandingGET, PATCH as brandingPATCH } from "./branding/route";
@@ -55,5 +55,47 @@ describe("photo routes", () => {
     expect((await photoDELETE(await del(b, one.id), ctx(propertyId, one.id))).status).toBe(404);
     expect((await photoDELETE(await del(a, one.id), ctx(propertyId, one.id))).status).toBe(200);
     expect(await adminDb.propertyPhoto.count({ where: { propertyId } })).toBe(1);
+  });
+});
+
+describe("photo upload route", () => {
+  const upload = async (org: TestOrg, role: "OWNER" | "STAFF" | null, body: Uint8Array, type = "image/jpeg") => {
+    const { NextRequest } = await import("next/server");
+    const signedIn = await apiRequest(org, role ? org.actor(role) : null, `/api/properties/${propertyId}/photos`);
+    const headers = new Headers(signedIn.headers);
+    headers.set("content-type", type);
+    return new NextRequest(`${signedIn.url}?alt=Porch`, { method: "POST", headers, body: body as BodyInit });
+  };
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
+
+  beforeAll(() => {
+    vi.stubEnv("R2_ACCOUNT_ID", "acct123");
+    vi.stubEnv("R2_ACCESS_KEY_ID", "test-key-id");
+    vi.stubEnv("R2_SECRET_ACCESS_KEY", "test-secret");
+    vi.stubEnv("R2_BUCKET", "occupi-photos");
+    vi.stubEnv("R2_PUBLIC_URL", "https://photos.example.com");
+    vi.stubEnv("R2_ENDPOINT", "");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 200 })));
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("accepts a photo file from an owner", async () => {
+    const res = await photoPOST(await upload(a, "OWNER", jpeg), ctx(propertyId));
+    expect(res.status).toBe(201);
+    const row = await adminDb.propertyPhoto.findUniqueOrThrow({ where: { id: (await res.json()).id } });
+    expect(row.url.startsWith(`https://photos.example.com/${a.organizationId}/${propertyId}/`)).toBe(true);
+    expect(row.alt).toBe("Porch");
+  });
+  it("is closed to anonymous visitors, staff and other organizations", async () => {
+    expect((await photoPOST(await upload(a, null, jpeg), ctx(propertyId))).status).toBe(401);
+    expect((await photoPOST(await upload(a, "STAFF", jpeg), ctx(propertyId))).status).toBe(403);
+    expect((await photoPOST(await upload(b, "OWNER", jpeg), ctx(propertyId))).status).toBe(404);
+  });
+  it("answers 400 to a non-photo and 413 to an oversized file", async () => {
+    expect((await photoPOST(await upload(a, "OWNER", new TextEncoder().encode("<svg/>")), ctx(propertyId))).status).toBe(400);
+    expect((await photoPOST(await upload(a, "OWNER", new Uint8Array(4 * 1024 * 1024 + 1)), ctx(propertyId))).status).toBe(413);
   });
 });

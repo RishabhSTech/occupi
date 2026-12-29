@@ -18,7 +18,7 @@ const DAY = 86_400_000;
 const setSub = (data: { plan?: "FREE" | "PRO"; status?: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd?: Date | null; founding?: boolean }) =>
   adminDb.subscription.upsert({
     where: { organizationId: org.organizationId },
-    create: { organizationId: org.organizationId, plan: "PRO", status: "ACTIVE", ...data },
+    create: { organizationId: org.organizationId, plan: "PRO", status: "ACTIVE", paidProperties: 3, ...data },
     update: data,
   });
 
@@ -29,7 +29,7 @@ describe("getEntitlements", () => {
   it("is PRO for an ACTIVE subscription", async () => {
     const end = new Date(Date.now() + 20 * DAY);
     await setSub({ plan: "PRO", status: "ACTIVE", currentPeriodEnd: end });
-    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "PRO", status: "ACTIVE", limits: PLANS.PRO.limits, periodEnd: end });
+    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "PRO", status: "ACTIVE", limits: { ...PLANS.PRO.limits, properties: 3 }, periodEnd: end });
   });
   it("keeps PRO for 7 days of PAST_DUE and then falls back to FREE limits", async () => {
     await setSub({ status: "PAST_DUE", currentPeriodEnd: new Date(Date.now() - 3 * DAY) });

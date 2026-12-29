@@ -14,13 +14,13 @@ describe("BillingView", () => {
   it("has exactly one h1", () => {
     expect(view({}, true).match(/<h1/g)).toHaveLength(1);
   });
-  it("shows the upgrade card only to roles that can change the plan, and only on Free", () => {
-    expect(view({}, true)).toContain("Upgrade to Pro");
-    expect(view({}, false)).not.toContain("Upgrade to Pro");
-    expect(view({ plan: "PRO" }, true)).not.toContain("Upgrade to Pro");
+  it("offers payment only to roles that can ask for it, unpaid or wanting more", () => {
+    expect(view({}, true)).toContain("Put your property live");
+    expect(view({}, false)).not.toContain("Ask to pay");
+    expect(view({ plan: "PRO" }, true)).toContain("Add more properties");
   });
-  it("shows a Locked badge when properties are over the plan", () => {
-    expect(view({ lockedProperties: 2 }, true)).toContain("Locked");
-    expect(view({ lockedProperties: 0 }, true)).not.toContain("Locked");
+  it("shows a Hidden badge when live properties are not paid for", () => {
+    expect(view({ lockedProperties: 2 }, true)).toContain("Hidden");
+    expect(view({ lockedProperties: 0 }, true)).not.toContain("Hidden");
   });
 });
