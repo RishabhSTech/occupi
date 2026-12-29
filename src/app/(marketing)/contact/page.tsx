@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalendarDays, CheckCheck, MessageCircle } from "lucide-react";
+import { FlowStrip } from "@/components/marketing/infographics";
 import { contactFormReady } from "@/lib/marketing/contact";
 import { ContactForm } from "./contact-form";
 
@@ -14,7 +16,16 @@ export default function ContactPage() {
       <div className="wrap grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <h1 className="text-4xl sm:text-6xl">Talk to us before you move your bookings</h1>
-          <p className="mt-5 max-w-md text-lg">Tell us how you host today. We will show you the calendar with your kind of setup and say plainly what Occupi does not do yet.</p>
+          <p className="mt-4 max-w-md text-lg">A walkthrough with your kind of setup.</p>
+          <FlowStrip
+            className="mt-10"
+            label="How a walkthrough goes"
+            nodes={[
+              { label: "You tell us how you host", icon: MessageCircle, tone: "sun" },
+              { label: "We show your calendar", icon: CalendarDays, tone: "direct" },
+              { label: "You decide", icon: CheckCheck, tone: "deep" },
+            ]}
+          />
           {support && (
             <p className="mt-6 text-lg">
               Or write to <a className="link" href={`mailto:${support}`}>{support}</a>.

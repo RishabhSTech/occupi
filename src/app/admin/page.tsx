@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { BedDouble, BellRing, LogIn, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { SetupChecklist } from "@/components/admin/setup-checklist";
 import { TodayList } from "@/components/admin/today-list";
@@ -24,10 +24,10 @@ export default async function AdminPage() {
       />
       {checklist && <SetupChecklist checklist={checklist} />}
       <div className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
-        <Stat label="Arriving today" value={today.arrivals.length} />
-        <Stat label="Leaving today" value={today.departures.length} />
-        <Stat label="Staying now" value={today.inHouse.length} />
-        <Stat label="New requests" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
+        <Stat icon={LogIn} label="Arriving today" value={today.arrivals.length} />
+        <Stat icon={LogOut} label="Leaving today" value={today.departures.length} />
+        <Stat icon={BedDouble} label="Staying now" value={today.inHouse.length} />
+        <Stat icon={BellRing} label="New requests" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <TodayList title="Arrivals" stays={today.arrivals} empty={{ message: "No one is arriving today.", href: "/admin/reservations/new", label: "Add a booking" }} />

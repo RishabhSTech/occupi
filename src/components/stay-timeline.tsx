@@ -8,15 +8,15 @@ import { cn } from "@/lib/utils";
 
 export type TimelineRow = { id: string; name: string; sub?: string; cells: Cell[] };
 
-const HATCH = "[background-image:repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(19,38,31,.12)_4px,rgba(19,38,31,.12)_6px)]";
+const HATCH = "[background-image:repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(13,26,58,.14)_4px,rgba(13,26,58,.14)_6px)]";
 
 export const SOURCE_BAR: Record<string, string> = {
-  DIRECT: "bg-leaf text-white",
+  DIRECT: "bg-direct text-white",
   AIRBNB: "bg-airbnb text-white",
   BOOKING_COM: "bg-booking text-white",
   AGODA: "bg-agoda text-white",
   OTHER: "bg-other text-white",
-  ICAL: cn("bg-[#dfe6e2] text-ink", HATCH),
+  ICAL: cn("bg-[#dfe5f2] text-ink", HATCH),
 };
 
 const LEGEND: [string, string][] = [["Direct", "DIRECT"], ["Airbnb", "AIRBNB"], ["Booking.com", "BOOKING_COM"], ["Agoda", "AGODA"], ["Other", "OTHER"], ["Closed by a linked calendar", "ICAL"]];
@@ -118,7 +118,7 @@ export function StayTimeline({
                   <span
                     className={cn(
                       "flex h-9 items-center overflow-hidden rounded-lg px-2 text-xs font-semibold whitespace-nowrap",
-                      SOURCE_BAR[source] ?? cn("bg-[#cfd8d3] text-ink", HATCH),
+                      SOURCE_BAR[source] ?? cn("bg-[#d5dcec] text-ink", HATCH),
                       cell.reservationId && freshIds?.has(cell.reservationId) && "stay-in",
                     )}
                     title={cell.label}

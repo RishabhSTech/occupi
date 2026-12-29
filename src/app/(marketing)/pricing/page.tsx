@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Check, Minus } from "lucide-react";
 import { Faq, type Question } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Plans } from "@/components/marketing/plans";
@@ -30,19 +31,29 @@ const QUESTIONS: Question[] = [
   ["Do you take a cut of direct bookings?", "No, on either plan."],
 ];
 
+function Value({ v }: { v: string }) {
+  if (v !== "Yes" && v !== "No") return <>{v}</>;
+  return (
+    <>
+      {v === "Yes" ? <span aria-hidden className="grid size-7 place-items-center rounded-full bg-direct text-white"><Check className="size-4" /></span> : <span aria-hidden className="grid size-7 place-items-center rounded-full bg-mist text-muted-foreground"><Minus className="size-4" /></span>}
+      <span className="sr-only">{v}</span>
+    </>
+  );
+}
+
 export default async function PricingPage() {
   const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
   return (
     <>
       <div className="bg-mist">
-        <div className="wrap pt-14 pb-10 sm:pt-20">
-          <h1 className="max-w-[18ch] text-4xl sm:text-6xl">One price a month, however many guests you host</h1>
-          <p className="mt-5 max-w-xl text-lg">Free for your first home. Pro when you add more. Occupi never takes a share of what a guest pays you.</p>
+        <div className="wrap pt-14 pb-10 text-center sm:pt-20">
+          <h1 className="mx-auto max-w-[18ch] text-4xl sm:text-6xl">One price, however many guests</h1>
+          <p className="mx-auto mt-4 max-w-xl text-lg">Free for your first home. No share of what guests pay you.</p>
         </div>
       </div>
       <Plans seatsLeft={seats} heading={false} />
-      <section aria-labelledby="cmp" className="wrap pb-16">
-        <h2 id="cmp" className="text-2xl sm:text-3xl">Plans side by side</h2>
+      <section aria-labelledby="cmp" className="wrap max-w-4xl pb-16">
+        <h2 id="cmp" className="text-center text-2xl sm:text-3xl">Plans side by side</h2>
         <div className="mt-5 overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm sm:text-base">
             <thead>
@@ -56,8 +67,8 @@ export default async function PricingPage() {
               {ROWS.map(([k, a, b]) => (
                 <tr key={k} className="border-b border-border">
                   <th scope="row" className="py-3.5 pr-3 font-normal">{k}</th>
-                  <td className="py-3.5 tabular-nums">{a}</td>
-                  <td className="py-3.5 font-semibold tabular-nums">{b}</td>
+                  <td className="py-3.5 tabular-nums"><Value v={a} /></td>
+                  <td className="py-3.5 font-semibold tabular-nums"><Value v={b} /></td>
                 </tr>
               ))}
             </tbody>

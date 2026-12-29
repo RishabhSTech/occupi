@@ -1,27 +1,34 @@
+import { CalendarDays, Globe, Lock, Mail, Phone, Sun } from "lucide-react";
 import Link from "next/link";
 import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
-import { InboxDemo } from "./inbox-demo";
+import { Hub, type Node } from "./infographics";
+
+export const HUB_IN: Node[] = [
+  { label: "Airbnb", icon: Mail, tone: "airbnb" },
+  { label: "Booking.com", icon: Mail, tone: "booking" },
+  { label: "Agoda", icon: Mail, tone: "agoda" },
+  { label: "Phone and walk-in", icon: Phone, tone: "direct" },
+];
+export const HUB_OUT: Node[] = [
+  { label: "One calendar", icon: CalendarDays, tone: "deep" },
+  { label: "Your booking site", icon: Globe, tone: "sun" },
+  { label: "Today's arrivals", icon: Sun, tone: "soft" },
+  { label: "Dates closed", icon: Lock, tone: "soft" },
+];
 
 export function Hero() {
   return (
-    <section className="bg-mist">
-      <div className="wrap pt-12 sm:pt-16">
-        <div className="grid items-end gap-8 lg:grid-cols-[1.25fr_1fr]">
-          <h1 className="max-w-[14ch] text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-[4.5rem]">Stop copying bookings into your calendar.</h1>
-          <div className="lg:pb-2">
-            <p className="max-w-xl text-lg leading-relaxed sm:text-xl">
-              Occupi reads the confirmation emails Airbnb, Booking.com and Agoda already send you, puts each stay on one calendar, and gives your homestay its own booking website with 0% commission.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
-              <Link href="#demo" className={SECONDARY_CTA}>Try the calendar</Link>
-            </div>
-            <p className="mt-3 text-muted-foreground">Free for one property. No card needed.</p>
-          </div>
+    <section className="overflow-hidden bg-mist">
+      <div className="wrap pt-12 pb-14 text-center sm:pt-16 sm:pb-20">
+        <h1 className="mx-auto max-w-[16ch] text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-[4.5rem]">Every booking lands on one calendar.</h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg sm:text-xl">Read from your email. Shown on your own booking site. 0% commission.</p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link href="/signin" className={PRIMARY_CTA}>Start free</Link>
+          <Link href="#demo" className={SECONDARY_CTA}>Watch it work</Link>
         </div>
-      </div>
-      <div id="demo" className="wrap scroll-mt-24 pt-10 pb-14 sm:pb-20">
-        <InboxDemo />
+        <div className="mt-10 text-left sm:mt-14">
+          <Hub inputs={HUB_IN} outputs={HUB_OUT} label="Booking emails from Airbnb, Booking.com and Agoda, plus phone and walk-in bookings you add, go into Occupi. Out come one calendar, your booking site, today's arrivals and closed dates on your calendar links." />
+        </div>
       </div>
     </section>
   );

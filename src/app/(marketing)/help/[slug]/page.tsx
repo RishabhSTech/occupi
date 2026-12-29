@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconDisc } from "@/components/marketing/infographics";
 import { helpBySlug, HELP_ARTICLES } from "@/lib/marketing/help";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,11 +27,15 @@ export default async function HelpArticlePage({ params }: Props) {
         <p className="mt-4 text-lg text-muted-foreground">{article.intro}</p>
         <ol className="mt-10">
           {article.steps.map((s, i) => (
-            <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-4 border-t border-border py-6">
-              <span aria-hidden className="grid size-11 place-items-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">{i + 1}</span>
-              <div>
+            <li key={s.title} className="relative grid grid-cols-[3.5rem_1fr] gap-4 pb-6 last:pb-0">
+              {i < article.steps.length - 1 && <span aria-hidden className="absolute top-14 bottom-0 left-[1.625rem] w-1 rounded-full bg-sky" />}
+              <span className="relative">
+                <IconDisc icon={s.icon} tone="direct" />
+                <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full border-2 border-white bg-marigold text-xs font-bold text-ink">{i + 1}</span>
+              </span>
+              <div className="rounded-2xl border border-border p-5">
                 <h2 className="text-xl">{s.title}</h2>
-                <p className="mt-2 leading-relaxed">{s.body}</p>
+                <p className="mt-1.5 leading-relaxed text-muted-foreground">{s.body}</p>
               </div>
             </li>
           ))}

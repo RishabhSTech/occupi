@@ -38,14 +38,16 @@
   --color-brand-ink: #0e1420;
 
   --color-marigold: #f6b31a;
-  --color-leaf: #0e5a43;
-  --color-deep: #083a2b;
-  --color-mist: #eef4f0;
-  --color-ink: #13261f;
-  --color-airbnb: #cf3b56;
-  --color-booking: #1f4f9c;
-  --color-agoda: #6a49b3;
-  --color-other: #5c6b65;
+  /* Octopus blue. One place to change it. */
+  --color-direct: #1e55d6;
+  --color-deep: #0a1f55;
+  --color-mist: #eef3fe;
+  --color-ink: #0d1a3a;
+  --color-sky: #cfe0ff;
+  --color-airbnb: #e0475b;
+  --color-booking: #0b7f9e;
+  --color-agoda: #c98500;
+  --color-other: #64708a;
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -125,24 +127,24 @@
 .oc-theme,
 :root:has(.oc-theme) {
   --background: #ffffff;
-  --foreground: #13261f;
+  --foreground: #0d1a3a;
   --card: #ffffff;
-  --card-foreground: #13261f;
+  --card-foreground: #0d1a3a;
   --popover: #ffffff;
-  --popover-foreground: #13261f;
-  --primary: #0e5a43;
+  --popover-foreground: #0d1a3a;
+  --primary: #1e55d6;
   --primary-foreground: #ffffff;
-  --brand-primary-hover: #0a4634;
-  --secondary: #eef4f0;
-  --secondary-foreground: #13261f;
-  --muted: #f3f7f4;
-  --muted-foreground: #4f625a;
-  --accent: #e2efe8;
-  --accent-foreground: #13261f;
+  --brand-primary-hover: #1745b3;
+  --secondary: #eef3fe;
+  --secondary-foreground: #0d1a3a;
+  --muted: #f4f7fe;
+  --muted-foreground: #4d5a7a;
+  --accent: #e3ecfd;
+  --accent-foreground: #0d1a3a;
   --destructive: #b3261e;
-  --border: #dbe5df;
-  --input: #c3d2ca;
-  --ring: #0e5a43;
+  --border: #dbe3f4;
+  --input: #c2cfe9;
+  --ring: #1e55d6;
   --radius: 0.625rem;
 }
 
@@ -186,7 +188,7 @@
   }
   .oc-theme ::selection {
     background: #fbe3a6;
-    color: #13261f;
+    color: #0d1a3a;
   }
 }
 
@@ -247,6 +249,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .stay-in {
+    animation: none;
+  }
+}
+
+/* The dots travel along the octopus arms, so the diagrams read as information moving. */
+@keyframes arm-flow {
+  to {
+    stroke-dashoffset: -26.2;
+  }
+}
+.arm-flow {
+  animation: arm-flow 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arm-flow {
     animation: none;
   }
 }

@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/site/occupi-mark";
+import { CalendarDays, Mail, Phone } from "lucide-react";
+import { Arms } from "@/components/marketing/infographics";
+import { OccupiMark, Wordmark } from "@/components/site/occupi-mark";
 
-const BARS = [
-  ["Asha", "bg-airbnb", "ml-0 w-2/5"],
-  ["Rahul", "bg-booking", "ml-[30%] w-1/3"],
-  ["Farah", "bg-[#0e8a62]", "ml-[52%] w-2/5"],
-  ["Meera", "bg-agoda", "ml-[10%] w-1/2"],
+const SOURCES = [
+  { icon: Mail, tone: "bg-airbnb" },
+  { icon: Mail, tone: "bg-booking" },
+  { icon: Mail, tone: "bg-agoda" },
+  { icon: Phone, tone: "bg-direct" },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -16,13 +18,19 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Wordmark />
         </Link>
         <div>
-          <p className="font-heading text-4xl leading-tight font-bold">Every booking on one calendar, and a booking site that is yours.</p>
-          <div aria-hidden className="mt-10 flex max-w-md flex-col gap-3">
-            {BARS.map(([name, tone, place]) => (
-              <div key={name} className="rounded-xl bg-white/5 py-1">
-                <span className={`flex h-9 items-center rounded-lg px-3 text-sm font-semibold ${tone} ${place}`}>{name}</span>
-              </div>
-            ))}
+          <p className="text-center font-heading text-4xl leading-tight font-bold">Every booking on one calendar.</p>
+          <div aria-hidden className="mx-auto mt-10 max-w-sm">
+            <ul className="grid grid-cols-4">
+              {SOURCES.map(({ icon: Icon, tone }) => (
+                <li key={tone} className="grid place-items-center"><span className={`grid size-12 place-items-center rounded-full text-white ${tone}`}><Icon className="size-5" /></span></li>
+              ))}
+            </ul>
+            <Arms count={4} from="top" className="mt-1 h-24 w-full" />
+            <div className="grid place-items-center">
+              <span className="grid size-28 place-items-center rounded-full bg-white"><OccupiMark className="size-16" /></span>
+              <span className="h-8 w-2 bg-direct" />
+              <span className="grid size-16 place-items-center rounded-full bg-marigold text-ink"><CalendarDays className="size-7" /></span>
+            </div>
           </div>
         </div>
         <p className="text-white/65">Free for one property. No card needed.</p>

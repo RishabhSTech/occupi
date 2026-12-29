@@ -38,7 +38,13 @@ export default async function SharePage() {
       <Card>
         <CardTitle>Direct bookings, last 90 days</CardTitle>
         <p className="mt-3 font-heading text-5xl font-bold tabular-nums">{formatINR(savings.directRevenue)}</p>
-        <p className="mt-1">That is about <strong>{formatINR(savings.estimatedSaved)}</strong> you did not pay in travel-site fees.</p>
+        {savings.directRevenue > 0 && (
+          <div aria-hidden className="mt-4 flex h-10 gap-0.5">
+            <span className="rounded-l-lg bg-direct" style={{ width: `${100 - SAVINGS_PERCENT}%` }} />
+            <span className="rounded-r-lg bg-marigold" style={{ width: `${SAVINGS_PERCENT}%` }} />
+          </div>
+        )}
+        <p className="mt-3 flex items-center gap-2"><span aria-hidden className="size-3 shrink-0 rounded-sm bg-marigold" /><span>About <strong>{formatINR(savings.estimatedSaved)}</strong> you did not pay in travel-site fees.</span></p>
         <p className="mt-2 text-sm text-muted-foreground">An estimate: it assumes travel sites would have taken about {SAVINGS_PERCENT}% of each booking.</p>
       </Card>
       <Card>

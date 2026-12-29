@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { BookingSiteDemo } from "@/components/marketing/booking-site-demo";
 import { Compare } from "@/components/marketing/compare";
-import { Faq } from "@/components/marketing/faq";
+import { DemoSection } from "@/components/marketing/demo-section";
+import { Faq, GENERAL_QUESTIONS } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { Hero } from "@/components/marketing/hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { Plans } from "@/components/marketing/plans";
-import { ProductTour } from "@/components/marketing/product-tour";
+import { Jobs } from "@/components/marketing/jobs";
 import { SavingsCalculator } from "@/components/marketing/savings-calculator";
 import { Story } from "@/components/marketing/story";
 import { foundingSeatsLeft } from "@/lib/platform/founding";
@@ -23,8 +24,9 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <DemoSection />
       <Compare />
-      <ProductTour />
+      <Jobs />
       <section aria-label="Booking website" className="border-y border-border">
         <div className="wrap py-16 sm:py-24">
           <BookingSiteDemo />
@@ -34,7 +36,7 @@ export default async function HomePage() {
       <SavingsCalculator />
       <Story />
       <Plans seatsLeft={seats} />
-      <Faq />
+      <Faq questions={GENERAL_QUESTIONS.slice(0, 5)} />
       <FinalCta />
     </>
   );

@@ -1,38 +1,68 @@
-const ROWS = [
-  ["An Airbnb booking comes in", "You copy the dates and the guest's name into a sheet or a notebook.", "The confirmation email becomes a stay on your calendar."],
-  ["Those dates are still open elsewhere", "You log in to Booking.com and Agoda and block them by hand.", "Their calendar links read the booked nights and close them."],
-  ["A guest cancels", "You have to remember to reopen the dates everywhere.", "The cancellation email frees the nights."],
-  ["Two bookings want the same night", "You find out when the second guest writes.", "Occupi keeps the first, leaves it untouched and flags the clash."],
-  ["A past guest wants to come back", "They book through the app again and you pay commission again.", "You send your own booking link. No commission."],
-  ["You need to know who arrives today", "You scroll through email and WhatsApp.", "You open Today on your phone."],
+import { Ban, CalendarCheck, Copy, KeyRound, LogIn, Mail, NotebookPen, OctagonAlert, RotateCcw, Send, Sun, type LucideIcon } from "lucide-react";
+import { OccupiMark } from "@/components/site/occupi-mark";
+import { IconDisc, SectionHead } from "./infographics";
+
+const BY_HAND: [string, LucideIcon][] = [
+  ["Open the email", Mail],
+  ["Copy it to a notebook", NotebookPen],
+  ["Log in to Booking.com", LogIn],
+  ["Block the dates", Ban],
+  ["Log in to Agoda", KeyRound],
+  ["Block them again", Copy],
+];
+
+const ALSO: [string, LucideIcon][] = [
+  ["Cancelled stays free the nights", RotateCcw],
+  ["Double bookings get flagged", OctagonAlert],
+  ["Past guests book you direct", Send],
+  ["Arrivals wait on one screen", Sun],
 ];
 
 export function Compare() {
   return (
-    <section aria-labelledby="cmp-title" className="wrap py-16 sm:py-24">
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-end">
-        <h2 id="cmp-title" className="text-3xl sm:text-[2.75rem]">What changes on an ordinary day</h2>
-        <p className="max-w-lg text-lg text-muted-foreground">Running a few homes is mostly small chores that punish you when you miss one. These are the ones Occupi takes over.</p>
-      </div>
-      <div role="table" aria-label="Hosting by hand compared with Occupi" className="mt-10 border-t border-border">
-        <div role="row" className="hidden gap-6 py-3 text-sm font-semibold md:grid md:grid-cols-[1.1fr_1fr_1fr]">
-          <span role="columnheader" className="sr-only">Situation</span>
-          <span role="columnheader" className="md:col-start-2">By hand</span>
-          <span role="columnheader" className="text-primary">With Occupi</span>
-        </div>
-        {ROWS.map(([when, before, after]) => (
-          <div role="row" key={when} className="grid gap-2 border-t border-border py-5 md:grid-cols-[1.1fr_1fr_1fr] md:gap-6">
-            <span role="rowheader" className="font-heading text-xl font-semibold">{when}</span>
-            <span role="cell" className="text-muted-foreground">
-              <span className="font-semibold md:sr-only">By hand: </span>
-              {before}
-            </span>
-            <span role="cell" className="font-medium">
-              <span className="font-semibold text-primary md:sr-only">With Occupi: </span>
-              {after}
-            </span>
+    <section aria-labelledby="cmp-title" className="bg-mist">
+      <div className="wrap py-16 sm:py-24">
+        <SectionHead id="cmp-title" title="One new booking, two ways" />
+
+        <div className="mt-10 rounded-3xl border border-border bg-white p-5 sm:p-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="text-xl">By hand</h3>
+            <p className="font-semibold text-muted-foreground"><span className="font-heading text-4xl font-bold text-ink">6</span> chores</p>
           </div>
-        ))}
+          <ol className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+            {BY_HAND.map(([label, Icon], i) => (
+              <li key={label} className="relative flex flex-col items-center gap-3 text-center">
+                {i < BY_HAND.length - 1 && <span aria-hidden className="absolute top-7 left-[calc(50%+2.25rem)] hidden w-[calc(100%-3.75rem)] border-t-2 border-dashed border-input lg:block" />}
+                <span aria-hidden className="grid size-14 place-items-center rounded-full border-2 border-dashed border-input text-muted-foreground"><Icon className="size-6" /></span>
+                <span className="text-sm leading-snug font-medium">{label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="mt-4 rounded-3xl bg-deep p-5 text-white sm:p-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="text-xl">With Occupi</h3>
+            <p className="font-semibold text-white/75"><span className="font-heading text-4xl font-bold text-marigold">0</span> chores</p>
+          </div>
+          <div className="mt-6 flex items-center [&>span]:max-w-24">
+            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><IconDisc icon={Mail} tone="airbnb" />Email arrives</span>
+            <span aria-hidden className="mx-1 mb-7 h-2.5 min-w-4 flex-1 rounded-full bg-direct sm:mx-2" />
+            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><span className="grid size-20 place-items-center rounded-full bg-white"><OccupiMark className="size-12" /></span>Occupi reads it</span>
+            <span aria-hidden className="mx-1 mb-7 h-2.5 min-w-4 flex-1 rounded-full bg-direct sm:mx-2" />
+            <span className="flex flex-col items-center gap-2 text-center text-sm font-medium"><IconDisc icon={CalendarCheck} tone="sun" />Calendar filled</span>
+          </div>
+          <p className="mt-5 text-center text-sm text-white/65">Set up once. Other sites close the dates when they next read your calendar link.</p>
+        </div>
+
+        <ul aria-label="Also handled" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {ALSO.map(([label, icon]) => (
+            <li key={label} className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-white p-5 text-center">
+              <IconDisc icon={icon} />
+              <span className="leading-snug font-semibold">{label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

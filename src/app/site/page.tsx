@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CalendarDays, CheckCheck, Send } from "lucide-react";
 import { formatINR } from "@/lib/format";
 import { getSiteOrg } from "@/lib/site/context";
 import { listPublicProperties } from "@/lib/site/public";
@@ -7,9 +8,9 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  ["Pick your dates", "Nights already booked are greyed out, and you see the full price before asking."],
-  ["Send a request", "Leave your name and phone number. Nothing is charged."],
-  ["The host confirms", "You agree the details and pay the host directly."],
+  { title: "Pick your dates", line: "See the full price first.", icon: CalendarDays },
+  { title: "Send a request", line: "Nothing is charged.", icon: Send },
+  { title: "The host confirms", line: "You pay them directly.", icon: CheckCheck },
 ];
 
 export default async function SiteHome() {
@@ -66,12 +67,14 @@ export default async function SiteHome() {
       {properties.length > 0 && (
         <section aria-labelledby="how" className="border-t border-border">
           <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-            <h2 id="how" className="text-3xl text-foreground">Booking with us</h2>
-            <ol className="mt-6 grid gap-6 md:grid-cols-3">
-              {STEPS.map(([title, body], i) => (
-                <li key={title} className="border-t-2 border-primary pt-4">
-                  <h3 className="text-2xl text-foreground">{i + 1}. {title}</h3>
-                  <p className="mt-2 text-muted-foreground">{body}</p>
+            <h2 id="how" className="text-center text-3xl text-foreground">Booking with us</h2>
+            <ol className="relative mt-8 grid gap-8 md:grid-cols-3">
+              <span aria-hidden className="absolute top-9 right-[17%] left-[17%] hidden border-t-4 border-dotted border-primary/40 md:block" />
+              {STEPS.map(({ title, line, icon: Icon }) => (
+                <li key={title} className="relative flex flex-col items-center text-center">
+                  <span aria-hidden className="grid size-18 place-items-center rounded-full bg-primary text-primary-foreground"><Icon className="size-8" strokeWidth={1.6} /></span>
+                  <h3 className="mt-4 text-2xl text-foreground">{title}</h3>
+                  <p className="mt-1 text-muted-foreground">{line}</p>
                 </li>
               ))}
             </ol>

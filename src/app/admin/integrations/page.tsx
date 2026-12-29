@@ -1,3 +1,5 @@
+import { ArrowDownToLine, ArrowUpFromLine, Mail } from "lucide-react";
+import { FlowStrip } from "@/components/marketing/infographics";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -37,6 +39,17 @@ export default async function IntegrationsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <PageHeader title="Inbox and calendars" description="Where your bookings come from, and how dates are closed on other sites." />
+
+      <div className="panel px-4 py-6">
+        <FlowStrip
+          label="How your bookings are connected"
+          nodes={[
+            { label: "Booking email", sub: connected && mailbox.status === "CONNECTED" ? "Connected" : "Not connected", icon: Mail, tone: connected && mailbox.status === "CONNECTED" ? "direct" : "sun" },
+            { label: "Calendars coming in", sub: `${feeds.length} linked`, icon: ArrowDownToLine, tone: feeds.length > 0 ? "direct" : "sun" },
+            { label: "Links going out", sub: `${links.length} made`, icon: ArrowUpFromLine, tone: links.length > 0 ? "direct" : "sun" },
+          ]}
+        />
+      </div>
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">

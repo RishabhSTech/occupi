@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
+import { Ring } from "@/components/ui/ring";
 import type { getBillingSummary } from "@/lib/billing/summary";
 
 type BillingSummary = Awaited<ReturnType<typeof getBillingSummary>>;
@@ -10,11 +11,15 @@ import { UpgradeRequestForm } from "./upgrade-request-form";
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 
 function Meter({ label, used, limit }: { label: string; used: number; limit: number }) {
-  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   return (
-    <li>
-      <div className="flex justify-between gap-3"><span className="font-semibold">{label}</span><span className="tabular-nums text-muted-foreground">{used} of {limit}</span></div>
-      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)} className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-secondary"><div className={pct >= 100 ? "h-full bg-marigold" : "h-full bg-primary"} style={{ width: `${pct}%` }} /></div>
+    <li className="flex items-center gap-4 sm:flex-col sm:gap-2 sm:text-center">
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used, limit)}>
+        <Ring used={used} limit={limit} />
+      </div>
+      <p>
+        <span className="block font-semibold">{label}</span>
+        <span className="block text-sm tabular-nums text-muted-foreground">of {limit.toLocaleString("en-IN")}</span>
+      </p>
     </li>
   );
 }
@@ -32,7 +37,7 @@ export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: 
       )}
       <Card>
         <CardTitle>Usage</CardTitle>
-        <ul className="mt-4 flex flex-col gap-4">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
           <Meter label="Properties" used={s.usage.properties} limit={s.limits.properties} />
           <Meter label="Team members" used={s.usage.teamMembers} limit={s.limits.teamMembers} />
           <Meter label="Booking emails read this month" used={s.usage.emailsThisMonth} limit={s.limits.aiEmailsPerMonth} />

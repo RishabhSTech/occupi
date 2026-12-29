@@ -61,7 +61,7 @@ export function TodayScreen() {
           <h3 className="mt-3 text-base">Staying</h3>
           <ul className="divide-y divide-border">
             <StayLine guest="Rahul, 4 guests" home="Deodar Cottage" dates="leaves tomorrow" source="Booking.com" tone="bg-booking" />
-            <StayLine guest="Vikram, 1 guest" home="Lake Room" dates="leaves tomorrow" source="Direct" tone="bg-leaf" />
+            <StayLine guest="Vikram, 1 guest" home="Lake Room" dates="leaves tomorrow" source="Direct" tone="bg-direct" />
           </ul>
         </div>
         <div>
@@ -70,7 +70,7 @@ export function TodayScreen() {
             {week.map((booked, i) => (
               <li key={names[i]} className="flex h-full flex-1 flex-col justify-end text-center text-xs">
                 <span className="tabular-nums">{booked}/4</span>
-                <span aria-hidden className="mt-1 block rounded-md bg-leaf" style={{ height: `${booked * 19}%` }} />
+                <span aria-hidden className="mt-1 block rounded-md bg-direct" style={{ height: `${booked * 19}%` }} />
                 <span className="mt-1 text-muted-foreground">{names[i]}</span>
               </li>
             ))}

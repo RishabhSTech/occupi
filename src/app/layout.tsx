@@ -10,7 +10,7 @@ const body = Mukta({ variable: "--font-body-sans", subsets: ["latin", "latin-ext
 const display = Newsreader({ variable: "--font-display-serif", subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], display: "swap", preload: false });
 
 export const metadata: Metadata = { title: "Occupi", description: "Bookings from your email, one calendar, and your own booking site. Made for homestay and villa hosts in India." };
-export const viewport: Viewport = { themeColor: "#083a2b" };
+export const viewport: Viewport = { themeColor: "#0a1f55" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

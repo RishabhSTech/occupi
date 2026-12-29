@@ -27,7 +27,7 @@ function Scene() {
       <path d="M0 132c60-12 120-6 180-2s100 4 140-6v56H0z" fill="#e9d3a5" />
       <path d="M70 80l62-36 62 36z" fill="#8d3b26" />
       <path d="M82 78h100v64H82z" fill="#fbf7ee" />
-      <path d="M120 142v-34a12 12 0 0 1 24 0v34z" fill="#0b5a46" />
+      <path d="M120 142v-34a12 12 0 0 1 24 0v34z" fill="#1e55d6" />
       <path d="M94 96h16v18H94zM154 96h16v18h-16z" fill="#2f6f86" />
       <path d="M232 150c2-30 0-52-10-72" stroke="#7a5a35" strokeWidth="6" fill="none" strokeLinecap="round" />
       <path d="M222 78c-18-12-34-8-42 4 16-4 30-2 42-4zm0 0c-4-20-18-28-32-28 14 8 22 18 32 28zm0 0c14-16 30-18 42-10-16 0-28 6-42 10zm0 0c18-2 30 10 32 24-10-12-20-18-32-24z" fill="#1d6b45" />
@@ -57,7 +57,7 @@ export function BookingSiteDemo() {
       <div>
         <h2 className="text-3xl sm:text-[2.75rem]">A booking website with your name on it</h2>
         <p className="mt-4 max-w-lg text-lg">
-          Each home gets a page with your photos, amenities, house rules and a calendar that already knows which nights are taken. Guests send a request, you confirm it, and they pay you. Occupi takes nothing from it.
+          Guests pick dates and ask. You confirm, and they pay you.
         </p>
         <fieldset className="mt-8">
           <legend className="font-semibold">Try your brand colour</legend>
@@ -71,7 +71,7 @@ export function BookingSiteDemo() {
             ))}
           </div>
         </fieldset>
-        <p className="mt-6 text-muted-foreground">Then pick two dates on the phone to see what a guest sees.</p>
+        <p className="mt-6 text-muted-foreground">Pick two dates on the phone to try it.</p>
       </div>
 
       <figure className="mx-auto w-full max-w-[21rem]">

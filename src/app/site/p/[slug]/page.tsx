@@ -48,10 +48,10 @@ export default async function PropertyPage({ params }: Props) {
               {place}
             </p>
           )}
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground">
+          <ul className="mt-5 grid grid-cols-3 gap-3 text-sm text-foreground">
             {facts.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2">
-                <Icon className="size-4 text-muted-foreground" />
+              <li key={label} className="flex flex-col items-center gap-2 rounded-2xl bg-muted p-4 text-center font-medium">
+                <Icon className="size-7 text-primary" strokeWidth={1.6} aria-hidden />
                 {label}
               </li>
             ))}

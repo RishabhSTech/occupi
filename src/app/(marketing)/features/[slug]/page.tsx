@@ -6,6 +6,7 @@ import { Faq } from "@/components/marketing/faq";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { FEATURE_EXTRA, FEATURE_SCREENS } from "@/components/marketing/feature-screens";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/components/marketing/cta";
+import { FlowStrip, IconDisc, SectionHead } from "@/components/marketing/infographics";
 import { InboxDemo } from "@/components/marketing/inbox-demo";
 import { featureBySlug, FEATURES } from "@/lib/marketing/features";
 
@@ -49,38 +50,48 @@ export default async function FeaturePage({ params }: Props) {
         </div>
       </div>
 
-      <section aria-labelledby="details" className="wrap py-16 sm:py-20">
-        <h2 id="details" className="text-3xl sm:text-4xl">What you can do</h2>
-        <div className="mt-8 grid gap-x-12 md:grid-cols-2">
-          {feature.details.map((d) => (
-            <div key={d.title} className="border-t border-border py-6">
-              <h3 className="text-xl">{d.title}</h3>
-              <p className="mt-2 text-muted-foreground">{d.body}</p>
-            </div>
-          ))}
-        </div>
-        {FEATURE_EXTRA[feature.slug] && <div className="mx-auto mt-10 max-w-4xl">{FEATURE_EXTRA[feature.slug]}</div>}
+      <section aria-labelledby="flow" className="wrap py-16 sm:py-20">
+        <SectionHead id="flow" title="How it moves" />
+        <FlowStrip className="mx-auto mt-10 max-w-3xl" label="How it moves" nodes={feature.flow} />
       </section>
 
-      <section aria-labelledby="limits" className="wrap">
-        <div className="rounded-3xl bg-[#fdf0c9] p-7 sm:p-10">
-          <h2 id="limits" className="text-2xl sm:text-3xl">Good to know before you start</h2>
-          <ul className="mt-4 max-w-3xl list-disc space-y-2 pl-5">
-            {feature.limits.map((l) => <li key={l}>{l}</li>)}
+      <section aria-labelledby="details" className="bg-mist">
+        <div className="wrap py-16 sm:py-20">
+          <SectionHead id="details" title="What you get" />
+          <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {feature.details.map((d) => (
+              <li key={d.title} className="flex flex-col items-center gap-3 rounded-3xl border border-border bg-white p-5 text-center">
+                <IconDisc icon={d.icon} tone="direct" />
+                <h3 className="text-lg leading-snug">{d.title}</h3>
+                <p className="text-sm text-muted-foreground">{d.body}</p>
+              </li>
+            ))}
           </ul>
+          {FEATURE_EXTRA[feature.slug] && <div className="mx-auto mt-10 max-w-4xl">{FEATURE_EXTRA[feature.slug]}</div>}
         </div>
+      </section>
+
+      <section aria-labelledby="limits" className="wrap pt-16">
+        <h2 id="limits" className="text-center text-2xl sm:text-3xl">Good to know</h2>
+        <ul className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-3">
+          {feature.limits.map((l) => (
+            <li key={l.text} className="flex items-center gap-3 rounded-full bg-[#fdf0c9] py-2 pr-5 pl-2">
+              <IconDisc icon={l.icon} tone="sun" size="sm" />
+              <span className="font-medium">{l.text}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <Faq questions={feature.questions} title="Questions" />
 
       <nav aria-label="Other features" className="wrap">
-        <h2 className="text-2xl">Also in Occupi</h2>
-        <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {FEATURES.filter((f) => f.slug !== feature.slug).map((f) => (
-            <li key={f.slug} className="border-t border-border">
-              <Link href={`/features/${f.slug}`} className="block py-4 hover:text-primary">
-                <span className="block font-heading text-lg font-semibold">{f.name}</span>
-                <span className="block text-muted-foreground">{f.summary}</span>
+            <li key={f.slug}>
+              <Link href={`/features/${f.slug}`} className="flex h-full flex-col items-center gap-3 rounded-3xl border border-border p-5 text-center hover:border-primary">
+                <IconDisc icon={f.icon} />
+                <span className="font-semibold">{f.name}</span>
               </Link>
             </li>
           ))}
