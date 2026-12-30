@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { Button } from "@/bo/components/ui/button";
 import { Input } from "@/bo/components/ui/input";
 import { Textarea } from "@/bo/components/ui/textarea";
-import { Switch } from "@/bo/components/ui/switch";
 import { ResponsiveSheet } from "@/bo/components/admin/responsive-sheet";
 import {
   ChipGroup, Field, FormError, FormSection, NativeSelect, Stepper, fieldControlClass, parseAmount, todayISO,
@@ -147,8 +146,6 @@ function BookingFields({
   );
   const [advance, setAdvance] = useState(booking?.advancePaid ? String(booking.advancePaid) : "");
   const [notes, setNotes] = useState("");
-  const [notifyTouched, setNotifyTouched] = useState(false);
-  const [notifyGuestManual, setNotifyGuestManual] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const property = properties.find((p) => p.id === propertyId);
@@ -157,9 +154,6 @@ function BookingFields({
   const gross = parseAmount(amount) || 0;
   const deductions =
     (parseAmount(platformFee) || 0) + (parseAmount(hostTax) || 0) + (parseAmount(otherCharges) || 0);
-  // Past stays are usually back-filled records; don't email those guests by default.
-  const notifyGuest = notifyTouched ? notifyGuestManual : checkIn >= todayISO();
-  const canNotify = !booking && status === "CONFIRMED" && email.trim().length > 0;
 
   const nightsLabel = useMemo(() => {
     if (nights <= 0) return "Check-out must be after check-in";
@@ -210,7 +204,7 @@ function BookingFields({
           advancePaid,
           ...(booking
             ? {}
-            : { status, internalNotes: notes, notifyGuest: canNotify && notifyGuest }),
+            : { status, internalNotes: notes, notifyGuest: false }),
         }),
       });
       const data = await res.json();
@@ -386,21 +380,6 @@ function BookingFields({
               className="text-base lg:text-sm"
             />
           </Field>
-          {canNotify && (
-            <label className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-3">
-              <span>
-                <span className="block text-sm font-medium text-foreground">Email confirmation to guest</span>
-                <span className="block text-xs text-muted-foreground">Includes the digital check-in link.</span>
-              </span>
-              <Switch
-                checked={notifyGuest}
-                onCheckedChange={(v) => {
-                  setNotifyTouched(true);
-                  setNotifyGuestManual(Boolean(v));
-                }}
-              />
-            </label>
-          )}
         </FormSection>
       )}
 
