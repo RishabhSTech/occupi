@@ -63,10 +63,17 @@ afterAll(async () => {
 type Props = { params: Promise<Record<string, string>>; searchParams: Promise<Record<string, string>> };
 type Page = (props: never) => Promise<ReactElement> | ReactElement;
 
+/** The layout supplies the quick-add sheets around every screen. */
+async function framed(content: ReactElement) {
+  const { QuickAddProvider } = await import("@/bo/components/admin/quick-add");
+  const data = { role: "SUPER_ADMIN" as const, userId: "test", properties: [], categories: [], staff: [], payers: [] };
+  return renderToStaticMarkup(<QuickAddProvider data={data}>{content}</QuickAddProvider>);
+}
+
 async function open(load: () => Promise<{ default: unknown }>, params: Record<string, string> = {}, search: Record<string, string> = {}) {
   const page = (await load()).default as Page;
   const props: Props = { params: Promise.resolve(params), searchParams: Promise.resolve(search) };
-  return renderToStaticMarkup(await page(props as never));
+  return framed(await page(props as never));
 }
 
 describe("back office screens", () => {
@@ -84,7 +91,6 @@ describe("back office screens", () => {
     ["finance", () => import("@/app/admin/finance/page")],
     ["revenue", () => import("@/app/admin/finance/revenue/page")],
     ["expenses", () => import("@/app/admin/finance/expenses/page")],
-    ["new expense", () => import("@/app/admin/finance/expenses/new/page")],
     ["extra income", () => import("@/app/admin/finance/extra-income/page")],
     ["analytics", () => import("@/app/admin/analytics/page")],
     ["operations", () => import("@/app/admin/operations/page")],
@@ -195,6 +201,8 @@ describe("back office records", () => {
     expect(await adminDb.transaction.count({ where: { reservationId: id } })).toBeGreaterThan(0);
     const one = await import("@/app/api/admin/reservations/[id]/route");
     const context = { params: Promise.resolve({ id }) };
+    const cancel = await import("@/app/api/admin/reservations/[id]/cancel/route");
+    await ok(await cancel.POST(send(`/api/admin/reservations/${id}/cancel`, {}), context));
     await ok(await one.DELETE(get(`/api/admin/reservations/${id}`), context));
     expect(await adminDb.reservation.count({ where: { id } })).toBe(0);
     expect(await adminDb.transaction.count({ where: { reservationId: id } })).toBe(0);
