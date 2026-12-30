@@ -608,6 +608,8 @@
 /* Installed to a phone: no tap flash, no zoom on focus, no rubber-banding behind sheets. */
 .admin-app {
   -webkit-tap-highlight-color: transparent;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
 }
 .admin-app :is(a, button, label, select, input) {
   touch-action: manipulation;
