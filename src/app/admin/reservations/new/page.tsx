@@ -20,7 +20,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
     ? await withTenant(actor, (tx) => tx.enquiry.findUnique({ where: { id: enquiryId } }))
     : null;
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
+    <div className="flex max-w-2xl flex-col gap-4">
       <PageHeader title="Add a booking" description="For a walk-in, a phone call or a WhatsApp message." />
       {!can(m.role, "reservation:write") ? (
         <EmptyState message="Your role cannot create bookings." />

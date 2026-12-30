@@ -24,15 +24,15 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
   if (!r) notFound();
   const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="min-w-0 text-right font-semibold break-words">{v}</dd></div>;
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-3xl flex-col gap-4">
       <p>
         <Link className="link" href="/admin/reservations">All reservations</Link>
       </p>
       <PageHeader title={r.guest.name} description={`${r.property.name}, booking ${r.code}`} actions={<><SourceTag source={r.source} /><Badge tone={r.status === "CONFIRMED" ? "success" : r.status === "PENDING" ? "warning" : "neutral"}>{r.status.replace("_", " ").toLowerCase()}</Badge></>} />
       <div className="panel grid grid-cols-3 gap-px overflow-hidden bg-border">
-        <Stat label="Check-in" value={<span className="text-2xl sm:text-3xl">{formatDateShort(toISODate(r.checkIn))}</span>} />
-        <Stat label="Check-out" value={<span className="text-2xl sm:text-3xl">{formatDateShort(toISODate(r.checkOut))}</span>} />
-        <Stat label={r.nights === 1 ? "Night" : "Nights"} value={<span className="text-2xl sm:text-3xl">{r.nights}</span>} />
+        <Stat label="Check-in" value={<span className="text-xl">{formatDateShort(toISODate(r.checkIn))}</span>} />
+        <Stat label="Check-out" value={<span className="text-xl">{formatDateShort(toISODate(r.checkOut))}</span>} />
+        <Stat label={r.nights === 1 ? "Night" : "Nights"} value={<span className="text-xl">{r.nights}</span>} />
       </div>
       <Card>
         <dl className="-my-3 divide-y divide-border">

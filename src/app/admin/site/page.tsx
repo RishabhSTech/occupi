@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
-import { withTenant } from "@/lib/db/tenant";
+import { currentOrganization } from "@/lib/tenancy/current-organization";
 import { formatDateShort } from "@/lib/format";
 import { siteUrlFor } from "@/lib/growth/share";
 import { listProperties } from "@/lib/property/properties";
@@ -18,7 +18,7 @@ import { HandledButton } from "./handled-button";
 export default async function SitePage() {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  const org = await withTenant(actor, (tx) => tx.organization.findUniqueOrThrow({ where: { id: m.organizationId }, select: { slug: true } }));
+  const org = await currentOrganization(m.userId, m.organizationId);
   const url = siteUrlFor(org.slug);
   const [branding, properties, enquiries] = await Promise.all([
     getBranding(actor),
@@ -27,14 +27,14 @@ export default async function SitePage() {
   ]);
   const canEdit = can(m.role, "property:write");
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-4xl flex-col gap-4">
       <PageHeader title="Your booking site" description={url.replace(/^https?:\/\//, "")} actions={<a className="btn btn-secondary" href={url}>Open site <ExternalLink className="size-4" aria-hidden /></a>} />
       <section aria-labelledby="requests" className="flex flex-col gap-3">
-        <h2 id="requests" className="text-xl">New requests</h2>
+        <h2 id="requests">New requests</h2>
         {enquiries.length === 0 ? <EmptyState message="No new requests. When a guest asks to book on your site, it appears here." action={{ href: "/admin/share", label: "Share your site" }} /> : (
           <ul className="flex flex-col gap-3">
             {enquiries.map((e) => (
-              <li key={e.id} className="panel border-l-4 !border-l-marigold p-5">
+              <li key={e.id} className="panel border-l-4 !border-l-marigold p-4">
                 <p className="text-lg font-semibold">{e.guestName}</p>
                 <p>{e.propertyName}, {formatDateShort(e.checkIn)} to {formatDateShort(e.checkOut)}, {e.guests} guest{e.guests === 1 ? "" : "s"}</p>
                 <p className="text-muted-foreground">

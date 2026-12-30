@@ -1,13 +1,13 @@
 import { headers } from "next/headers";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { requireMembership } from "@/lib/auth/guards";
-import { withTenant } from "@/lib/db/tenant";
+import { siteUrlFor } from "@/lib/growth/share";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
+import { currentOrganization } from "@/lib/tenancy/current-organization";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const m = await requireMembership();
-  const org = await withTenant({ userId: m.userId, organizationId: m.organizationId }, (tx) => tx.organization.findUniqueOrThrow({ where: { id: m.organizationId }, select: { name: true } }));
+  const [org, adminEmail] = await Promise.all([currentOrganization(m.userId, m.organizationId), platformAdminEmailFor(m.userId)]);
   const pathname = (await headers()).get("x-pathname") ?? "/admin";
-  const platformAdmin = !!(await platformAdminEmailFor(m.userId));
-  return <AdminShell orgName={org.name} role={m.role} pathname={pathname} platformAdmin={platformAdmin}>{children}</AdminShell>;
+  return <AdminShell orgName={org.name} siteUrl={siteUrlFor(org.slug)} role={m.role} pathname={pathname} platformAdmin={!!adminEmail}>{children}</AdminShell>;
 }

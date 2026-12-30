@@ -22,7 +22,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-4xl flex-col gap-4">
       <p>
         <Link className="link" href="/admin/properties">All properties</Link>
       </p>

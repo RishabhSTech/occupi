@@ -24,7 +24,7 @@ export function OrgActions({ id, status, plan, founding, canGrantReferral, prope
   };
   const patch = (body: unknown) => run(() => call(`/api/platform/organizations/${id}`, "PATCH", body));
   return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+    <div className="flex flex-col gap-3 pt-4">
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {

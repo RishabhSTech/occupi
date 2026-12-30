@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { formatINR } from "@/lib/format";
-import { withTenant } from "@/lib/db/tenant";
+import { currentOrganization } from "@/lib/tenancy/current-organization";
 import { referralLinkFor } from "@/lib/growth/referrals";
 import { SAVINGS_PERCENT, savingsEstimate } from "@/lib/growth/savings";
 import { qrSvg, siteUrlFor, whatsappShareText } from "@/lib/growth/share";
@@ -16,14 +16,14 @@ export default async function SharePage() {
   if (!can(m.role, "property:write")) {
     return (<><PageHeader title="Share" /><EmptyState message="Only owners and managers can share the site." /></>);
   }
-  const org = await withTenant(actor, (tx) => tx.organization.findUniqueOrThrow({ where: { id: m.organizationId }, select: { slug: true, name: true } }));
+  const org = await currentOrganization(m.userId, m.organizationId);
   const url = siteUrlFor(org.slug);
   const [svg, referral, savings] = await Promise.all([qrSvg(url), referralLinkFor(actor), savingsEstimate(actor)]);
   const text = whatsappShareText(org.name, url);
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-4xl flex-col gap-4">
       <PageHeader title="Share" description="Send guests to your own booking site and keep the whole amount." />
-      <section aria-labelledby="link-title" className="on-deep grid gap-6 rounded-3xl bg-deep p-6 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+      <section aria-labelledby="link-title" className="on-deep grid gap-6 rounded-lg bg-deep p-5 text-white sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <h2 id="link-title" className="text-2xl">Your booking link</h2>
           <p className="mt-3 text-xl font-semibold break-all text-marigold">{url.replace(/^https?:\/\//, "")}</p>
@@ -37,7 +37,7 @@ export default async function SharePage() {
       </section>
       <Card>
         <CardTitle>Direct bookings, last 90 days</CardTitle>
-        <p className="mt-3 font-heading text-5xl font-bold tabular-nums">{formatINR(savings.directRevenue)}</p>
+        <p className="mt-3 text-3xl font-semibold tabular-nums">{formatINR(savings.directRevenue)}</p>
         {savings.directRevenue > 0 && (
           <div aria-hidden className="mt-4 flex h-10 gap-0.5">
             <span className="rounded-l-lg bg-direct" style={{ width: `${100 - SAVINGS_PERCENT}%` }} />

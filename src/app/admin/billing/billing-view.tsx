@@ -27,7 +27,7 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
 export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: boolean }) {
   const each = s.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE;
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-4xl flex-col gap-4">
       <PageHeader title="Plan and billing" actions={<><Badge tone={s.plan === "PRO" ? "success" : "neutral"}>{s.plan === "PRO" ? "Paid" : "Not paid"}</Badge>{s.founding && <Badge tone="warning">Founding host</Badge>}</>} description={s.plan === "PRO" && s.periodEnd ? `Paid until ${s.periodEnd.toISOString().slice(0, 10)}` : undefined} />
       {s.lockedProperties > 0 && (
         <Card className="!border-[#e3a008] !bg-[#fdf0c9]">
@@ -44,7 +44,7 @@ export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: 
         </ul>
       </Card>
       {canUpgrade && (
-        <Card className="!border-[3px] !border-primary">
+        <Card className="!border-primary">
           <CardTitle>{s.plan === "PRO" ? "Add more properties" : "Put your property live"}</CardTitle>
           <p className="mt-1 text-muted-foreground">Each live property is {rupees(each)} a month plus GST ({rupees(withGst(each))} with GST). Tell us how many, and our team will confirm your payment. There is no online checkout yet.</p>
           <UpgradeRequestForm />

@@ -1,6 +1,6 @@
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
@@ -18,35 +18,48 @@ export default async function PropertiesPage() {
   const properties = await listProperties({ userId: m.userId, organizationId: m.organizationId, role: m.role });
   const canWrite = can(m.role, "property:write");
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <PageHeader title="Properties" description="A home appears on your booking site once it is live." />
       {properties.length === 0 ? (
         <EmptyState message="No homes yet. Add your first one below." />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {properties.map((p) => (
-            <li key={p.id} className="panel flex flex-wrap items-center justify-between gap-4 p-5">
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-heading text-xl font-semibold">{p.name}</span>
-                  <Badge tone={TONE[p.status]}>{STATUS[p.status]}</Badge>
-                </p>
-                <p className="text-muted-foreground">{p.city}, {formatINR(Number(p.basePrice))} a night, sleeps {p.maxGuests}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link className="btn btn-secondary" href="/admin/calendar">Calendar</Link>
-                {canWrite && <Link className="btn btn-secondary" href={`/admin/properties/${p.id}/listing`}>Photos and details</Link>}
-                {p.status === "DRAFT" && canWrite && <ActivateButton propertyId={p.id} />}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="panel overflow-x-auto">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Home</th><th scope="col">Status</th><th scope="col" className="!text-right">Price a night</th>
+                <th scope="col" className="!text-right">Sleeps</th><th scope="col"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {properties.map((p) => (
+                <tr key={p.id}>
+                  <td><span className="block font-semibold">{p.name}</span><span className="block text-xs text-muted-foreground">{p.city}</span></td>
+                  <td><Badge tone={TONE[p.status]}>{STATUS[p.status]}</Badge></td>
+                  <td className="text-right whitespace-nowrap tabular-nums">{formatINR(Number(p.basePrice))}</td>
+                  <td className="text-right tabular-nums">{p.maxGuests}</td>
+                  <td>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <Link className="btn btn-secondary btn-sm" href="/admin/calendar">Calendar</Link>
+                      {canWrite && <Link className="btn btn-secondary btn-sm" href={`/admin/properties/${p.id}/listing`}>Photos and details</Link>}
+                      {p.status === "DRAFT" && canWrite && <ActivateButton propertyId={p.id} />}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {canWrite && (
-        <Card>
-          <CardTitle>Add a home</CardTitle>
-          <NewPropertyForm />
-        </Card>
+        <details className="panel max-w-3xl" open={properties.length === 0}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <Plus className="size-4" aria-hidden /> Add a home
+          </summary>
+          <div className="border-t border-border p-4 pt-0">
+            <NewPropertyForm />
+          </div>
+        </details>
       )}
     </div>
   );
