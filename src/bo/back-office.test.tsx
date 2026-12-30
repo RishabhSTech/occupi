@@ -208,6 +208,17 @@ describe("back office records", () => {
     expect(await adminDb.transaction.count({ where: { reservationId: id } })).toBe(0);
   });
 
+  it("adds a home owner, shows them and removes them", async () => {
+    await signIn(a);
+    const owners = await import("@/app/api/admin/stakeholders/route");
+    const made = await ok(
+      await owners.POST(send("/api/admin/stakeholders", { name: "Iqbal", type: "OWNER", contact: "+91 90000 00001", propertyId: villa.id, investmentAmount: 250000, ownershipPercent: 40 })),
+    );
+    expect(await open(() => import("@/app/admin/stakeholders/page"))).toContain("Iqbal");
+    await ok(await owners.DELETE(get(`/api/admin/stakeholders?id=${(JSON.parse(made) as { id: string }).id}`)));
+    expect(await adminDb.stakeholderProperty.count({ where: { organizationId: a.organizationId } })).toBe(0);
+  });
+
   it("lets the owner add and remove a team member", async () => {
     await signIn(a);
     const users = await import("@/app/api/admin/users/route");

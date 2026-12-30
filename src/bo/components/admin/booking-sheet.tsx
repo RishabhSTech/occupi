@@ -322,7 +322,7 @@ function BookingFields({
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))}
-            placeholder="25,000"
+            placeholder="0"
             className={cn(fieldControlClass, "text-lg font-semibold tabular-nums")}
           />
         </Field>

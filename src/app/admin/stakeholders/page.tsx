@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { Badge } from "@/bo/components/ui/badge";
+import { Panel } from "@/bo/components/admin/panel";
+import { EmptyState } from "@/bo/components/site/empty-state";
+import { syncLedger } from "@/bo/lib/finance/ledger";
 import { db } from "@/bo/lib/db";
 import { buildCapitalPosition, buildPL, type TxWithCategory } from "@/bo/lib/finance/calculations";
 import { formatINRCompact, formatPercent } from "@/bo/lib/format";
 
 import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
 import { FINANCE_ROLES } from "@/bo/lib/auth/roles";
+import { AddOwnerForm, RemoveOwnerButton } from "./owner-forms";
 
 export const dynamic = "force-dynamic";
 
 export default async function StakeholdersPage() {
   await requirePortfolioAccess(FINANCE_ROLES);
+  await syncLedger();
+  const properties = await db.property.findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } });
   const stakeholders = await db.stakeholder.findMany({
     include: {
       properties: {
@@ -28,11 +34,14 @@ export default async function StakeholdersPage() {
   return (
     <AdminPage>
       <PageHeader
-        title="Stakeholders"
-        description="Owners and investors, and what each of them can see."
+        title="Owners"
+        description="Home owners and investors, what they put in and what their home has earned."
       />
 
       <div className="mt-6 space-y-5">
+        {stakeholders.length === 0 && (
+          <EmptyState title="No owners yet" description="If someone else owns or funds a home, add them below to see what it earns for them." />
+        )}
         {stakeholders.map((s) => {
           const totals = s.properties.reduce(
             (acc, link) => {
@@ -70,6 +79,7 @@ export default async function StakeholdersPage() {
                       {formatINRCompact(totals.net)} net
                     </span>
                   </span>
+                  <RemoveOwnerButton id={s.id} name={s.name} />
                 </div>
               </div>
 
@@ -119,6 +129,11 @@ export default async function StakeholdersPage() {
             </section>
           );
         })}
+        {properties.length > 0 && (
+          <Panel title="Add an owner or investor">
+            <AddOwnerForm properties={properties} />
+          </Panel>
+        )}
       </div>
     </AdminPage>
   );

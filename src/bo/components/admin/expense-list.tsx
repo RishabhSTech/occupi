@@ -172,7 +172,7 @@ export function ExpenseList({
                   ? "Nothing waiting for approval"
                   : "No expenses here yet"
             }
-            description="Tap + to log one - snap the receipt and it's done."
+            description="Use Add expense to log one."
           />
           <div className="mt-4 flex justify-center">
             <Button onClick={() => openExpense({ propertyId: filters.propertyId })}>
