@@ -27,7 +27,7 @@ export default async function SitePage() {
   ]);
   const canEdit = can(m.role, "property:write");
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="columns">
       <PageHeader title="Your booking site" description={url.replace(/^https?:\/\//, "")} actions={<a className="btn btn-secondary" href={url}>Open site <ExternalLink className="size-4" aria-hidden /></a>} />
       <section aria-labelledby="requests" className="flex flex-col gap-3">
         <h2 id="requests">New requests</h2>
@@ -57,7 +57,7 @@ export default async function SitePage() {
           <ul className="mt-3 divide-y divide-border">
             {properties.map((p) => (
               <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-3 py-2">
-                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" ? "success" : "warning"}>{p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
+                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && !p.isSample ? "success" : "warning"}>{p.isSample ? "Test, not public" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
                 {canEdit && <Link className="link" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
               </li>
             ))}

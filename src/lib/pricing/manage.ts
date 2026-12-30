@@ -1,7 +1,7 @@
 import "server-only";
 import type { AdjustmentType, PricingRule, PricingRuleType, Prisma } from "@prisma/client";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
-import { toUTCDate } from "@/lib/dates";
+import { addDays, eachNight, toUTCDate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 import type { DynamicPricingSettings } from "./settings";
 
@@ -83,5 +83,35 @@ export async function saveDynamicPricing(actor: Actor, propertyId: string, s: Dy
       create: { ...s, organizationId: actor.organizationId, propertyId },
       update: s,
     });
+  });
+}
+
+export const MAX_PRICE_NIGHTS = 62;
+
+/** One extra percentage on Friday and Saturday nights; 0 removes it. */
+export async function setWeekendMarkup(actor: Actor, propertyId: string, percent: number): Promise<void> {
+  assertCan(actor, "pricing:write");
+  if (!(percent >= 0 && percent <= 300)) throw new Error("Use a percentage between 0 and 300.");
+  await withTenant(actor, async (tx) => {
+    await requireProperty(tx, propertyId);
+    await tx.pricingRule.deleteMany({ where: { propertyId, type: "WEEKEND" } });
+    if (percent > 0) {
+      await tx.pricingRule.create({ data: { organizationId: actor.organizationId, propertyId, name: "Weekend price", type: "WEEKEND", adjustmentType: "PERCENT", adjustmentValue: percent } });
+    }
+  });
+}
+
+/** Sets (or with a null price, removes) a special price on every night from `first` to `last`, both included. */
+export async function setSpecialPrice(actor: Actor, propertyId: string, first: Date, last: Date, price: number | null): Promise<void> {
+  assertCan(actor, "pricing:write");
+  const from = toUTCDate(first);
+  const end = toUTCDate(last);
+  const nights = eachNight(from, addDays(end, 1));
+  if (nights.length === 0 || nights.length > MAX_PRICE_NIGHTS) throw new Error(`Choose between 1 and ${MAX_PRICE_NIGHTS} nights.`);
+  if (price !== null && !(price > 0 && price <= 10_000_000)) throw new Error("Enter a price above 0.");
+  await withTenant(actor, async (tx) => {
+    await requireProperty(tx, propertyId);
+    await tx.dailyRate.deleteMany({ where: { propertyId, date: { gte: from, lte: end } } });
+    if (price !== null) await tx.dailyRate.createMany({ data: nights.map((date) => ({ organizationId: actor.organizationId, propertyId, date, price })) });
   });
 }

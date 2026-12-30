@@ -9,5 +9,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const m = await requireMembership();
   const [org, adminEmail] = await Promise.all([currentOrganization(m.userId, m.organizationId), platformAdminEmailFor(m.userId)]);
   const pathname = (await headers()).get("x-pathname") ?? "/admin";
-  return <AdminShell orgName={org.name} siteUrl={siteUrlFor(org.slug)} role={m.role} pathname={pathname} platformAdmin={!!adminEmail}>{children}</AdminShell>;
+  return <AdminShell orgName={org.name} siteUrl={siteUrlFor(org.slug)} tourKey={`occupi.tour.v1:${m.userId}`} role={m.role} pathname={pathname} platformAdmin={!!adminEmail}>{children}</AdminShell>;
 }

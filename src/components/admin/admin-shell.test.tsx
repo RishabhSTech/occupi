@@ -14,8 +14,8 @@ describe("AdminShell", () => {
   });
   it("treats nested paths as the parent item, and /admin only as Today", () => {
     const current = (html: string) => [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>(.*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
-    expect(new Set(current(render("OWNER", "/admin/properties/abc/listing")))).toEqual(new Set(["Properties"]));
-    expect(new Set(current(render("OWNER", "/admin")))).toEqual(new Set(["Today"]));
+    expect(new Set(current(render("OWNER", "/admin/properties/abc/listing")))).toEqual(new Set(["Homes"]));
+    expect(new Set(current(render("OWNER", "/admin")))).toEqual(new Set(["Home"]));
   });
   it("labels both navigations and hides billing from staff", () => {
     const html = render("STAFF", "/admin");

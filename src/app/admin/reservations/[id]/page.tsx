@@ -24,9 +24,9 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
   if (!r) notFound();
   const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 py-3"><dt className="text-muted-foreground">{k}</dt><dd className="min-w-0 text-right font-semibold break-words">{v}</dd></div>;
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex max-w-5xl flex-col gap-4">
       <p>
-        <Link className="link" href="/admin/reservations">All reservations</Link>
+        <Link className="link" href="/admin/reservations">All bookings</Link>
       </p>
       <PageHeader title={r.guest.name} description={`${r.property.name}, booking ${r.code}`} actions={<><SourceTag source={r.source} /><Badge tone={r.status === "CONFIRMED" ? "success" : r.status === "PENDING" ? "warning" : "neutral"}>{r.status.replace("_", " ").toLowerCase()}</Badge></>} />
       <div className="panel grid grid-cols-3 gap-px overflow-hidden bg-border">
@@ -38,12 +38,12 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
         <dl className="-my-3 divide-y divide-border">
           {row("Guests", r.adults + r.children)}
           {row("Room", r.unit.name)}
-          {row("Phone", r.guest.phone ? <a className="link" href={`tel:${r.guest.phone}`}>{r.guest.phone}</a> : "Not given")}
+          {row("Phone", r.guest.phone ? <><a className="link" href={`tel:${r.guest.phone}`}>{r.guest.phone}</a> <a className="link ml-2" href={`https://wa.me/${r.guest.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a></> : "Not given")}
           {row("Email", r.guest.email ?? "Not given")}
           {row("Total", formatINR(Number(r.total)))}
         </dl>
       </Card>
-      {can(m.role, "reservation:write") && <ReservationActions id={r.id} status={r.status} />}
+      {can(m.role, "reservation:write") && <ReservationActions key={`${toISODate(r.checkIn)}-${toISODate(r.checkOut)}`} id={r.id} status={r.status} checkIn={toISODate(r.checkIn)} checkOut={toISODate(r.checkOut)} />}
     </div>
   );
 }

@@ -27,10 +27,10 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
 export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: boolean }) {
   const each = s.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE;
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="columns">
       <PageHeader title="Plan and billing" actions={<><Badge tone={s.plan === "PRO" ? "success" : "neutral"}>{s.plan === "PRO" ? "Paid" : "Not paid"}</Badge>{s.founding && <Badge tone="warning">Founding host</Badge>}</>} description={s.plan === "PRO" && s.periodEnd ? `Paid until ${s.periodEnd.toISOString().slice(0, 10)}` : undefined} />
       {s.lockedProperties > 0 && (
-        <Card className="!border-[#e3a008] !bg-[#fdf0c9]">
+        <Card className="span-all !border-[#e3a008] !bg-[#fdf0c9]">
           <p className="flex flex-wrap items-center gap-2 font-semibold"><Badge tone="warning">Hidden</Badge>{s.lockedProperties} of your live properties {s.lockedProperties === 1 ? "is" : "are"} not paid for</p>
           <p className="mt-1">Their calendars and bookings keep working, but they are hidden from your public site until you pay.</p>
         </Card>

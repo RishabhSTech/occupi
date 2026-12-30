@@ -37,10 +37,10 @@ export default async function IntegrationsPage() {
   const connected = mailbox?.connected;
 
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
-      <PageHeader title="Inbox and calendars" description="Where your bookings come from, and how dates are closed on other sites." />
+    <div className="columns">
+      <PageHeader title="Connect Airbnb and others" description="Where your bookings come from, and how dates are closed on other sites." />
 
-      <div className="panel p-4">
+      <div className="panel span-all p-4">
         <FlowStrip
           label="How your bookings are connected"
           nodes={[

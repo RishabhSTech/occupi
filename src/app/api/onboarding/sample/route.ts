@@ -1,12 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { authenticateRequest, errorResponse } from "@/lib/auth/api-guard";
-import { createSampleProperty, removeSampleData } from "@/lib/onboarding/sample";
+import { removeSampleData } from "@/lib/onboarding/sample";
+import { loadTestData } from "@/lib/onboarding/test-data";
 
 export async function POST(request: NextRequest) {
   const auth = await authenticateRequest(request);
   if (!auth.ok) return auth.response;
   try {
-    return NextResponse.json(await createSampleProperty(auth.actor), { status: 201 });
+    return NextResponse.json(await loadTestData(auth.actor), { status: 201 });
   } catch (error) {
     return errorResponse(error);
   }

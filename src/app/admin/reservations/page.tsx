@@ -27,7 +27,6 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
       where: {
         ...(filter ? { status: filter } : {}),
         ...(query ? { OR: [{ code: { contains: query, mode: "insensitive" as const } }, { guest: { name: { contains: query, mode: "insensitive" as const } } }] } : {}),
-        property: { isSample: false },
       },
       include: { guest: { select: { name: true } }, property: { select: { name: true } } },
       orderBy: { checkIn: "desc" },
@@ -43,7 +42,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   };
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Reservations" actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a booking</Link>} />
+      <PageHeader title="Bookings" description="Every booking, newest check-in first. Click a name to open it." actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a booking</Link>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Filter by status" className="segmented no-scrollbar">
           <Link href={href()} aria-current={!filter ? "true" : undefined}>All</Link>
@@ -51,12 +50,12 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
         </nav>
         <form action="/admin/reservations" role="search" className="flex gap-2">
           {filter && <input type="hidden" name="status" value={filter} />}
-          <input className="input w-56" type="search" name="q" defaultValue={query} placeholder="Guest name or booking code" aria-label="Search reservations" />
+          <input className="input w-56" type="search" name="q" defaultValue={query} placeholder="Guest name or booking code" aria-label="Search bookings" />
           <button type="submit" className="btn btn-secondary"><Search className="size-4" aria-hidden /> Search</button>
         </form>
       </div>
       {rows.length === 0 ? (
-        <EmptyState message={query ? "No reservations match that search." : filter ? "No reservations with this status." : "No reservations yet. They appear here from your booking emails, or when you add one."} action={can(m.role, "reservation:write") ? { href: "/admin/reservations/new", label: "Add a booking" } : undefined} />
+        <EmptyState message={query ? "No bookings match that search." : filter ? "No bookings with this status." : "No bookings yet. They appear here from your booking emails, or when you add one."} action={can(m.role, "reservation:write") ? { href: "/admin/reservations/new", label: "Add a booking" } : undefined} />
       ) : (
         <div className="panel overflow-x-auto">
           <table className="table">

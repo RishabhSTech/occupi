@@ -7,10 +7,10 @@ export type Checklist = { steps: { id: ChecklistStepId; done: boolean; label: st
 
 const STEPS: Record<ChecklistStepId, { label: string; href: string }> = {
   business: { label: "Name your business", href: "/admin/site" },
-  property: { label: "Add your first property", href: "/admin/properties" },
+  property: { label: "Add your first home", href: "/admin/properties" },
   photo: { label: "Add a photo", href: "/admin/properties" },
   price: { label: "Set a nightly price", href: "/admin/properties" },
-  live: { label: "Make a property live", href: "/admin/properties" },
+  live: { label: "Make a home live", href: "/admin/properties" },
   inbox: { label: "Connect your booking inbox", href: "/admin/integrations" },
   calendar: { label: "Add a calendar feed", href: "/admin/integrations" },
 };

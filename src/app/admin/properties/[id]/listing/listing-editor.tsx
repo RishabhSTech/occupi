@@ -74,7 +74,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid items-start gap-4 xl:grid-cols-2">
       <form onSubmit={(e) => void saveBasics(e)} className="panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 sm:p-6">
         <h2 className="col-span-2 sm:col-span-4">Price and basics</h2>
         <Field id="e-name" name="name" label="Name of the home" defaultValue={basics.name} required className="col-span-2 sm:col-span-4" />

@@ -21,9 +21,9 @@ export default async function SharePage() {
   const [svg, referral, savings] = await Promise.all([qrSvg(url), referralLinkFor(actor), savingsEstimate(actor)]);
   const text = whatsappShareText(org.name, url);
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="columns">
       <PageHeader title="Share" description="Send guests to your own booking site and keep the whole amount." />
-      <section aria-labelledby="link-title" className="on-deep grid gap-6 rounded-lg bg-deep p-5 text-white sm:grid-cols-[1fr_auto]">
+      <section aria-labelledby="link-title" className="span-all on-deep grid gap-6 rounded-lg bg-deep p-5 text-white sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <h2 id="link-title" className="text-2xl">Your booking link</h2>
           <p className="mt-3 text-xl font-semibold break-all text-marigold">{url.replace(/^https?:\/\//, "")}</p>

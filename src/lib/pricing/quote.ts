@@ -51,7 +51,7 @@ function toDynamicConfig(row: DynamicPricing): DynamicPricingConfig {
 
 /** % of the organization's OTHER active properties' units that are booked (not just blocked) on each night in [from, to). */
 async function portfolioDemand(tx: Prisma.TransactionClient, organizationId: string, propertyId: string, from: Date, to: Date) {
-  const others = { organizationId, propertyId: { not: propertyId }, property: { status: "ACTIVE" as const } };
+  const others = { organizationId, propertyId: { not: propertyId }, property: { status: "ACTIVE" as const, isSample: false } };
   const [unitCount, booked] = await Promise.all([
     tx.unit.count({ where: others }),
     tx.inventoryNight.groupBy({

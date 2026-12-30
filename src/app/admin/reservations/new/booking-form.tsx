@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Field, SelectField } from "@/components/ui/field";
 import { formatINR } from "@/lib/format";
 
@@ -13,14 +13,26 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function preview(form: HTMLFormElement) {
+  const form = useRef<HTMLFormElement>(null);
+
+  /** Prices the stay as soon as the home and both dates are filled in. */
+  async function preview() {
     setMessage(null);
-    const f = new FormData(form);
+    setQuote(null);
+    if (!form.current) return;
+    const f = new FormData(form.current);
+    if (!f.get("checkIn") || !f.get("checkOut")) return;
     const qs = new URLSearchParams({ propertyId: String(f.get("propertyId")), checkIn: String(f.get("checkIn")), checkOut: String(f.get("checkOut")) });
     const res = await fetch(`/api/quote?${qs}`);
-    if (!res.ok) return setMessage("Choose a check-in date and a later check-out date.");
+    if (!res.ok) return setMessage("Check-out must be after check-in.");
     setQuote((await res.json()).quote);
   }
+
+  // A booking started from the calendar arrives with its dates filled in.
+  useEffect(() => {
+    void preview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,12 +58,12 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
   }
 
   return (
-    <form onSubmit={submit} className="panel grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
-      <SelectField id="propertyId" name="propertyId" label="Home" required defaultValue={defaults.propertyId} className="sm:col-span-2" onChange={() => setQuote(null)}>
+    <form ref={form} onSubmit={submit} className="panel grid gap-4 p-4 sm:grid-cols-2">
+      <SelectField id="propertyId" name="propertyId" label="Home" required defaultValue={defaults.propertyId} className="sm:col-span-2" onChange={() => void preview()}>
         {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
       </SelectField>
-      <Field id="checkIn" name="checkIn" label="Check-in" type="date" required defaultValue={defaults.checkIn} onChange={() => setQuote(null)} />
-      <Field id="checkOut" name="checkOut" label="Check-out" type="date" required defaultValue={defaults.checkOut} onChange={() => setQuote(null)} />
+      <Field id="checkIn" name="checkIn" label="Check-in" type="date" required defaultValue={defaults.checkIn} onChange={() => void preview()} />
+      <Field id="checkOut" name="checkOut" label="Check-out" type="date" required defaultValue={defaults.checkOut} onChange={() => void preview()} />
       <Field id="name" name="name" label="Guest name" defaultValue={defaults.name} required />
       <Field id="adults" name="adults" label="Guests" type="number" min={1} defaultValue={defaults.adults ?? 2} required />
       <Field id="phone" name="phone" label="Phone (optional)" type="tel" defaultValue={defaults.phone} />
@@ -67,7 +79,6 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
       {message && <p role="alert" className="font-medium text-destructive sm:col-span-2">{message}</p>}
       <div className="flex flex-wrap gap-2 sm:col-span-2">
         <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Saving..." : "Create booking"}</button>
-        <button type="button" className="btn btn-secondary" onClick={(e) => void preview(e.currentTarget.form!)}>Show price</button>
       </div>
     </form>
   );

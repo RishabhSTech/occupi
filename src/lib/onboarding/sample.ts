@@ -35,7 +35,10 @@ export async function removeSampleData(actor: Actor): Promise<void> {
     if (sample.length === 0) return;
     const ids = sample.map((p) => p.id);
     // Reservations restrict deletion of a property, so clear the sample's own bookings first.
+    const booked = await tx.reservation.findMany({ where: { propertyId: { in: ids } }, select: { guestId: true } });
     await tx.reservation.deleteMany({ where: { propertyId: { in: ids } } });
+    // Then the practice guests, leaving anyone who also has a booking on a real home.
+    await tx.guest.deleteMany({ where: { id: { in: booked.map((r) => r.guestId) }, reservations: { none: {} } } });
     await tx.property.deleteMany({ where: { id: { in: ids }, isSample: true } });
   });
 }

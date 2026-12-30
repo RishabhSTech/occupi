@@ -20,12 +20,12 @@ export default async function NewBookingPage({ searchParams }: { searchParams: P
     ? await withTenant(actor, (tx) => tx.enquiry.findUnique({ where: { id: enquiryId } }))
     : null;
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Add a booking" description="For a walk-in, a phone call or a WhatsApp message." />
+    <div className="flex max-w-3xl flex-col gap-4">
+      <PageHeader title="Add a booking" description="For a walk-in, a phone call or a WhatsApp message. Pick the home and dates and the price appears." />
       {!can(m.role, "reservation:write") ? (
         <EmptyState message="Your role cannot create bookings." />
       ) : properties.length === 0 ? (
-        <EmptyState message="No home is live yet. Make one live before adding a booking." action={{ href: "/admin/properties", label: "Open properties" }} />
+        <EmptyState message="You can add bookings to a home once it is live. To practise first, load test data from How to use." action={{ href: "/admin/help", label: "How to use" }} />
       ) : (
         <BookingForm
           properties={properties.map((p) => ({ id: p.id, name: p.name }))}

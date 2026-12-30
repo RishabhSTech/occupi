@@ -17,14 +17,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
   const params = await searchParams;
   const start = parseStrictISODate(params.from) ?? todayIST();
-  const grid = await getCalendarGrid(actor, { from: toISODate(start), days: DAYS });
+  const grid = await getCalendarGrid(actor, { from: toISODate(start), days: DAYS, withSample: true });
   const properties = can(m.role, "block:write") ? (await listProperties(actor)).filter((p) => p.status !== "ARCHIVED") : [];
   const link = (d: Date) => `/admin/calendar?from=${toISODate(d)}`;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Calendar"
-        description={`${formatDateShort(grid.days[0])} to ${formatDateShort(grid.days[grid.days.length - 1])}`}
+        description={`${formatDateShort(grid.days[0])} to ${formatDateShort(grid.days[grid.days.length - 1])}. Click an empty night to book it; click a coloured bar to open the booking.`}
         actions={
           <nav aria-label="Move through dates" className="segmented">
             <Link href={link(addDays(start, -DAYS))}>Earlier</Link>
@@ -34,7 +34,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         }
       />
       {grid.rows.length === 0 ? (
-        <EmptyState message="Add a property to see its calendar." action={can(m.role, "property:write") ? { href: "/admin/properties", label: "Add a property" } : undefined} />
+        <EmptyState message="Add a home to see its calendar." action={can(m.role, "property:write") ? { href: "/admin/properties", label: "Add a home" } : undefined} />
       ) : (
         <CalendarTimeline days={grid.days} rows={grid.rows} canBook={can(m.role, "reservation:write")} />
       )}

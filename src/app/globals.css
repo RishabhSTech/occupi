@@ -386,3 +386,19 @@
     @apply bg-ink text-white;
   }
 }
+/* Screens made of cards use two columns on a wide screen, under a header that spans both. */
+.oc-app .columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+@media (min-width: 80rem) {
+  .oc-app .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.oc-app .columns > header,
+.oc-app .columns > .span-all {
+  grid-column: 1 / -1;
+}

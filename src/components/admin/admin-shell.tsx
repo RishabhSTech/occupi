@@ -1,20 +1,21 @@
 "use client";
 
 import type { MembershipRole } from "@prisma/client";
-import { CalendarDays, CreditCard, ExternalLink, Globe, Home, Inbox, LoaderCircle, type LucideIcon, Menu, Share2, ShieldCheck, Ticket, Building2 } from "lucide-react";
+import { Building2, CalendarDays, CircleHelp, CreditCard, ExternalLink, Globe, Home, IndianRupee, Inbox, LoaderCircle, type LucideIcon, Menu, Share2, ShieldCheck, Tag, Ticket, Users } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { OccupiMark } from "@/components/site/occupi-mark";
 import { cn } from "@/lib/utils";
+import { GuidedTour, ShowMeAroundButton } from "./guided-tour";
 import { type NavItem, navItemsFor } from "./nav-items";
 
 const ICONS: Record<NavItem["icon"], LucideIcon> = {
-  today: Home, calendar: CalendarDays, reservations: Ticket, properties: Building2, site: Globe, inbox: Inbox, share: Share2, billing: CreditCard,
+  today: Home, calendar: CalendarDays, reservations: Ticket, guests: Users, properties: Building2, prices: Tag, site: Globe, inbox: Inbox, earnings: IndianRupee, share: Share2, billing: CreditCard,
 };
 
 /** Menu items that start a new group in the sidebar. */
-const GROUP_STARTS = new Set(["/admin/properties", "/admin/share"]);
+const GROUP_STARTS = new Set(["/admin/properties", "/admin/earnings"]);
 
 const isCurrent = (href: string, pathname: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -29,6 +30,7 @@ function NavLink({ item, pathname, variant }: { item: NavItem; pathname: string;
   return (
     <Link
       href={item.href}
+      data-tour={variant === "side" ? item.href : undefined}
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex items-center text-[0.8125rem] font-medium",
@@ -50,6 +52,11 @@ const MENU_EXTRA = "flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 te
 function Account({ siteUrl, platformAdmin, className }: { siteUrl?: string; platformAdmin?: boolean; className: string }) {
   return (
     <>
+      <Link href="/admin/help" className={className}>
+        <CircleHelp className="size-4 shrink-0" aria-hidden />
+        How to use
+      </Link>
+      <ShowMeAroundButton className={cn(className, "text-left")} />
       {siteUrl && (
         <a href={siteUrl} target="_blank" rel="noreferrer" className={className}>
           <ExternalLink className="size-4 shrink-0" aria-hidden />
@@ -68,7 +75,7 @@ function Account({ siteUrl, platformAdmin, className }: { siteUrl?: string; plat
 }
 
 /** Sidebar on desktop, a bottom tab bar on phones. `pathname` is the server's; in the browser the live path wins. */
-export function AdminShell({ orgName, siteUrl, role, pathname: initialPath, platformAdmin, children }: { orgName: string; siteUrl?: string; role: MembershipRole; pathname: string; platformAdmin?: boolean; children: React.ReactNode }) {
+export function AdminShell({ orgName, siteUrl, tourKey, role, pathname: initialPath, platformAdmin, children }: { orgName: string; siteUrl?: string; tourKey?: string; role: MembershipRole; pathname: string; platformAdmin?: boolean; children: React.ReactNode }) {
   // Layouts are not re-rendered on client navigation, so the server path goes stale.
   const pathname = usePathname() ?? initialPath;
   const items = navItemsFor(role);
@@ -99,7 +106,7 @@ export function AdminShell({ orgName, siteUrl, role, pathname: initialPath, plat
           <OccupiMark className="size-6" />
           <span className="truncate">{orgName}</span>
         </p>
-        <main className="max-w-7xl p-4 sm:p-6">{children}</main>
+        <main className="p-4 sm:p-6">{children}</main>
       </div>
       <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-border bg-white lg:hidden">
         {quick.map((i) => <NavLink key={i.href} item={i} pathname={pathname} variant="tab" />)}
@@ -117,6 +124,7 @@ export function AdminShell({ orgName, siteUrl, role, pathname: initialPath, plat
           </div>
         </details>
       </nav>
+      {tourKey && <GuidedTour storageKey={tourKey} items={items} />}
     </div>
   );
 }

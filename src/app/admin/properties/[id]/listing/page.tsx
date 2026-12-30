@@ -22,9 +22,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
   return (
-    <div className="flex max-w-4xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <p>
-        <Link className="link" href="/admin/properties">All properties</Link>
+        <Link className="link" href="/admin/properties">All homes</Link>
       </p>
       <PageHeader title={property.name} description="Price, photos and details guests see on your booking site." />
       <ListingEditor

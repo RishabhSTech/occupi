@@ -9,7 +9,7 @@ export type Stay = {
   checkIn: string; checkOut: string; guests: number; source: BookingSource; status: ReservationStatus;
 };
 
-const live = { status: { notIn: ["CANCELLED", "NO_SHOW"] as ReservationStatus[] }, property: { isSample: false } };
+const notOff = { status: { notIn: ["CANCELLED", "NO_SHOW"] as ReservationStatus[] } };
 const include = { guest: { select: { name: true } }, property: { select: { name: true } }, unit: { select: { name: true } } } as const;
 
 type Row = { id: string; code: string; checkIn: Date; checkOut: Date; adults: number; children: number; source: BookingSource; status: ReservationStatus; guest: { name: string }; property: { name: string }; unit: { name: string } };
@@ -19,20 +19,22 @@ const toStay = (r: Row): Stay => ({
 });
 
 /** The day's work, on the India calendar: arrivals, departures, who is staying, new enquiries and the next seven nights. */
-export async function getToday(actor: Actor, now: Date = new Date()) {
+export async function getToday(actor: Actor, now: Date = new Date(), opts: { withSample?: boolean } = {}) {
   assertCan(actor, "reservation:read");
   const today = todayIST(now);
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const homes = opts.withSample ? {} : { isSample: false };
+  const live = { ...notOff, property: homes };
   return withTenant(actor, async (tx) => {
     const [arrivals, departures, inHouse, newEnquiries, totalUnits, nights] = await Promise.all([
       tx.reservation.findMany({ where: { ...live, checkIn: today }, include, orderBy: { createdAt: "asc" } }),
       tx.reservation.findMany({ where: { ...live, checkOut: today }, include, orderBy: { createdAt: "asc" } }),
       tx.reservation.findMany({ where: { ...live, checkIn: { lt: today }, checkOut: { gt: today } }, include, orderBy: { checkOut: "asc" } }),
       tx.enquiry.count({ where: { status: "NEW" } }),
-      tx.unit.count({ where: { property: { isSample: false, status: { not: "ARCHIVED" } } } }),
+      tx.unit.count({ where: { property: { ...homes, status: { not: "ARCHIVED" } } } }),
       tx.inventoryNight.groupBy({
         by: ["date"],
-        where: { date: { gte: week[0], lte: week[6] }, reservationId: { not: null }, unit: { property: { isSample: false } } },
+        where: { date: { gte: week[0], lte: week[6] }, reservationId: { not: null }, unit: { property: homes } },
         _count: { _all: true },
       }),
     ]);

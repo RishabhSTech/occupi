@@ -24,7 +24,7 @@ describe("onboarding routes", () => {
   it("shows the checklist, creates and removes the sample", async () => {
     expect((await (await GET(await apiRequest(a, a.actor("STAFF"), "/api/onboarding"))).json()).checklist.doneCount).toBe(1);
     expect((await POST(await apiRequest(a, a.actor("OWNER"), "/api/onboarding/sample", { method: "POST" }))).status).toBe(201);
-    expect(await adminDb.property.count({ where: { organizationId: a.organizationId, isSample: true } })).toBe(1);
+    expect(await adminDb.property.count({ where: { organizationId: a.organizationId, isSample: true } })).toBe(2);
     expect((await DELETE(await apiRequest(a, a.actor("OWNER"), "/api/onboarding/sample", { method: "DELETE" }))).status).toBe(200);
     expect(await adminDb.property.count({ where: { organizationId: a.organizationId, isSample: true } })).toBe(0);
   });
