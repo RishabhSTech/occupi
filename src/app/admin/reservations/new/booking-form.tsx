@@ -30,7 +30,8 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
 
   // A booking started from the calendar arrives with its dates filled in.
   useEffect(() => {
-    void preview();
+    const first = setTimeout(() => void preview(), 0);
+    return () => clearTimeout(first);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
