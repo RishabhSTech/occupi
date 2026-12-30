@@ -449,7 +449,7 @@
 
   --background: #edf0f6;
   --foreground: #1b2130;
-  --card: rgb(255 255 255 / 0.68);
+  --card: rgb(255 255 255 / 0.56);
   --card-foreground: #1b2130;
   --popover: rgb(255 255 255 / 0.88);
   --popover-foreground: #1b2130;
@@ -518,9 +518,9 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(48rem 36rem at 8% -4%, rgb(62 108 240 / 0.24), transparent 70%),
-    radial-gradient(44rem 32rem at 100% 8%, rgb(255 166 46 / 0.22), transparent 70%),
-    radial-gradient(56rem 40rem at 64% 108%, rgb(16 164 142 / 0.17), transparent 70%),
+    radial-gradient(52rem 40rem at 24% 0%, rgb(62 108 240 / 0.36), transparent 70%),
+    radial-gradient(46rem 36rem at 90% 12%, rgb(255 166 46 / 0.36), transparent 70%),
+    radial-gradient(56rem 40rem at 52% 92%, rgb(16 164 142 / 0.28), transparent 70%),
     var(--background);
 }
 :root:has(.admin-app) body {
@@ -531,7 +531,7 @@
 /* Screens written with the earlier styles sit on the same glass. */
 .admin-app :is(.oc-theme, .oc-app) {
   --background: transparent;
-  --card: rgb(255 255 255 / 0.68);
+  --card: rgb(255 255 255 / 0.56);
   --primary: #2f4a6d;
   --primary-foreground: #ffffff;
   --muted: rgb(47 74 109 / 0.06);
@@ -597,6 +597,8 @@
 @layer utilities {
   .label-eyebrow {
     @apply text-xs font-semibold text-muted-foreground;
+    text-transform: none;
+    letter-spacing: 0;
   }
   .card-surface {
     @apply rounded-xl border border-border bg-card;
