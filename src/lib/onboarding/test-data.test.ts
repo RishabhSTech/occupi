@@ -40,5 +40,8 @@ describe("test data", () => {
     expect(await adminDb.guest.count({ where })).toBe(0);
     expect(await adminDb.inventoryNight.count({ where })).toBe(0);
     expect(await adminDb.enquiry.count({ where })).toBe(0);
+    expect(await adminDb.cleaningTask.count({ where })).toBe(0);
+    expect(await adminDb.maintenanceTask.count({ where })).toBe(0);
+    expect(await adminDb.review.count({ where })).toBe(0);
   });
 });

@@ -73,6 +73,9 @@ export async function loadTestData(actor: Actor, now: Date = new Date()): Promis
     const org = actor.organizationId;
     await tx.reservation.updateMany({ where: { id: { in: past } }, data: { status: "COMPLETED" } });
     const unit = await tx.unit.findFirstOrThrow({ where: { propertyId: villa.id }, select: { id: true } });
+    await tx.cleaningTask.create({ data: { organizationId: org, propertyId: villa.id, scheduledDate: today, notes: "Change the bed linen (test)" } });
+    await tx.maintenanceTask.create({ data: { organizationId: org, propertyId: cottage.id, title: "Leaking tap in the bathroom (test)", priority: "MEDIUM", status: "OPEN" } });
+    await tx.review.create({ data: { organizationId: org, propertyId: villa.id, authorName: "Asha (test)", rating: 5, source: "DIRECT", body: "Lovely stay, very clean. (test review)" } });
     await tx.inventoryNight.createMany({
       data: [9, 10].map((n) => ({ organizationId: org, unitId: unit.id, date: addDays(today, n), blockReason: "Deep clean" })),
       skipDuplicates: true,
