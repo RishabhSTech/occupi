@@ -229,7 +229,7 @@ function BookingFields({
   return (
     <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       <FormSection title="Where and when">
-        <div className={cn("grid gap-3", property && property.units.length > 1 && "sm:grid-cols-2")}>
+        <div className={cn("grid gap-4", property && property.units.length > 1 && "sm:grid-cols-2")}>
           <Field label="Which property?" required>
             <NativeSelect value={propertyId} onChange={(e) => changeProperty(e.target.value)}>
               <option value="">Choose property…</option>
@@ -252,7 +252,7 @@ function BookingFields({
             </Field>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Field label="Check-in" required>
             <Input type="date" value={checkIn} onChange={(e) => changeCheckIn(e.target.value)} className={fieldControlClass} />
           </Field>
@@ -277,7 +277,7 @@ function BookingFields({
         <Field label="Guest name" required>
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" className={fieldControlClass} />
         </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Phone">
             <Input
               type="tel"
@@ -328,7 +328,7 @@ function BookingFields({
         </Field>
 
         {deductionsVisible ? (
-          <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-3">
+          <div className="space-y-4 rounded-xl border border-border bg-muted/40 p-4">
             <p className="text-xs text-muted-foreground">Money the booking site or tax takes out. Leave at 0 if none.</p>
             <div className="grid grid-cols-3 gap-2">
               <Field label="Site fee">

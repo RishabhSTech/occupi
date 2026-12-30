@@ -23,8 +23,8 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="grid size-11 place-items-center rounded-full bg-muted">
-        <Icon className="size-5 text-muted-foreground" />
+      <div className="grid size-12 place-items-center rounded-full bg-muted">
+        <Icon className="size-6 text-muted-foreground" />
       </div>
       <h3 className="mt-4 font-heading text-xl text-foreground">{title}</h3>
       {description && (

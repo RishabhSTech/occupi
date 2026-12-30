@@ -39,12 +39,12 @@ export function ResponsiveSheet({
   const isDesktop = useIsDesktop();
 
   const body = (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-5">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
       {children}
     </div>
   );
   const foot = footer && (
-    <div className="shrink-0 border-t border-border bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
+    <div className="shrink-0 border-t border-border bg-popover px-4 pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
       {footer}
     </div>
   );
@@ -53,13 +53,13 @@ export function ResponsiveSheet({
     return (
       <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
         <DrawerContent>
-          <div className="flex shrink-0 items-start gap-3 px-4 pt-2 pb-3">
+          <div className="flex shrink-0 items-start gap-4 px-4 pt-2 pb-4">
             <div className="min-w-0 flex-1">
               <DrawerTitle className="font-heading text-lg leading-tight font-semibold text-foreground">
                 {title}
               </DrawerTitle>
               {description && (
-                <DrawerDescription className="mt-0.5 text-xs text-muted-foreground">
+                <DrawerDescription className="mt-1 text-xs text-muted-foreground">
                   {description}
                 </DrawerDescription>
               )}
@@ -67,13 +67,13 @@ export function ResponsiveSheet({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="-mr-1 grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
+              className="-mr-1 grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
               aria-label="Close"
             >
               <XIcon className="size-4" />
             </button>
           </div>
-          {headerExtra && <div className="shrink-0 px-4 pb-3">{headerExtra}</div>}
+          {headerExtra && <div className="shrink-0 px-4 pb-4">{headerExtra}</div>}
           {body}
           {foot}
         </DrawerContent>
@@ -82,11 +82,11 @@ export function ResponsiveSheet({
   }
 
   const header = (
-    <div className="shrink-0 px-5 pt-5 pb-3 pr-12">
+    <div className="shrink-0 px-6 pt-6 pb-4 pr-12">
       {desktop === "side" ? (
         <>
           <SheetTitle className="font-heading text-xl text-primary">{title}</SheetTitle>
-          {description && <SheetDescription className="mt-0.5 text-xs">{description}</SheetDescription>}
+          {description && <SheetDescription className="mt-1 text-xs">{description}</SheetDescription>}
         </>
       ) : (
         <>
@@ -94,7 +94,7 @@ export function ResponsiveSheet({
           {description && <DialogDescription className="mt-1 text-xs">{description}</DialogDescription>}
         </>
       )}
-      {headerExtra && <div className="mt-3">{headerExtra}</div>}
+      {headerExtra && <div className="mt-4">{headerExtra}</div>}
     </div>
   );
 

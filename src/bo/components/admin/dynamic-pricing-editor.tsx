@@ -57,8 +57,8 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <div className={`rounded-lg border border-border p-3 ${disabled ? "opacity-60" : ""}`}>
-      <div className="flex items-center justify-between gap-3">
+    <div className={`rounded-lg border border-border p-4 ${disabled ? "opacity-60" : ""}`}>
+      <div className="flex items-center justify-between gap-4">
         <span className="text-sm font-medium text-foreground">{title}</span>
         <Switch checked={enabled} onCheckedChange={onToggle} disabled={disabled} aria-label={title} />
       </div>
@@ -129,11 +129,11 @@ export function DynamicPricingEditor({
   }
 
   return (
-    <div className={embedded ? "" : "mt-5 border-t border-border pt-4"}>
-      <div className="flex items-start justify-between gap-3">
+    <div className={embedded ? "" : "mt-6 border-t border-border pt-4"}>
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="flex items-center gap-1.5 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
-            <Sparkles className="size-3.5" />
+          <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <Sparkles className="size-4" />
             Dynamic pricing
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -155,7 +155,7 @@ export function DynamicPricingEditor({
       </div>
 
       {isEnabled && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-4">
           <Section
             title="Follow demand"
             enabled={demandEnabled}
@@ -191,13 +191,13 @@ export function DynamicPricingEditor({
             </p>
           </Section>
 
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-lg border border-border p-4">
             <span className="text-sm font-medium text-foreground">Price limits</span>
             <p className="mt-1 text-xs text-muted-foreground">
               Optional. The automatic price never goes outside these. Base rate is ₹
               {basePrice.toLocaleString("en-IN")}.
             </p>
-            <div className="mt-2 grid grid-cols-2 gap-3">
+            <div className="mt-2 grid grid-cols-2 gap-4">
               <Input
                 type="number"
                 min={0}

@@ -12,7 +12,7 @@ import {
 } from "@/bo/components/ui/dialog";
 
 const selectClass =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 w-full rounded-lg border border-border bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function BudgetForm({
   propertyId,
@@ -63,7 +63,7 @@ export function BudgetForm({
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+              <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                 Category
               </Label>
               <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
@@ -75,7 +75,7 @@ export function BudgetForm({
               </select>
             </div>
             <div>
-              <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+              <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                 Budget amount (₹)
               </Label>
               <Input type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="20000" />

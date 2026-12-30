@@ -59,7 +59,7 @@ export function PropertyMonthCalendar({
   return (
     <div className="space-y-4">
       {/* Property stepper */}
-      <div className="flex items-center justify-between gap-3 soft-card p-3">
+      <div className="flex items-center justify-between gap-4 soft-card p-4">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -89,8 +89,8 @@ export function PropertyMonthCalendar({
       </div>
 
       {/* Month header + stats */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="icon-sm" onClick={() => goMonth(-1)}>
             <ChevronLeft />
             <span className="sr-only">Previous month</span>
@@ -139,14 +139,14 @@ export function PropertyMonthCalendar({
                 <SheetDescription>{property.name}</SheetDescription>
               </SheetHeader>
 
-              <div className="space-y-5 px-4 pb-6">
+              <div className="space-y-6 px-4 pb-6">
                 <div className="rounded-lg border border-border p-4">
                   <p className="label-eyebrow">Rate that night</p>
                   <p className="mt-1 font-heading text-2xl text-foreground">
                     {formatINR(selected.price)}
                   </p>
                   {selected.appliedRules.length > 0 && (
-                    <p className="mt-1.5 text-xs text-muted-foreground">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       {selected.appliedRules.join(" · ")}
                     </p>
                   )}
@@ -155,7 +155,7 @@ export function PropertyMonthCalendar({
                 {selected.reservation ? (
                   <div>
                     <p className="label-eyebrow">Booking</p>
-                    <div className="mt-2 space-y-2.5">
+                    <div className="mt-2 space-y-2">
                       <p className="text-sm font-medium text-foreground">
                         {selected.reservation.guestName}
                       </p>
@@ -185,7 +185,7 @@ export function PropertyMonthCalendar({
                 ) : selected.blockReason ? (
                   <div>
                     <p className="label-eyebrow">Blocked</p>
-                    <p className="mt-1.5 text-sm text-muted-foreground">
+                    <p className="mt-2 text-sm text-muted-foreground">
                       {selected.blockReason}
                     </p>
                   </div>
@@ -219,16 +219,16 @@ function MonthGrid({
   const leadingBlanks = (firstDay.getUTCDay() + 6) % 7;
 
   return (
-    <section className="soft-card p-3 sm:p-4">
+    <section className="soft-card p-4 sm:p-4">
       {unitName && (
-        <h3 className="mb-3 text-sm font-medium text-foreground">{unitName}</h3>
+        <h3 className="mb-4 text-sm font-medium text-foreground">{unitName}</h3>
       )}
 
       <div className="grid grid-cols-7 gap-1">
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="pb-1 text-center text-[0.625rem] font-semibold tracking-wide text-muted-foreground uppercase"
+            className="pb-1 text-center text-xs font-semibold tracking-wide text-muted-foreground uppercase"
           >
             {day}
           </div>
@@ -250,7 +250,7 @@ function MonthGrid({
               type="button"
               onClick={() => onSelect(day)}
               className={cn(
-                "relative flex min-h-16 flex-col items-start gap-0.5 rounded-lg border p-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-20 sm:p-2",
+                "relative flex min-h-16 flex-col items-start gap-1 rounded-lg border p-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-20 sm:p-2",
                 booked
                   ? "border-transparent text-white"
                   : blocked
@@ -271,21 +271,21 @@ function MonthGrid({
                   "text-xs font-semibold",
                   isToday &&
                     !booked &&
-                    "grid size-5 place-items-center rounded-full bg-primary text-white",
+                    "grid size-6 place-items-center rounded-full bg-primary text-white",
                 )}
               >
                 {date.getUTCDate()}
               </span>
 
               {booked ? (
-                <span className="line-clamp-2 text-[0.625rem] leading-tight opacity-95">
+                <span className="line-clamp-2 text-xs leading-tight opacity-95">
                   {day.reservation!.isArrival && "→ "}
                   {day.reservation!.guestName}
                 </span>
               ) : blocked ? (
-                <Ban className="size-3" />
+                <Ban className="size-4" />
               ) : (
-                <span className="mt-auto text-[0.625rem] tabular-nums text-muted-foreground">
+                <span className="mt-auto text-xs tabular-nums text-muted-foreground">
                   {formatINR(day.price)}
                 </span>
               )}

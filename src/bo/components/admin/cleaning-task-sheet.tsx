@@ -189,7 +189,7 @@ function TaskFields({
   }
 
   return (
-    <form id={FORM_ID} onSubmit={submit} className="space-y-5">
+    <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       {!task && (
         <Field label="Which property?" required>
           <NativeSelect value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
@@ -215,7 +215,7 @@ function TaskFields({
       )}
 
       {canManage && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Field label="Which day?">
             <Input
               type="date"

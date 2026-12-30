@@ -36,7 +36,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             tickFormatter={(m: string) => formatBucket(m)}
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             dy={8}
           />
           <YAxis
@@ -44,7 +44,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             tickLine={false}
             axisLine={false}
             width={58}
-            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
             content={<ChartTooltip labelFormatter={(l) => formatBucket(String(l), true)} />}

@@ -179,13 +179,13 @@ export function ExpenseSheet({
 
   const pendingBanner =
     isEdit && expense!.status === "PENDING" ? (
-      <div className="rounded-xl border border-chart-4/25 bg-chart-4/8 p-3">
+      <div className="rounded-xl border border-chart-4/25 bg-chart-4/8 p-4">
         <p className="text-sm font-medium text-foreground">Waiting for approval</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Logged by {expense!.createdByName ?? "the team"} · {formatDateLong(expense!.date)}
         </p>
         {isFinance && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <Button size="lg" className="lg:h-10" disabled={busy !== null} onClick={() => mutate("approve")}>
               {busy === "approve" ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}
               Approve
@@ -205,18 +205,18 @@ export function ExpenseSheet({
       <div
         className={
           expense!.reimbursedAt
-            ? "flex items-center gap-3 rounded-xl border border-chart-1/25 bg-chart-1/8 p-3"
-            : "flex items-center gap-3 rounded-xl border border-chart-3/25 bg-chart-3/8 p-3"
+            ? "flex items-center gap-4 rounded-xl border border-chart-1/25 bg-chart-1/8 p-4"
+            : "flex items-center gap-4 rounded-xl border border-chart-3/25 bg-chart-3/8 p-4"
         }
       >
-        <HandCoins className={expense!.reimbursedAt ? "size-5 shrink-0 text-chart-1" : "size-5 shrink-0 text-chart-3"} />
+        <HandCoins className={expense!.reimbursedAt ? "size-6 shrink-0 text-chart-1" : "size-6 shrink-0 text-chart-3"} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-foreground">
             {expense!.reimbursedAt
               ? `Reimbursed to ${expense!.paidBy}`
               : `${expense!.paidBy} paid this · ${formatINR(expense!.amount)} owed`}
           </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {expense!.reimbursedAt
               ? `Paid back ${formatDateLong(expense!.reimbursedAt)}`
               : expense!.status === "PENDING"
@@ -384,10 +384,10 @@ function ExpenseFields({
   const safeReceipt = safeHttpUrl(receiptUrl);
 
   return (
-    <form id={FORM_ID} onSubmit={submit} className="space-y-5">
+    <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       {banner}
 
-      <fieldset disabled={readOnly} className="space-y-5">
+      <fieldset disabled={readOnly} className="space-y-6">
         <div className="rounded-2xl bg-muted/60 px-4 py-4">
           <label htmlFor="expense-amount" className="text-xs font-semibold text-muted-foreground">
             Amount
@@ -432,7 +432,7 @@ function ExpenseFields({
             </NativeSelect>
           </Field>
           <Field label="When did you pay?" required>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-11 text-base lg:h-10 lg:text-sm" />
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-12 text-base lg:h-10 lg:text-sm" />
           </Field>
         </div>
 
@@ -486,7 +486,7 @@ function ExpenseFields({
             value={receiptUrl ?? ""}
             onChange={(e) => setReceiptUrl(e.target.value || null)}
             placeholder="https://"
-            className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
+            className="h-10 w-full rounded-lg border border-input bg-card px-4 text-sm"
           />
           {safeReceipt && (
             <a href={safeReceipt} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-medium text-primary hover:underline">
@@ -524,8 +524,8 @@ function ExpenseFields({
 
 function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-lg bg-chart-3/8 p-3 text-xs leading-relaxed text-muted-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0 text-chart-3" />
+    <p className="flex items-start gap-2 rounded-lg bg-chart-3/8 p-4 text-xs leading-relaxed text-muted-foreground">
+      <Info className="mt-1 size-4 shrink-0 text-chart-3" />
       <span>{children}</span>
     </p>
   );

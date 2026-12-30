@@ -28,7 +28,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
   const steps = (at: number) => (
     <div>
       <p className="font-semibold text-primary">Step {at} of 3</p>
-      <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={at} className="mt-2 flex gap-1.5">
+      <div role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={3} aria-valuenow={at} className="mt-2 flex gap-2">
         {[1, 2, 3].map((n) => <span key={n} className={`h-2 flex-1 rounded-full ${n <= at ? "bg-primary" : "bg-secondary"}`} />)}
       </div>
     </div>
@@ -39,7 +39,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
         {steps(3)}
         <h1 className="text-3xl">{businessName} is set up</h1>
         <p className="text-muted-foreground">Your home is saved as a draft. Add photos, pay for it and make it live, and it appears on your booking site:</p>
-        <p className="rounded-xl bg-mist px-4 py-3 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
+        <p className="rounded-xl bg-mist px-4 py-2 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
         <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos</Link>
         <Link href="/admin" className="link self-center">Go to Today</Link>
       </div>
@@ -51,7 +51,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
       <h1 className="text-3xl">Add your first home</h1>
       <p className="text-muted-foreground">Just the basics. You can change them later.</p>
       <Field id="name" name="name" label="Name of the home" required />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <Field id="city" name="city" label="City" required />
         <Field id="state" name="state" label="State" required />
       </div>

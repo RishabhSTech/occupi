@@ -124,14 +124,14 @@ export default async function ReservationsPage({
         actions={
           <QuickAddButton
             kind="booking"
-            className="hidden h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[0.8125rem] font-semibold text-primary-foreground hover:bg-primary/90 lg:inline-flex [&_svg]:size-3.5"
+            className="hidden h-8 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 lg:inline-flex [&_svg]:size-4"
           >
             <Plus />
             Add booking
           </QuickAddButton>
         }
       />
-      <div className="mt-5">
+      <div className="mt-6">
         <ReservationsView
           reservations={reservations.map((r) => ({
             id: r.id,

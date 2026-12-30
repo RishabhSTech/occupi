@@ -157,10 +157,10 @@ export function QuickAddProvider({ data, children }: { data: QuickAddData; child
               <button
                 type="button"
                 onClick={a.run}
-                className="flex w-full items-center gap-3.5 soft-card p-3.5 text-left transition-colors active:bg-muted"
+                className="flex w-full items-center gap-4 soft-card p-4 text-left transition-colors active:bg-muted"
               >
-                <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${a.tone}`}>
-                  <a.icon className="size-5" />
+                <span className={`grid size-12 shrink-0 place-items-center rounded-xl ${a.tone}`}>
+                  <a.icon className="size-6" />
                 </span>
                 <span>
                   <span className="block text-base font-semibold text-foreground">{a.label}</span>
@@ -252,8 +252,8 @@ export function QuickAddButton({
       className={
         className ??
         (variant === "outline"
-          ? "inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[0.8125rem] font-semibold text-foreground hover:bg-muted [&_svg]:size-3.5"
-          : "inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[0.8125rem] font-semibold text-primary-foreground hover:bg-primary/90 [&_svg]:size-3.5")
+          ? "inline-flex h-8 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted [&_svg]:size-4"
+          : "inline-flex h-8 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 [&_svg]:size-4")
       }
     >
       {children}

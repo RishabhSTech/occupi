@@ -112,7 +112,7 @@ export default async function PropertiesPage() {
                   </div>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-border pt-3 text-sm">
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-4 text-sm">
                   <Stat label="Type" value={property.propertyType.toLowerCase()} />
                   <Stat
                     label="Occupancy"
@@ -139,10 +139,10 @@ export default async function PropertiesPage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[0.625rem] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
+      <dt className="text-xs font-semibold tracking-[0.1em] text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="mt-0.5 truncate capitalize tabular-nums text-foreground">
+      <dd className="mt-1 truncate capitalize tabular-nums text-foreground">
         {value}
       </dd>
     </div>

@@ -122,7 +122,7 @@ export function PeriodPicker({
 
       {tab === "custom" && (
         <form
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (customValid) go({ period: "custom", from: customFrom, to: customTo });
@@ -137,8 +137,8 @@ export function PeriodPicker({
         </form>
       )}
 
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
-        {pending && <Loader2 className="size-3 animate-spin" />}
+      <span className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+        {pending && <Loader2 className="size-4 animate-spin" />}
         {/* Month and year are already spelled out by their controls. */}
         {kind === "custom" && tab === "custom" ? label : null}
       </span>

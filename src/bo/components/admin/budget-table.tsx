@@ -15,18 +15,18 @@ export function BudgetTable({
   const overCount = budgets.filter((b) => b.isOverBudget).length;
 
   return (
-    <section className="soft-card p-5">
-      <div className="flex items-start justify-between gap-3">
+    <section className="soft-card p-6">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">
             Budget vs actual
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">This month</p>
+          <p className="mt-1 text-xs text-muted-foreground">This month</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {overCount > 0 && (
-            <span className="flex items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive">
-              <AlertTriangle className="size-3" />
+            <span className="flex items-center gap-2 rounded-full border border-destructive/25 bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">
+              <AlertTriangle className="size-4" />
               {overCount} over
             </span>
           )}
@@ -39,12 +39,12 @@ export function BudgetTable({
           No budgets set for this month.
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 space-y-4">
           {budgets.map((b) => {
             const pct = b.budget > 0 ? Math.min(150, (b.actual / b.budget) * 100) : 0;
             return (
               <li key={b.category}>
-                <div className="flex items-baseline justify-between gap-3 text-sm">
+                <div className="flex items-baseline justify-between gap-4 text-sm">
                   <span className="text-foreground">{b.category}</span>
                   <span className="tabular-nums text-muted-foreground">
                     <span
@@ -60,7 +60,7 @@ export function BudgetTable({
                     {formatINR(b.budget)}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div
                     className={
                       b.isOverBudget

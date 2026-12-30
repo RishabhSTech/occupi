@@ -35,10 +35,10 @@ export function PropertyExpenses({
 
   return (
     <section className="soft-card">
-      <div className="flex items-start justify-between gap-3 p-5 pb-3">
+      <div className="flex items-start justify-between gap-4 p-6 pb-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Expenses</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {periodLabel} · {expenses.length} {expenses.length === 1 ? "entry" : "entries"}
           </p>
         </div>
@@ -47,13 +47,13 @@ export function PropertyExpenses({
           onClick={() => openExpense({ propertyId })}
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          <Plus className="size-3.5" />
+          <Plus className="size-4" />
           Add
         </button>
       </div>
 
       {expenses.length === 0 ? (
-        <p className="px-5 pb-5 text-sm text-muted-foreground">No expenses recorded in this period.</p>
+        <p className="px-6 pb-6 text-sm text-muted-foreground">No expenses recorded in this period.</p>
       ) : (
         <>
           <ul className="divide-y divide-border border-t border-border">
@@ -62,18 +62,18 @@ export function PropertyExpenses({
                 <button
                   type="button"
                   onClick={() => openExpense({ propertyId, expense: e })}
-                  className="flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
+                  className="flex w-full items-center gap-4 px-6 py-2 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
                 >
                   <span className="w-20 shrink-0 text-xs tabular-nums text-muted-foreground">
                     {formatDateLong(e.date)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium text-foreground">{e.categoryName}</span>
-                      {e.receiptUrl && <Paperclip className="size-3 shrink-0 text-muted-foreground" aria-label="Has receipt" />}
+                      {e.receiptUrl && <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-label="Has receipt" />}
                     </span>
                     {e.description && (
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{e.description}</span>
+                      <span className="mt-1 block truncate text-xs text-muted-foreground">{e.description}</span>
                     )}
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
@@ -100,7 +100,7 @@ export function PropertyExpenses({
               </li>
             ))}
           </ul>
-          <div className="flex items-baseline justify-between gap-3 border-t-2 border-border bg-muted/40 px-5 py-3">
+          <div className="flex items-baseline justify-between gap-4 border-t-2 border-border bg-muted/40 px-6 py-2">
             <span className="text-sm font-semibold text-foreground">
               Total
               {channelFees > 0 && (

@@ -22,7 +22,7 @@ export function OccupancyChart({
             tickFormatter={(m: string) => formatBucket(m)}
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
             dy={8}
           />
           <YAxis
@@ -31,7 +31,7 @@ export function OccupancyChart({
             axisLine={false}
             width={42}
             domain={[0, 100]}
-            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
             cursor={{ fill: "var(--muted)", opacity: 0.5 }}

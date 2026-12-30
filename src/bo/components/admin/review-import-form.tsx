@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import type { ReviewSource } from "@prisma/client";
 
 const selectClass =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 w-full rounded-lg border border-border bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
  * Adding a review by hand - almost always one carried over from an OTA. These
@@ -128,7 +128,7 @@ export function ReviewImportForm({
           </p>
         </DialogHeader>
 
-        <form onSubmit={submit} className="space-y-5 px-6 py-6">
+        <form onSubmit={submit} className="space-y-6 px-6 py-6">
           <Field label="Property" required>
             <select
               value={propertyId}
@@ -154,7 +154,7 @@ export function ReviewImportForm({
             />
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <p className="label-eyebrow">Category scores (optional)</p>
             {REVIEW_CATEGORIES.map((category) => (
               <StarInput
@@ -170,7 +170,7 @@ export function ReviewImportForm({
           </div>
 
           <div>
-            <Label className="mb-2 text-[0.8125rem] font-semibold text-muted-foreground">
+            <Label className="mb-2 text-sm font-semibold text-muted-foreground">
               Where was this posted?
             </Label>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -185,21 +185,21 @@ export function ReviewImportForm({
                       aria-pressed={selected}
                       title={meta.label}
                       className={cn(
-                        "relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-2 text-center transition-all",
+                        "relative flex flex-col items-center gap-2 rounded-xl border-2 p-2 text-center transition-all",
                         selected
                           ? "border-foreground shadow-sm"
                           : "border-transparent hover:border-border",
                       )}
                     >
-                      <span className="flex size-9 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10">
+                      <span className="flex size-10 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10">
                         <img src={meta.logo} alt="" className="h-[70%] w-[70%] object-contain" />
                       </span>
-                      <span className="line-clamp-1 text-[0.625rem] font-medium text-muted-foreground">
+                      <span className="line-clamp-1 text-xs font-medium text-muted-foreground">
                         {meta.label}
                       </span>
                       {selected && (
                         <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-foreground text-background">
-                          <Check className="size-2.5" />
+                          <Check className="size-2" />
                         </span>
                       )}
                     </button>
@@ -280,11 +280,11 @@ export function ReviewImportForm({
           </div>
 
           <div>
-            <Label className="mb-2 text-[0.8125rem] font-semibold text-muted-foreground">
+            <Label className="mb-2 text-sm font-semibold text-muted-foreground">
               Topics ({MAX_TOPICS} max)
             </Label>
             <TopicPicker value={topics} onChange={setTopics} />
-            <p className="mt-1.5 text-xs text-muted-foreground">
+            <p className="mt-2 text-xs text-muted-foreground">
               Drives the chips above the reviews. Left blank, they&rsquo;re
               inferred from the review text.
             </p>
@@ -312,14 +312,14 @@ export function ReviewImportForm({
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-lg bg-destructive/8 p-3 text-sm text-destructive"
+              className="flex items-start gap-2 rounded-lg bg-destructive/8 p-4 text-sm text-destructive"
             >
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <AlertCircle className="mt-1 size-4 shrink-0" />
               {error}
             </p>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             <Button type="submit" disabled={submitting}>
               {submitting && <Loader2 className="animate-spin" />}
               Save review
@@ -345,7 +345,7 @@ function Field({
 }) {
   return (
     <div>
-      <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+      <Label className="mb-2 text-sm font-semibold text-muted-foreground">
         {label}
         {required && <span className="text-primary"> *</span>}
       </Label>

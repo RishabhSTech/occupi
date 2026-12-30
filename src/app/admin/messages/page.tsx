@@ -40,10 +40,10 @@ export default async function MessagesPage() {
           {requests.length === 0 ? (
             <EmptyState title="No requests yet" description="When a guest asks to book on your website, it shows here." />
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {requests.map((r) => (
                 <li key={r.id} className="soft-card p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground">{r.guestName}</p>
                       <p className="text-xs text-muted-foreground">
@@ -60,7 +60,7 @@ export default async function MessagesPage() {
                   </div>
                   {r.message && <p className="mt-2 text-sm whitespace-pre-line text-foreground">{r.message}</p>}
                   {r.status === "NEW" && (
-                    <div className="oc-theme oc-app mt-3 flex !min-h-0 flex-wrap gap-2 !bg-transparent">
+                    <div className="oc-theme oc-app mt-4 flex !min-h-0 flex-wrap gap-2 !bg-transparent">
                       <Link className="btn btn-primary btn-sm" href={`/admin/reservations/new?enquiry=${r.id}`}>Add a booking</Link>
                       <HandledButton id={r.id} />
                     </div>
@@ -75,10 +75,10 @@ export default async function MessagesPage() {
           {emails.length === 0 ? (
             <EmptyState title="No booking emails yet" description="Connect your inbox on Booking sites and emails from Airbnb and others show here." />
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {emails.map((e) => (
                 <li key={e.id} className="soft-card p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <p className="min-w-0 text-sm font-medium text-foreground">{e.subject}</p>
                     <Badge className={e.status === "PROCESSED" ? "border-chart-1/25 bg-chart-1/10 text-chart-1" : "border-chart-4/25 bg-chart-4/10 text-chart-4"}>
                       {e.status === "PROCESSED" ? "Read" : e.status === "NEEDS_REVIEW" ? "Needs checking" : "Failed"}
@@ -103,16 +103,16 @@ export default async function MessagesPage() {
           {messages.length === 0 ? (
             <EmptyState title="Nothing logged yet" description="Paste in a message from Airbnb or Booking.com so your team can see it." />
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {messages.map((m) => (
                 <li key={m.id} className="soft-card p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <p className="text-sm font-medium text-foreground">{m.reservation?.guest.name ?? m.guest?.name ?? "Guest"}</p>
                     <Badge className="border-border bg-muted text-muted-foreground">{m.source ? SOURCE_LABELS[m.source] : m.channel.toLowerCase()}</Badge>
                   </div>
                   {m.subject && <p className="mt-2 text-sm font-medium text-foreground">{m.subject}</p>}
                   <p className="mt-1 text-xs whitespace-pre-line text-muted-foreground">{m.body}</p>
-                  <p className="mt-2 text-[0.6875rem] text-muted-foreground/70">{formatDateLong(m.createdAt)}</p>
+                  <p className="mt-2 text-xs text-muted-foreground/70">{formatDateLong(m.createdAt)}</p>
                 </li>
               ))}
             </ul>

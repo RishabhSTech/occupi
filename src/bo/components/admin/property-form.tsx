@@ -10,7 +10,7 @@ import { Label } from "@/bo/components/ui/label";
 import { Textarea } from "@/bo/components/ui/textarea";
 
 const selectClass =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 w-full rounded-lg border border-border bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function PropertyForm() {
   const router = useRouter();
@@ -71,8 +71,8 @@ export function PropertyForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 soft-card p-6">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} className="space-y-6 soft-card p-6">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field label="Name" required>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Lake View Villa" required />
         </Field>
@@ -136,18 +136,18 @@ export function PropertyForm() {
         />
       </Field>
 
-      <p className="rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="rounded-lg bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
         A new home is not live yet, so guests cannot see it. Add photos, then set it to Live.
       </p>
 
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/8 p-3 text-sm text-destructive">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/8 p-4 text-sm text-destructive">
+          <AlertCircle className="mt-1 size-4 shrink-0" />
           {error}
         </p>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex gap-4">
         <Button type="submit" size="lg" disabled={submitting}>
           {submitting && <Loader2 className="animate-spin" />}
           Create property
@@ -173,7 +173,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+      <Label className="mb-2 text-sm font-semibold text-muted-foreground">
         {label}
         {required && <span className="text-primary"> *</span>}
       </Label>

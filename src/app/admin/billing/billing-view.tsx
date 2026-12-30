@@ -55,7 +55,7 @@ export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: 
         {s.invoices.length === 0 ? <p className="mt-2 text-muted-foreground">No invoices yet.</p> : (
           <ul className="mt-2 divide-y divide-border">
             {s.invoices.map((i) => (
-              <li key={i.id} className="flex min-h-12 items-center justify-between gap-3">
+              <li key={i.id} className="flex min-h-12 items-center justify-between gap-4">
                 <Link className="link" href={`/api/billing/invoices/${i.id}`} target="_blank" rel="noreferrer">{i.number}</Link>
                 <span className="text-muted-foreground">{i.issuedAt.toISOString().slice(0, 10)}, {rupees(i.totalPaise)}</span>
               </li>

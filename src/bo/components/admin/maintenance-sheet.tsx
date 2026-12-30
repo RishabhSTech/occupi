@@ -156,7 +156,7 @@ function MaintenanceFields({
   }
 
   return (
-    <form id={FORM_ID} onSubmit={submit} className="space-y-5">
+    <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       {!task && (
         <>
           <Field label="Property" required>

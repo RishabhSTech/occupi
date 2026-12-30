@@ -24,7 +24,7 @@ export function AdminMobileNav({ role, userName, scoped }: { role: RoleName; use
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 glass-bar border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {tabs.left.map((t) => (
@@ -40,7 +40,7 @@ export function AdminMobileNav({ role, userName, scoped }: { role: RoleName; use
               >
                 <Plus className="size-6" strokeWidth={2.5} />
               </button>
-              <span className="mt-0.5 text-xs font-medium text-primary">Add</span>
+              <span className="mt-1 text-xs font-medium text-primary">Add</span>
             </li>
           )}
           {tabs.right.map((t) => (
@@ -71,25 +71,25 @@ export function AdminMobileNav({ role, userName, scoped }: { role: RoleName; use
                   href={item.href}
                   onClick={() => setMoreOpen(false)}
                   className={cn(
-                    "flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-[0.8125rem] font-medium transition-colors",
+                    "flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center text-sm font-medium transition-colors",
                     active ? "bg-primary/10 text-primary" : "bg-muted/70 text-foreground active:bg-muted",
                   )}
                 >
-                  <item.icon className="size-5" />
+                  <item.icon className="size-6" />
                   <span className="leading-tight">{item.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
-        <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-muted/70 px-4 py-3">
+        <div className="mt-2 flex items-center justify-between gap-4 rounded-2xl bg-muted/70 px-4 py-2">
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium text-foreground">{userName}</span>
             <span className="block text-xs capitalize text-muted-foreground">
               {role.replace(/_/g, " ").toLowerCase()}
             </span>
           </span>
-          <SignOutButton className="flex h-10 items-center rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/8" />
+          <SignOutButton className="flex h-10 items-center rounded-lg px-4 text-sm font-medium text-destructive hover:bg-destructive/8" />
         </div>
       </ResponsiveSheet>
     </>
@@ -109,7 +109,7 @@ function Tab({ tab, active }: { tab: MobileTab; active: boolean }) {
       >
         <span
           className={cn(
-            "grid h-7 w-12 place-items-center rounded-full transition-colors",
+            "grid h-8 w-12 place-items-center rounded-full transition-colors",
             active && "bg-primary/10 dark:bg-sidebar-primary/15",
           )}
         >

@@ -61,7 +61,7 @@ export default async function PropertyFinancePage({
     <AdminPage>
       <Link
         href={`/admin/finance?${query}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" />
         Back to finance
@@ -89,7 +89,7 @@ export default async function PropertyFinancePage({
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PeriodPicker
           key={query}
           kind={period.kind}
@@ -99,7 +99,7 @@ export default async function PropertyFinancePage({
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Total funds deployed"
           value={formatINRCompact(capital.totalFundsDeployed)}
@@ -141,12 +141,12 @@ export default async function PropertyFinancePage({
         />
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <section className="soft-card p-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">
             Revenue vs expenses
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">{period.label} · by {period.bucket}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{period.label} · by {period.bucket}</p>
           <div className="mt-4">
             <RevenueChart data={finance.series} />
           </div>
@@ -155,20 +155,20 @@ export default async function PropertyFinancePage({
         <CapitalRecovery capital={capital} />
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <PLStatement
           title={`Profit & loss - ${period.label}`}
           pl={pl}
           channels={channels}
         />
 
-        <div className="space-y-5">
-          <section className="soft-card p-5">
+        <div className="space-y-6">
+          <section className="soft-card p-6">
             <h2 className="text-sm font-semibold text-foreground">Break-even</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Monthly revenue needed to cover fixed and variable costs
             </p>
-            <dl className="mt-4 space-y-2.5 text-sm">
+            <dl className="mt-4 space-y-2 text-sm">
               <Row
                 label="Monthly fixed costs"
                 value={formatINR(breakEven.monthlyFixedCosts)}
@@ -186,7 +186,7 @@ export default async function PropertyFinancePage({
                 label="Current month revenue"
                 value={formatINR(breakEven.currentRevenue)}
               />
-              <div className="flex items-baseline justify-between border-t border-border pt-2.5">
+              <div className="flex items-baseline justify-between border-t border-border pt-2">
                 <dt className="text-muted-foreground">
                   {breakEven.surplus >= 0 ? "Above break-even" : "Below break-even"}
                 </dt>
@@ -207,7 +207,7 @@ export default async function PropertyFinancePage({
         </div>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PropertyExpenses
           propertyId={property.id}
           periodLabel={period.label}
@@ -233,7 +233,7 @@ export default async function PropertyFinancePage({
         />
       </div>
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Channel profitability
         </h2>
@@ -242,8 +242,8 @@ export default async function PropertyFinancePage({
         </div>
       </section>
 
-      <section className="mt-5 soft-card p-5">
-        <div className="flex items-center justify-between gap-3">
+      <section className="mt-6 soft-card p-6">
+        <div className="flex items-center justify-between gap-4">
           <h2 className="text-sm font-semibold text-foreground">
             Recurring expenses
           </h2>
@@ -263,10 +263,10 @@ export default async function PropertyFinancePage({
             {finance.recurring.map((r) => (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0"
               >
                 <span className="text-foreground">{r.categoryName}</span>
-                <span className="flex items-center gap-3 text-muted-foreground">
+                <span className="flex items-center gap-4 text-muted-foreground">
                   <span className="text-xs capitalize">
                     {r.frequency.toLowerCase().replace("_", " ")} · day{" "}
                     {r.dayOfMonth}
@@ -294,7 +294,7 @@ function Row({
   strong?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex items-baseline justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
       <dd
         className={

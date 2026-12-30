@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  */
 
 export const fieldControlClass =
-  "h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 lg:h-10 lg:text-sm";
+  "h-12 w-full rounded-lg border border-input bg-card px-4 text-base text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 lg:h-10 lg:text-sm";
 
 export function Field({
   label,
@@ -28,7 +28,7 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">
+      <span className="mb-2 block text-xs font-semibold text-muted-foreground">
         {label}
         {required && <span className="text-primary"> *</span>}
       </span>
@@ -78,7 +78,7 @@ export function ChipGroup<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "h-10 rounded-full border px-4 text-sm font-medium transition-colors lg:h-9",
+              "h-10 rounded-full border px-4 text-sm font-medium transition-colors lg:h-10",
               active
                 ? "border-primary bg-primary text-white"
                 : "border-border bg-card text-foreground hover:bg-muted",
@@ -106,25 +106,25 @@ export function Stepper({
   max?: number;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2">
+    <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-4 py-2">
       <span className="text-sm font-medium text-foreground">{label}</span>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <button
           type="button"
           aria-label={`Fewer ${label.toLowerCase()}`}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="grid size-9 place-items-center rounded-full border border-border text-foreground disabled:opacity-30"
+          className="grid size-10 place-items-center rounded-full border border-border text-foreground disabled:opacity-30"
         >
           <Minus className="size-4" />
         </button>
-        <span className="w-5 text-center text-base font-semibold tabular-nums">{value}</span>
+        <span className="w-6 text-center text-base font-semibold tabular-nums">{value}</span>
         <button
           type="button"
           aria-label={`More ${label.toLowerCase()}`}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
-          className="grid size-9 place-items-center rounded-full border border-border text-foreground disabled:opacity-30"
+          className="grid size-10 place-items-center rounded-full border border-border text-foreground disabled:opacity-30"
         >
           <Plus className="size-4" />
         </button>
@@ -135,7 +135,7 @@ export function Stepper({
 
 export function FormSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <h3 className="text-base font-semibold text-foreground">
         {title}
       </h3>
@@ -147,7 +147,7 @@ export function FormSection({ title, children }: { title: string; children: Reac
 export function FormError({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-lg bg-destructive/8 px-3 py-2.5 text-sm text-destructive">
+    <p role="alert" className="rounded-lg bg-destructive/8 px-4 py-2 text-sm text-destructive">
       {children}
     </p>
   );

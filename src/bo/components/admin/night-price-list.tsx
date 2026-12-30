@@ -18,16 +18,16 @@ function chipClass(label: string) {
 /** Upcoming nights with their final price and what moved it. */
 export function NightPriceList({ nights }: { nights: NightPrice[] }) {
   return (
-    <ul className="mt-3 space-y-1.5">
+    <ul className="mt-4 space-y-2">
       {nights.map((night) => {
         const changed = night.price !== night.basePrice;
         const up = night.price > night.basePrice;
         return (
-          <li key={night.date} className="flex items-start justify-between gap-3 text-sm">
-            <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-muted-foreground">
+          <li key={night.date} className="flex items-start justify-between gap-4 text-sm">
+            <span className="flex min-w-0 flex-wrap items-center gap-2 text-muted-foreground">
               <span className="w-20 shrink-0">{formatDateShort(night.date)}</span>
               {night.appliedRules.map((label) => (
-                <span key={label} className={`rounded-full px-1.5 py-0.5 text-[0.6875rem] font-medium ${chipClass(label)}`}>
+                <span key={label} className={`rounded-full px-2 py-1 text-xs font-medium ${chipClass(label)}`}>
                   {label}
                 </span>
               ))}

@@ -63,7 +63,7 @@ export function ExtraIncomeManager({
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-3">
+        <div className="mt-4">
           <EmptyState
             title="No extra income in this period"
             description="Add a mattress we charged for, or a booking we gave to another flat."
@@ -71,19 +71,19 @@ export function ExtraIncomeManager({
         </div>
       ) : (
         <>
-          <ul className="mt-3 divide-y divide-border overflow-hidden soft-card">
+          <ul className="mt-4 divide-y divide-border overflow-hidden soft-card">
             {rows.map((r) => (
               <li key={r.id}>
                 <button
                   type="button"
                   onClick={() => show(r)}
-                  className="flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
+                  className="flex w-full items-start justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[0.9375rem] font-semibold text-foreground">
+                    <span className="block text-sm font-semibold text-foreground">
                       {EXTRA_INCOME_LABELS[r.type]}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                    <span className="mt-1 block text-xs text-muted-foreground">
                       {formatDateLong(r.date)} · {r.propertyName}
                     </span>
                     {r.description && (
@@ -97,7 +97,7 @@ export function ExtraIncomeManager({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-right text-sm text-muted-foreground">
+          <p className="mt-4 text-right text-sm text-muted-foreground">
             Total <span className="font-semibold tabular-nums text-foreground">{formatINR(total)}</span>
           </p>
         </>
@@ -201,7 +201,7 @@ function ExtraIncomeForm({
   }
 
   return (
-    <form id={FORM_ID} onSubmit={submit} className="space-y-5">
+    <form id={FORM_ID} onSubmit={submit} className="space-y-6">
       <Field label="What was it for?">
         <ChipGroup
           ariaLabel="Type of extra income"
@@ -232,7 +232,7 @@ function ExtraIncomeForm({
         />
       </Field>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <Field label="Date" required>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldControlClass} />
         </Field>

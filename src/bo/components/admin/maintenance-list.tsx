@@ -41,14 +41,14 @@ export function MaintenanceList({
             type="button"
             disabled={!can.manageCleaning}
             onClick={() => openMaintenance({ task })}
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-muted/60 disabled:cursor-default lg:hover:bg-muted/40"
+            className="flex w-full items-center gap-4 px-4 py-4 text-left active:bg-muted/60 disabled:cursor-default lg:hover:bg-muted/40"
           >
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-foreground">{task.title}</span>
-              <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              <span className="mt-1 block truncate text-xs text-muted-foreground">
                 {task.propertyName} · {formatDateLong(task.createdAt)}
               </span>
-              <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <Badge className={PRIORITY_STYLES[task.priority]}>{task.priority.toLowerCase()}</Badge>
                 <Badge className="border-border bg-muted text-muted-foreground">{STATUS_LABEL[task.status]}</Badge>
                 <span
@@ -57,7 +57,7 @@ export function MaintenanceList({
                     task.assignedToId ? "text-muted-foreground" : "text-chart-4",
                   )}
                 >
-                  <UserRound className="size-3.5" />
+                  <UserRound className="size-4" />
                   {task.assignedToId ? staffName.get(task.assignedToId) ?? "Assigned" : "Unassigned"}
                 </span>
               </span>
@@ -86,7 +86,7 @@ export function MaintenanceList({
 
       {closed.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer list-none px-1 text-[0.8125rem] font-semibold text-muted-foreground">
+          <summary className="cursor-pointer list-none px-1 text-sm font-semibold text-muted-foreground">
             Resolved ({closed.length})
           </summary>
           <div className="mt-2">{list(closed.slice(0, 30))}</div>

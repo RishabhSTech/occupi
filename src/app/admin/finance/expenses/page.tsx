@@ -81,12 +81,12 @@ export default async function ExpensesPage({
       />
 
       {reimbursements && (
-        <div className="mt-5">
+        <div className="mt-6">
           <ReimbursementPanel summary={reimbursements} active={paidBy && owedOnly ? paidBy : undefined} />
         </div>
       )}
 
-      <div className="mt-5">
+      <div className="mt-6">
         <ExpenseList
           expenses={expenses.map((e) => ({
             id: e.id,

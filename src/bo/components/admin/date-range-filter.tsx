@@ -40,7 +40,7 @@ export function DateRangeFilter({
         <NativeSelect
           value={mode}
           aria-label={label}
-          className="h-10 lg:h-9"
+          className="h-10 lg:h-10"
           onChange={(e) => {
             const next = e.target.value;
             setMode(next);
@@ -65,7 +65,7 @@ export function DateRangeFilter({
 
       {mode === "custom" && (
         <form
-          className="col-span-2 flex flex-wrap items-center gap-1.5"
+          className="col-span-2 flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (valid) onChange({ from: customFrom, to: customTo });
@@ -77,7 +77,7 @@ export function DateRangeFilter({
             value={customFrom}
             max={customTo || undefined}
             onChange={(e) => setCustomFrom(e.target.value)}
-            className="h-10 w-auto flex-1 sm:w-38 sm:flex-none lg:h-9"
+            className="h-10 w-auto flex-1 sm:w-38 sm:flex-none lg:h-10"
           />
           <span className="text-xs text-muted-foreground">to</span>
           <Input
@@ -86,9 +86,9 @@ export function DateRangeFilter({
             value={customTo}
             min={customFrom || undefined}
             onChange={(e) => setCustomTo(e.target.value)}
-            className="h-10 w-auto flex-1 sm:w-38 sm:flex-none lg:h-9"
+            className="h-10 w-auto flex-1 sm:w-38 sm:flex-none lg:h-10"
           />
-          <Button type="submit" size="sm" className="h-10 lg:h-9" disabled={!valid || (!dirty && active === "custom")}>
+          <Button type="submit" size="sm" className="h-10 lg:h-10" disabled={!valid || (!dirty && active === "custom")}>
             Apply
           </Button>
         </form>

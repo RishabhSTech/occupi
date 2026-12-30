@@ -21,7 +21,7 @@ const NEEDS_DATE_RANGE = new Set(["HOLIDAY", "HIGH_DEMAND", "CUSTOM_RANGE"]);
 const NEEDS_MIN_NIGHTS = new Set(["LONG_STAY", "LAST_MINUTE"]);
 
 const selectClass =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 w-full rounded-lg border border-border bg-card px-4 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 type RuleRow = {
   id: string;
@@ -120,7 +120,7 @@ export function PricingRuleEditor({
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Active rules
         </h3>
         <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
@@ -129,12 +129,12 @@ export function PricingRuleEditor({
         </Button>
       </div>
 
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-4 space-y-2">
         {rules.length === 0 && (
           <li className="text-sm text-muted-foreground">No rules yet - base rate applies every night.</li>
         )}
         {rules.map((rule) => (
-          <li key={rule.id} className="flex items-center justify-between gap-3 text-sm">
+          <li key={rule.id} className="flex items-center justify-between gap-4 text-sm">
             <span className={rule.isActive ? "text-foreground" : "text-muted-foreground line-through"}>
               {rule.name}
             </span>
@@ -164,7 +164,7 @@ export function PricingRuleEditor({
                     aria-label={`Delete ${rule.name}`}
                     className="text-muted-foreground transition-colors hover:text-destructive"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 className="size-4" />
                   </button>
                 </>
               )}
@@ -182,14 +182,14 @@ export function PricingRuleEditor({
 
           <div className="space-y-4">
             <div>
-              <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+              <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                 Name
               </Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Weekend premium" />
             </div>
 
             <div>
-              <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+              <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                 Applies when
               </Label>
               <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={selectClass}>
@@ -202,15 +202,15 @@ export function PricingRuleEditor({
             </div>
 
             {NEEDS_DATE_RANGE.has(type) && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+                  <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                     From
                   </Label>
                   <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                 </div>
                 <div>
-                  <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+                  <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                     To
                   </Label>
                   <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
@@ -220,16 +220,16 @@ export function PricingRuleEditor({
 
             {NEEDS_MIN_NIGHTS.has(type) && (
               <div>
-                <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+                <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                   {type === "LONG_STAY" ? "Minimum nights to qualify" : "Days before check-in"}
                 </Label>
                 <Input type="number" min={1} value={minNights} onChange={(e) => setMinNights(e.target.value)} placeholder={type === "LONG_STAY" ? "7" : "3"} />
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+                <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                   Adjustment
                 </Label>
                 <select
@@ -242,7 +242,7 @@ export function PricingRuleEditor({
                 </select>
               </div>
               <div>
-                <Label className="mb-1.5 text-[0.8125rem] font-semibold text-muted-foreground">
+                <Label className="mb-2 text-sm font-semibold text-muted-foreground">
                   Value (+/-)
                 </Label>
                 <Input

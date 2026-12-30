@@ -66,7 +66,7 @@ export default async function ExtraIncomePage({ searchParams }: PageProps<"/admi
         description="Money we earn besides our own guests' stays - extra mattresses, bookings given to other flats, and so on. It counts in Finance."
       />
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PeriodPicker
           key={`${period.kind}-${toISODate(period.from)}-${toISODate(period.to)}`}
           kind={period.kind}
@@ -80,7 +80,7 @@ export default async function ExtraIncomePage({ searchParams }: PageProps<"/admi
         {rows.length} {rows.length === 1 ? "entry" : "entries"} · <span className="font-semibold text-foreground">{formatINR(total)}</span>
       </p>
 
-      <div className="mt-3">
+      <div className="mt-4">
         <ExtraIncomeManager rows={rows} properties={properties} total={total} />
       </div>
     </AdminPage>

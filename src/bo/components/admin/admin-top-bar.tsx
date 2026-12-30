@@ -39,8 +39,8 @@ export function AdminTopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-       <div className="flex h-14 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+      <header className="sticky top-0 z-30 glass-bar border-b border-border pt-[env(safe-area-inset-top)]">
+       <div className="flex h-14 items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href={isCleaner ? "/admin/operations" : scoped ? "/admin/reservations" : "/admin"} className="shrink-0 lg:hidden" aria-label="Home">
           <OccupiMark className="size-8" />
         </Link>
@@ -48,11 +48,11 @@ export function AdminTopBar({
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm text-muted-foreground transition-colors hover:border-brand-mist sm:max-w-sm sm:rounded-lg lg:h-9"
+            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground transition-colors hover:border-brand-mist sm:max-w-sm sm:rounded-lg lg:h-10"
           >
             <Search className="size-4 shrink-0" />
             <span className="flex-1 truncate text-left">Search</span>
-            <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[0.625rem] sm:block">
+            <kbd className="hidden rounded border border-border bg-muted px-2 py-1 font-mono text-xs sm:block">
               ⌘K
             </kbd>
           </button>
@@ -71,7 +71,7 @@ export function AdminTopBar({
                 <Button variant="ghost" size="icon-sm" className="relative">
                   <Bell />
                   {notifications.length > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-primary text-[0.5625rem] font-semibold text-white">
+                    <span className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-primary text-xs font-semibold text-white">
                       {notifications.length}
                     </span>
                   )}
@@ -82,7 +82,7 @@ export function AdminTopBar({
               }
             />
             <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-0">
-              <div className="border-b border-border px-4 py-3">
+              <div className="border-b border-border px-4 py-2">
                 <p className="text-sm font-semibold text-foreground">
                   Notifications
                 </p>
@@ -94,26 +94,26 @@ export function AdminTopBar({
               ) : (
                 <ul className="max-h-80 divide-y divide-border overflow-y-auto">
                   {notifications.map((n) => (
-                    <li key={n.id} className="px-4 py-3">
+                    <li key={n.id} className="px-4 py-2">
                       <div className="flex items-start gap-2">
                         <span
                           aria-hidden
                           className={
                             n.severity === "CRITICAL"
-                              ? "mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive"
+                              ? "mt-2 size-1.5 shrink-0 rounded-full bg-destructive"
                               : n.severity === "WARNING"
-                                ? "mt-1.5 size-1.5 shrink-0 rounded-full bg-chart-4"
-                                : "mt-1.5 size-1.5 shrink-0 rounded-full bg-chart-3"
+                                ? "mt-2 size-1.5 shrink-0 rounded-full bg-chart-4"
+                                : "mt-2 size-1.5 shrink-0 rounded-full bg-chart-3"
                           }
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground">
                             {n.title}
                           </p>
-                          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                             {n.body}
                           </p>
-                          <p className="mt-1 text-[0.6875rem] text-muted-foreground/70">
+                          <p className="mt-1 text-xs text-muted-foreground/70">
                             {formatDateLong(n.createdAt)}
                           </p>
                           {n.link && (

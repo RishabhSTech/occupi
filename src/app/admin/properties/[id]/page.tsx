@@ -91,7 +91,7 @@ export default async function AdminPropertyPage({
     <AdminPage>
       <Link
         href="/admin/properties"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" />
         Back to properties
@@ -143,7 +143,7 @@ export default async function AdminPropertyPage({
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard label="Base price" value={formatINR(Number(property.basePrice))} />
         <KpiCard label="Revenue" value={formatINRCompact(pl.grossRevenue)} />
         <KpiCard label="Net income" value={formatINRCompact(pl.netOperatingIncome)} />
@@ -165,7 +165,7 @@ export default async function AdminPropertyPage({
           <TabsTrigger value="ops">Operations</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="mt-5">
+        <TabsContent value="overview" className="mt-6">
           {canEdit ? (
             <div className="oc-theme oc-app !min-h-0 !bg-transparent">
               <ListingEditor
@@ -187,11 +187,11 @@ export default async function AdminPropertyPage({
           )}
         </TabsContent>
 
-        <TabsContent value="rooms" className="mt-5">
+        <TabsContent value="rooms" className="mt-6">
           <Card title="Units">
             <ul className="divide-y divide-border">
               {property.units.map((unit) => (
-                <li key={unit.id} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+                <li key={unit.id} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
                   <span className="text-sm font-medium text-foreground">
                     {unit.name}
                   </span>
@@ -205,7 +205,7 @@ export default async function AdminPropertyPage({
           </Card>
         </TabsContent>
 
-        <TabsContent value="pricing" className="mt-5 space-y-5">
+        <TabsContent value="pricing" className="mt-6 space-y-6">
           <Card title="Base pricing">
             <BasePricingEditor
               propertyId={property.id}
@@ -240,7 +240,7 @@ export default async function AdminPropertyPage({
             />
           </Card>
 
-          <section className="soft-card p-5">
+          <section className="soft-card p-6">
             <DynamicPricingEditor
               embedded
               propertyId={property.id}
@@ -250,14 +250,14 @@ export default async function AdminPropertyPage({
           </section>
         </TabsContent>
 
-        <TabsContent value="channels" className="mt-5">
+        <TabsContent value="channels" className="mt-6">
           <Card title="Linked calendars" description="Link Airbnb, Booking.com and Agoda on the Booking sites screen.">
             {property.units.every((u) => u.feeds.length === 0) ? (
               <p className="text-sm text-muted-foreground">No booking site is linked to this home yet.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {property.units.flatMap((u) => u.feeds).map((feed) => (
-                  <li key={feed.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li key={feed.id} className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
                     <p className="text-sm font-medium text-foreground">{SOURCE_LABELS[feed.source]}</p>
                     <Badge className={feed.status === "OK" ? "border-chart-1/25 bg-chart-1/10 text-chart-1" : "border-destructive/25 bg-destructive/10 text-destructive"}>
                       {feed.status === "OK" ? "working" : feed.status.toLowerCase()}
@@ -269,7 +269,7 @@ export default async function AdminPropertyPage({
           </Card>
         </TabsContent>
 
-        <TabsContent value="reviews" className="mt-5">
+        <TabsContent value="reviews" className="mt-6">
           <Card
             title="Reviews"
             description={
@@ -287,7 +287,7 @@ export default async function AdminPropertyPage({
                 channels can be added by hand above.
               </p>
             ) : (
-              <ul className="-mx-5 divide-y divide-border">
+              <ul className="-mx-6 divide-y divide-border">
                 {reviewRows.map((review) => (
                   <ReviewRow key={review.id} review={review} />
                 ))}
@@ -296,11 +296,11 @@ export default async function AdminPropertyPage({
           </Card>
         </TabsContent>
 
-        <TabsContent value="bookings" className="mt-5">
+        <TabsContent value="bookings" className="mt-6">
           <Card title="Recent bookings">
             <ul className="divide-y divide-border">
               {property.reservations.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground">
                       {r.guest.name}
@@ -326,7 +326,7 @@ export default async function AdminPropertyPage({
           </Card>
         </TabsContent>
 
-        <TabsContent value="ops" className="mt-5 space-y-5">
+        <TabsContent value="ops" className="mt-6 space-y-6">
           <Card title="Cleaning queue">
             {property.cleaningTasks.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -335,7 +335,7 @@ export default async function AdminPropertyPage({
             ) : (
               <ul className="divide-y divide-border">
                 {property.cleaningTasks.map((task) => (
-                  <li key={task.id} className="flex items-center justify-between py-2.5 text-sm first:pt-0 last:pb-0">
+                  <li key={task.id} className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0">
                     <span className="capitalize text-foreground">
                       {task.status.toLowerCase().replace(/_/g, " ")}
                     </span>
@@ -354,7 +354,7 @@ export default async function AdminPropertyPage({
             ) : (
               <ul className="divide-y divide-border">
                 {property.maintenanceTasks.map((task) => (
-                  <li key={task.id} className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
+                  <li key={task.id} className="flex items-center justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0">
                     <span className="text-foreground">{task.title}</span>
                     <Badge className="border-chart-4/25 bg-chart-4/10 text-chart-4">
                       {task.priority.toLowerCase()}
@@ -380,10 +380,10 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="soft-card p-5">
+    <section className="soft-card p-6">
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       {description && (
-        <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
       )}
       <div className="mt-4">{children}</div>
     </section>

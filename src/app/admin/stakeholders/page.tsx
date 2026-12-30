@@ -38,7 +38,7 @@ export default async function StakeholdersPage() {
         description="Home owners and investors, what they put in and what their home has earned."
       />
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-6 space-y-6">
         {stakeholders.length === 0 && (
           <EmptyState title="No owners yet" description="If someone else owns or funds a home, add them below to see what it earns for them." />
         )}
@@ -60,7 +60,7 @@ export default async function StakeholdersPage() {
               key={s.id}
               className="soft-card"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-6">
                 <div>
                   <h2 className="font-heading text-lg text-primary">
                     {s.name}
@@ -69,7 +69,7 @@ export default async function StakeholdersPage() {
                     {s.email ?? s.phone ?? "No contact on file"}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <Badge className="border-chart-3/25 bg-chart-3/10 text-chart-3">
                     {s.type.toLowerCase()}
                   </Badge>
@@ -92,7 +92,7 @@ export default async function StakeholdersPage() {
                   return (
                     <li
                       key={link.id}
-                      className="flex flex-wrap items-center justify-between gap-3 p-5"
+                      className="flex flex-wrap items-center justify-between gap-4 p-6"
                     >
                       <div>
                         <Link
@@ -108,7 +108,7 @@ export default async function StakeholdersPage() {
                             ` · ${Number(link.ownershipPercent)}% held`}
                         </p>
                       </div>
-                      <div className="flex gap-5 text-sm">
+                      <div className="flex gap-6 text-sm">
                         <span className="tabular-nums text-muted-foreground">
                           Net{" "}
                           <span className="font-medium text-foreground">

@@ -82,7 +82,7 @@ export function ReimbursementPanel({
 
   return (
     <section aria-labelledby="reimbursements-heading">
-      <div className="flex items-baseline justify-between gap-3 px-1 pb-2">
+      <div className="flex items-baseline justify-between gap-4 px-1 pb-2">
         <h2 id="reimbursements-heading" className="text-sm font-semibold text-foreground">
           Reimbursements
         </h2>
@@ -90,7 +90,7 @@ export function ReimbursementPanel({
           {totalOwed > 0 ? `${formatINR(totalOwed)} owed in total` : "Everyone is paid back"}
         </span>
       </div>
-      <ul className="grid gap-2.5 sm:grid-cols-3">
+      <ul className="grid gap-2 sm:grid-cols-3">
         {summary.map((card) => {
           const isActive = active === card.payer;
           return (
@@ -107,7 +107,7 @@ export function ReimbursementPanel({
                 aria-pressed={isActive}
                 className="-m-1 rounded-lg p-1 text-left"
               >
-                <span className="block text-[0.8125rem] font-semibold text-muted-foreground">
+                <span className="block text-sm font-semibold text-muted-foreground">
                   {card.label} is owed
                 </span>
                 <span
@@ -118,7 +118,7 @@ export function ReimbursementPanel({
                 >
                   {formatINR(card.owed)}
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
+                <span className="mt-1 block text-xs text-muted-foreground">
                   {card.owedCount > 0
                     ? `${card.owedCount} ${card.owedCount === 1 ? "expense" : "expenses"} · ${isActive ? "showing below" : "tap to view"}`
                     : "Nothing outstanding"}
@@ -130,7 +130,7 @@ export function ReimbursementPanel({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="mt-3 self-start"
+                  className="mt-4 self-start"
                   disabled={busy !== null}
                   onClick={() => settle(card)}
                 >

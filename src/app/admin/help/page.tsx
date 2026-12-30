@@ -36,7 +36,7 @@ export default async function HelpPage() {
     <div className="flex flex-col gap-4">
       <PageHeader title="How to use Occupi" description="Do these in order the first time." actions={<ShowMeAroundButton className="btn btn-primary" />} />
       {can(m.role, "property:write") && (
-        <section aria-label="Practise first" className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+        <section aria-label="Practise first" className="panel flex flex-wrap items-center justify-between gap-4 p-4">
           <div>
             <h2>Practise first</h2>
             <p className="text-muted-foreground">{testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
@@ -47,8 +47,8 @@ export default async function HelpPage() {
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <ol className="panel divide-y divide-border">
           {STEPS.filter((s) => allowed.has(s.href)).map((s, i) => (
-            <li key={s.title} className="flex gap-3 p-4">
-              <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-white">{i + 1}</span>
+            <li key={s.title} className="flex gap-4 p-4">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-white">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <h2>{s.title}</h2>
                 <p className="text-muted-foreground">{s.text}</p>

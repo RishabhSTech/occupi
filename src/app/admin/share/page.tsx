@@ -23,11 +23,11 @@ export default async function SharePage() {
   return (
     <div className="columns">
       <PageHeader title="Share" description="Send guests to your own booking site and keep the whole amount." />
-      <section aria-labelledby="link-title" className="span-all on-deep grid gap-6 rounded-lg bg-deep p-5 text-white sm:grid-cols-[1fr_auto]">
+      <section aria-labelledby="link-title" className="span-all on-deep grid gap-6 rounded-lg bg-deep p-6 text-white sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <h2 id="link-title" className="text-2xl">Your booking link</h2>
-          <p className="mt-3 text-xl font-semibold break-all text-marigold">{url.replace(/^https?:\/\//, "")}</p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <p className="mt-4 text-xl font-semibold break-all text-marigold">{url.replace(/^https?:\/\//, "")}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
             <a className="btn btn-cta" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
             <span className="text-ink"><CopyButton text={url} label="Copy link" /></span>
           </div>
@@ -37,21 +37,21 @@ export default async function SharePage() {
       </section>
       <Card>
         <CardTitle>Direct bookings, last 90 days</CardTitle>
-        <p className="mt-3 text-3xl font-semibold tabular-nums">{formatINR(savings.directRevenue)}</p>
+        <p className="mt-4 text-3xl font-semibold tabular-nums">{formatINR(savings.directRevenue)}</p>
         {savings.directRevenue > 0 && (
-          <div aria-hidden className="mt-4 flex h-10 gap-0.5">
+          <div aria-hidden className="mt-4 flex h-10 gap-1">
             <span className="rounded-l-lg bg-direct" style={{ width: `${100 - SAVINGS_PERCENT}%` }} />
             <span className="rounded-r-lg bg-marigold" style={{ width: `${SAVINGS_PERCENT}%` }} />
           </div>
         )}
-        <p className="mt-3 flex items-center gap-2"><span aria-hidden className="size-3 shrink-0 rounded-sm bg-marigold" /><span>About <strong>{formatINR(savings.estimatedSaved)}</strong> you did not pay in travel-site fees.</span></p>
+        <p className="mt-4 flex items-center gap-2"><span aria-hidden className="size-4 shrink-0 rounded-sm bg-marigold" /><span>About <strong>{formatINR(savings.estimatedSaved)}</strong> you did not pay in travel-site fees.</span></p>
         <p className="mt-2 text-sm text-muted-foreground">An estimate: it assumes travel sites would have taken about {SAVINGS_PERCENT}% of each booking.</p>
       </Card>
       <Card>
         <CardTitle>Invite another host</CardTitle>
         <p className="mt-1 text-muted-foreground">When a host you invite joins, you get a free month, confirmed by our team.</p>
-        <p className="mt-3 rounded-xl bg-mist px-4 py-3 font-medium break-all">{referral.url}</p>
-        <div className="mt-3"><CopyButton text={referral.url} label="Copy invite link" /></div>
+        <p className="mt-4 rounded-xl bg-mist px-4 py-2 font-medium break-all">{referral.url}</p>
+        <div className="mt-4"><CopyButton text={referral.url} label="Copy invite link" /></div>
       </Card>
     </div>
   );

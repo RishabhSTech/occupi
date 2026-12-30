@@ -48,7 +48,7 @@ export function SourceBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-1 pr-2.5 pl-1 text-[0.6875rem] font-medium text-foreground shadow-sm",
+        "inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pr-2 pl-1 text-xs font-medium text-foreground shadow-sm",
         className,
       )}
     >

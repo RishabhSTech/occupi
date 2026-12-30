@@ -40,7 +40,7 @@ export function TopicPicker({
             disabled={disabled}
             onClick={() => toggle(topic.code)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[0.8125rem] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               active
                 ? "border-foreground bg-muted text-foreground"
                 : "border-border text-muted-foreground hover:border-foreground/40",

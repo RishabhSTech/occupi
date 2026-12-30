@@ -161,11 +161,11 @@ export function ExportLinks({ units, links }: { units: { id: string; name: strin
       <SelectField id="export-unit" label="Home or room" value={unitId} onChange={(e) => setUnitId(e.target.value)}>
         {units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
       </SelectField>
-      <ul className="mt-3 divide-y divide-border">
+      <ul className="mt-4 divide-y divide-border">
         {SITES.map((s) => {
           const link = links.find((l) => l.unitId === unitId && l.source === s.value);
           return (
-            <li key={s.value} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={s.value} className="flex flex-wrap items-center justify-between gap-4 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">For {s.value === "OTHER" ? "another site" : s.label}</p>
                 <p className="truncate text-sm text-muted-foreground">{link ? link.url : "No link yet"}</p>

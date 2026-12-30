@@ -64,8 +64,8 @@ export function LogOtaMessageDialog() {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
-        <MessageSquarePlus className="size-3.5" />
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-2">
+        <MessageSquarePlus className="size-4" />
         Log OTA message
       </Button>
 
@@ -92,7 +92,7 @@ export function LogOtaMessageDialog() {
           <Field label="Guest name" required>
             <Input value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Priya Sharma" className={fieldControlClass} />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Phone">
               <Input type="tel" inputMode="tel" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} placeholder="+91" className={fieldControlClass} />
             </Field>

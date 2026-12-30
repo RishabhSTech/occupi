@@ -42,8 +42,8 @@ export function MasterCalendar({
 
   return (
     <div className="soft-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-4">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="icon-sm" onClick={() => shift(-14)}>
             <ChevronLeft />
             <span className="sr-only">Previous two weeks</span>
@@ -60,12 +60,12 @@ export function MasterCalendar({
           </span>
         </div>
 
-        <ul className="flex flex-wrap items-center gap-3 text-xs">
+        <ul className="flex flex-wrap items-center gap-4 text-xs">
           {(Object.keys(SOURCE_LABELS) as BookingSource[]).map((source) => (
-            <li key={source} className="flex items-center gap-1.5">
+            <li key={source} className="flex items-center gap-2">
               <span
                 aria-hidden
-                className="size-2.5 rounded-sm"
+                className="size-2 rounded-sm"
                 style={{ background: SOURCE_VAR[source] }}
               />
               <span className="text-muted-foreground">
@@ -73,10 +73,10 @@ export function MasterCalendar({
               </span>
             </li>
           ))}
-          <li className="flex items-center gap-1.5">
+          <li className="flex items-center gap-2">
             <span
               aria-hidden
-              className="size-2.5 rounded-sm border border-border bg-muted"
+              className="size-2 rounded-sm border border-border bg-muted"
             />
             <span className="text-muted-foreground">Blocked</span>
           </li>
@@ -86,7 +86,7 @@ export function MasterCalendar({
       <div className="overflow-x-auto">
         <div style={{ minWidth: 200 + days.length * CELL_WIDTH }}>
           <div className="flex border-b border-border bg-muted/40">
-            <div className="sticky left-0 z-10 w-50 shrink-0 border-r border-border bg-muted/40 px-3 py-2 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
+            <div className="sticky left-0 z-10 w-50 shrink-0 border-r border-border bg-muted/40 px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Property / unit
             </div>
             {days.map((day) => {
@@ -102,7 +102,7 @@ export function MasterCalendar({
                     day === todayISO && "bg-primary/10",
                   )}
                 >
-                  <span className="block text-[0.625rem] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {date.toLocaleDateString("en-IN", {
                       weekday: "narrow",
                       timeZone: "UTC",
@@ -128,7 +128,7 @@ export function MasterCalendar({
               key={row.unitId}
               className="relative flex border-b border-border last:border-0"
             >
-              <div className="sticky left-0 z-10 w-50 shrink-0 border-r border-border bg-card px-3 py-3">
+              <div className="sticky left-0 z-10 w-50 shrink-0 border-r border-border bg-card px-4 py-2">
                 <Link
                   href={`/admin/properties/${row.propertyId}`}
                   className="block truncate text-sm font-medium text-foreground hover:text-primary"
@@ -194,7 +194,7 @@ export function MasterCalendar({
                           : (block.blockReason ?? "Blocked")
                       }
                     >
-                      {!isBooking && <Ban className="size-3 shrink-0" />}
+                      {!isBooking && <Ban className="size-4 shrink-0" />}
                       <span className="truncate">
                         {isBooking ? block.guestName : (block.blockReason ?? "Blocked")}
                       </span>
@@ -241,7 +241,7 @@ export function MasterCalendar({
                       )}
                     </div>
 
-                    <dl className="space-y-2.5 text-sm">
+                    <dl className="space-y-2 text-sm">
                       <Row label="Booking ID" value={selected.code ?? "-"} mono />
                       <Row
                         label="Check-in"
@@ -270,7 +270,7 @@ export function MasterCalendar({
                     <p className="text-sm text-muted-foreground">
                       These dates are held and unavailable for booking.
                     </p>
-                    <dl className="space-y-2.5 text-sm">
+                    <dl className="space-y-2 text-sm">
                       <Row
                         label="Reason"
                         value={selected.blockReason ?? "Blocked"}
@@ -299,7 +299,7 @@ function Row({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
+    <div className="flex items-baseline justify-between gap-4">
       <dt className="text-muted-foreground">{label}</dt>
       <dd
         className={cn(

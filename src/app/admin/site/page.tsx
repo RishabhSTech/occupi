@@ -29,10 +29,10 @@ export default async function SitePage() {
   return (
     <div className="columns">
       <PageHeader title="Your booking site" description={url.replace(/^https?:\/\//, "")} actions={<a className="btn btn-secondary" href={url}>Open site <ExternalLink className="size-4" aria-hidden /></a>} />
-      <section aria-labelledby="requests" className="flex flex-col gap-3">
+      <section aria-labelledby="requests" className="flex flex-col gap-4">
         <h2 id="requests">New requests</h2>
         {enquiries.length === 0 ? <EmptyState message="No new requests. When a guest asks to book on your site, it appears here." action={{ href: "/admin/share", label: "Share your site" }} /> : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-4">
             {enquiries.map((e) => (
               <li key={e.id} className="panel border-l-4 !border-l-marigold p-4">
                 <p className="text-lg font-semibold">{e.guestName}</p>
@@ -41,8 +41,8 @@ export default async function SitePage() {
                   <a className="link" href={`tel:${e.guestPhone}`}>{e.guestPhone}</a>
                   {e.guestEmail && <>, {e.guestEmail}</>}
                 </p>
-                {e.message && <p className="mt-2 rounded-xl bg-mist p-3 whitespace-pre-line">{e.message}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
+                {e.message && <p className="mt-2 rounded-xl bg-mist p-4 whitespace-pre-line">{e.message}</p>}
+                <div className="mt-4 flex flex-wrap gap-2">
                   <Link className="btn btn-primary" href={`/admin/reservations/new?enquiry=${e.id}`}>Add a booking</Link>
                   <HandledButton id={e.id} />
                 </div>
@@ -54,9 +54,9 @@ export default async function SitePage() {
       <Card>
         <CardTitle>Homes on the site</CardTitle>
         {properties.length === 0 ? <p className="mt-2 text-muted-foreground">No homes yet. <Link className="link" href="/admin/properties">Add one</Link>.</p> : (
-          <ul className="mt-3 divide-y divide-border">
+          <ul className="mt-4 divide-y divide-border">
             {properties.map((p) => (
-              <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-3 py-2">
+              <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-4 py-2">
                 <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && !p.isSample ? "success" : "warning"}>{p.isSample ? "Test" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
                 {canEdit && <Link className="link" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
               </li>

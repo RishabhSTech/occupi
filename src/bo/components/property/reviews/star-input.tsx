@@ -43,7 +43,7 @@ export function StarInput({
           {required && <span className="text-brand-azure"> *</span>}
         </span>
         {hint && (
-          <span className="mt-0.5 block text-xs text-muted-foreground">
+          <span className="mt-1 block text-xs text-muted-foreground">
             {hint}
           </span>
         )}
@@ -53,7 +53,7 @@ export function StarInput({
         {SCALE.map((star) => (
           <label
             key={star}
-            className="cursor-pointer p-0.5"
+            className="cursor-pointer p-1"
             onMouseEnter={() => setHovered(star)}
           >
             <input

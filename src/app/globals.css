@@ -347,16 +347,16 @@
     @apply rounded-lg;
   }
   .oc-app .btn {
-    @apply h-11 rounded-md px-3 text-sm font-medium lg:h-8.5;
+    @apply h-12 rounded-lg px-4 text-sm font-medium lg:h-10;
   }
   .oc-app .btn-sm {
-    @apply h-9 px-2.5 text-[0.8125rem] lg:h-7.5;
+    @apply h-10 px-2 text-sm lg:h-8;
   }
   .oc-app .btn-lg {
-    @apply h-11 px-4 lg:h-10;
+    @apply h-12 px-6 lg:h-10;
   }
   .oc-app .input {
-    @apply h-11 rounded-md px-2.5 text-base lg:h-8.5 lg:text-sm;
+    @apply h-12 rounded-lg px-4 text-base lg:h-10 lg:text-sm;
   }
   .oc-app textarea.input {
     @apply h-auto py-2;
@@ -368,7 +368,7 @@
     @apply border-b border-border bg-muted px-4 py-2 text-xs font-semibold whitespace-nowrap text-muted-foreground;
   }
   .oc-app .table td {
-    @apply border-b border-border px-4 py-2.5 align-middle;
+    @apply border-b border-border px-4 py-2 align-middle;
   }
   .oc-app .table tbody tr:last-child td {
     @apply border-b-0;
@@ -377,10 +377,10 @@
     background: #f8f9fb;
   }
   .oc-app .segmented {
-    @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-md border border-border bg-card p-0.5;
+    @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1;
   }
   .oc-app .segmented > a {
-    @apply inline-flex h-10 shrink-0 items-center rounded px-3 text-[0.8125rem] font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:h-7;
+    @apply inline-flex h-10 shrink-0 items-center rounded px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:h-8;
   }
   .oc-app .segmented > a[aria-current="true"] {
     @apply bg-ink text-white;
@@ -404,9 +404,12 @@
 }
 
 /* ── Back office (/admin) ──────────────────────────────────────────────
-   The Lime Kraft property-management look: warm paper, slate navy, soft
-   cards. Scoped with :has() so sheets and dialogs, which render outside
-   .admin-app, pick it up too. */
+   Layered glass over ambient light. Three layers: the lit canvas, the glass
+   cards that rest on it, and the things that float above (bars, menus,
+   dialogs), which alone blur what is behind them, to stay fast.
+   Type has four sizes: 12, 14, 20 and 32. Spacing sits on an 8-point grid,
+   with 4 as the only half step. Scoped with :has() so sheets and dialogs,
+   which render outside .admin-app, pick it up too. */
 @theme inline {
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -426,46 +429,66 @@
 }
 
 :root:has(.admin-app) {
-  --background: #f7f5f0;
-  --foreground: #26292e;
-  --card: #fffefb;
-  --card-foreground: #26292e;
-  --popover: #fffefb;
-  --popover-foreground: #26292e;
+  /* The four sizes. Every text utility inside the back office lands on one of them. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.5rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --background: #edf0f6;
+  --foreground: #1b2130;
+  --card: rgb(255 255 255 / 0.68);
+  --card-foreground: #1b2130;
+  --popover: rgb(255 255 255 / 0.88);
+  --popover-foreground: #1b2130;
   --primary: #2f4a6d;
   --primary-foreground: #ffffff;
-  --secondary: #efebe3;
+  --secondary: rgb(47 74 109 / 0.09);
   --secondary-foreground: #2f4a6d;
-  --muted: #f0ede6;
-  --muted-foreground: #6b675f;
-  --accent: #ece7dd;
-  --accent-foreground: #26292e;
-  --destructive: #b4483c;
-  --border: #e8e3d9;
-  --input: #dcd5c8;
-  --ring: #7b96b8;
-  --radius: 0.875rem;
-  --chart-1: #00826d;
-  --chart-2: #c85a15;
-  --chart-3: #2172b8;
-  --chart-4: #b8862a;
-  --chart-5: #8d4f8a;
-  --sidebar: #f0ece4;
-  --sidebar-foreground: #3a3e44;
+  --muted: rgb(47 74 109 / 0.06);
+  --muted-foreground: #4f586b;
+  --accent: rgb(47 74 109 / 0.1);
+  --accent-foreground: #1b2130;
+  --destructive: #a93b30;
+  --border: rgb(31 45 78 / 0.1);
+  --input: rgb(31 45 78 / 0.18);
+  --ring: #5b7fc0;
+  --radius: 0.75rem;
+  --chart-1: #00735f;
+  --chart-2: #b44e0e;
+  --chart-3: #1c64a0;
+  --chart-4: #8f6515;
+  --chart-5: #7f3f7c;
+  --sidebar: rgb(255 255 255 / 0.5);
+  --sidebar-foreground: #2b3346;
   --sidebar-primary: #2f4a6d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e4ded2;
-  --sidebar-accent-foreground: #1f2329;
-  --sidebar-border: #e2dccf;
-  --sidebar-ring: #7b96b8;
+  --sidebar-accent: rgb(255 255 255 / 0.8);
+  --sidebar-accent-foreground: #1b2130;
+  --sidebar-border: rgb(255 255 255 / 0.7);
+  --sidebar-ring: #5b7fc0;
+
+  --glass-edge: rgb(255 255 255 / 0.85);
+  --glass-shadow: 0 1px 2px rgb(24 36 72 / 0.06), 0 16px 32px -24px rgb(24 36 72 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 
 @utility soft-card {
-  border-radius: 1.125rem;
+  border-radius: 1rem;
+  border: 1px solid var(--glass-edge, var(--border));
   background-color: var(--card);
-  box-shadow:
-    0 1px 2px rgba(70, 58, 38, 0.05),
-    0 6px 20px -12px rgba(70, 58, 38, 0.16);
+  box-shadow: var(--glass-shadow, 0 1px 2px rgb(24 36 72 / 0.06));
 }
 
 @layer base {
@@ -477,19 +500,103 @@
     border-color: var(--border);
   }
   .admin-app :is(h1, h2, h3, h4, .font-heading) {
+    font-family: var(--font-body-sans), system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.028em;
-    line-height: 1.08;
+    letter-spacing: -0.012em;
   }
   .admin-app h1 {
     font-weight: 700;
-    letter-spacing: -0.038em;
+    letter-spacing: -0.024em;
+  }
+}
+
+/* Ambient light: three still, soft lamps behind everything. */
+:root:has(.admin-app) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48rem 36rem at 8% -4%, rgb(62 108 240 / 0.24), transparent 70%),
+    radial-gradient(44rem 32rem at 100% 8%, rgb(255 166 46 / 0.22), transparent 70%),
+    radial-gradient(56rem 40rem at 64% 108%, rgb(16 164 142 / 0.17), transparent 70%),
+    var(--background);
+}
+:root:has(.admin-app) body {
+  isolation: isolate;
+  background: var(--background);
+}
+
+/* Screens written with the earlier styles sit on the same glass. */
+.admin-app :is(.oc-theme, .oc-app) {
+  --background: transparent;
+  --card: rgb(255 255 255 / 0.68);
+  --primary: #2f4a6d;
+  --primary-foreground: #ffffff;
+  --muted: rgb(47 74 109 / 0.06);
+  --muted-foreground: #4f586b;
+  --border: rgb(31 45 78 / 0.1);
+  --input: rgb(31 45 78 / 0.18);
+  --radius: 0.75rem;
+  background: transparent;
+}
+.admin-app .oc-app h1 {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+}
+.admin-app .oc-app h2 {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+}
+.admin-app .panel {
+  border-radius: 1rem;
+  border: 1px solid var(--glass-edge);
+  background-color: var(--card);
+  box-shadow: var(--glass-shadow);
+}
+.admin-app :is(.btn-cta, .btn-primary) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.admin-app .table th {
+  background: var(--muted);
+}
+.admin-app .table tbody tr:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+.admin-app :is(input:not([type="checkbox"], [type="radio"], [type="color"]), textarea, select, [data-slot="select-trigger"]) {
+  background-color: rgb(255 255 255 / 0.76);
+}
+
+/* The floating layer: the only place that blurs. */
+.admin-app .glass-bar {
+  background-color: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+:root:has(.admin-app) :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"], [data-slot="popover-content"]) {
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root:has(.admin-app) {
+    --card: #ffffff;
+    --popover: #ffffff;
+    --sidebar: #f6f7fa;
+  }
+  .admin-app .glass-bar {
+    background-color: #ffffff;
+    backdrop-filter: none;
   }
 }
 
 @layer utilities {
   .label-eyebrow {
-    @apply text-[0.6875rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase;
+    @apply text-xs font-semibold text-muted-foreground;
   }
   .card-surface {
     @apply rounded-xl border border-border bg-card;
@@ -513,7 +620,7 @@
   }
   :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"])
     :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, [data-slot="select-trigger"]) {
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
   :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"])
     :is(input[type="checkbox"], input[type="radio"]) {
@@ -521,7 +628,7 @@
     height: 1.25rem;
   }
   :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"], .admin-app form)
-    [data-slot="button"]:not(.size-7, .size-8, .size-10, .size-12, .h-7) {
+    [data-slot="button"]:not(.size-8, .size-10, .size-12, .h-8) {
     min-height: 2.5rem;
   }
 }
@@ -548,9 +655,4 @@
 }
 .admin-app :is(h1, h2, h3) {
   text-wrap: balance;
-}
-.admin-app .label-eyebrow {
-  font-size: 0.8125rem;
-  letter-spacing: 0;
-  text-transform: none;
 }

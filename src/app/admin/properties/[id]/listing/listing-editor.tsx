@@ -75,7 +75,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
 
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
-      <form onSubmit={(e) => void saveBasics(e)} className="panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 sm:p-6">
+      <form onSubmit={(e) => void saveBasics(e)} className="panel grid grid-cols-2 gap-4 p-6 sm:grid-cols-4 sm:p-6">
         <h2 className="col-span-2 sm:col-span-4">Price and basics</h2>
         <Field id="e-name" name="name" label="Name of the home" defaultValue={basics.name} required className="col-span-2 sm:col-span-4" />
         <Field id="e-price" name="basePrice" label="Price per night (₹)" type="number" min={0} step="any" defaultValue={basics.basePrice} required className="col-span-1 sm:col-span-2" />
@@ -90,7 +90,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
         <div className="col-span-2 sm:col-span-4">
           <TextAreaField id="e-description" name="description" label="Description" rows={5} defaultValue={basics.description} />
         </div>
-        <div className="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-4">
+        <div className="col-span-2 flex flex-wrap items-center gap-4 sm:col-span-4">
           <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Saving..." : "Save"}</button>
           {status === "ACTIVE" && <button type="button" onClick={() => void takeOffSite()} className="btn btn-secondary">Take off my site</button>}
         </div>
@@ -106,7 +106,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt={p.alt} className="aspect-[4/3] w-full bg-muted object-cover" />
-                  {i === 0 && <span className="absolute top-2 left-2 rounded-md bg-marigold px-2 py-0.5 text-xs font-bold text-ink">Cover</span>}
+                  {i === 0 && <span className="absolute top-2 left-2 rounded-md bg-marigold px-2 py-1 text-xs font-bold text-ink">Cover</span>}
                 </div>
                 <div className="flex items-center gap-1 p-2">
                   <span className="min-w-0 flex-1 truncate px-1 text-sm">{p.alt || "No description"}</span>
@@ -118,7 +118,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
             ))}
           </ul>
         )}
-        <form onSubmit={(e) => void addPhoto(e)} className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
+        <form onSubmit={(e) => void addPhoto(e)} className="mt-4 grid gap-4 sm:grid-cols-[1.4fr_1fr_auto] sm:items-end">
           <Field id="photo-url" name="url" label="Photo link" required type="url" placeholder="https://" />
           <Field id="photo-alt" name="alt" label="What it shows (optional)" maxLength={120} />
           <button type="submit" className="btn btn-secondary">Add photo</button>
@@ -131,7 +131,7 @@ export function ListingEditor({ propertyId, status, basics, photos, details }: {
         <TextAreaField id="amenities" name="amenities" label="What the place offers" hint="One per line." rows={6} defaultValue={details.amenities.join("\n")} />
         <TextAreaField id="houseRules" name="houseRules" label="House rules" rows={4} defaultValue={details.houseRules} maxLength={2000} />
         <TextAreaField id="cancellationPolicy" name="cancellationPolicy" label="Cancellation policy" rows={4} defaultValue={details.cancellationPolicy} maxLength={2000} />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Saving..." : "Save details"}</button>
         </div>
       </form>

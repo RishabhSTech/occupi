@@ -109,16 +109,16 @@ export function GuidedTour({ storageKey, role }: { storageKey: string; role: Rol
         className="fixed w-[min(22rem,calc(100vw-2rem))] rounded-lg bg-white p-4 text-foreground shadow-2xl outline-none"
         style={box ? { top: Math.max(16, Math.min(box.top - 8, window.innerHeight - 240)), left: box.left + box.width + 16 } : { top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
           <h2 id="tour-title" className="text-base">{step.title}</h2>
           <button type="button" onClick={close} aria-label="Close the walk" className="text-muted-foreground hover:text-foreground"><X className="size-4" aria-hidden /></button>
         </div>
-        <p className="mt-1.5 text-muted-foreground">{step.text}</p>
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <p className="mt-2 text-muted-foreground">{step.text}</p>
+        <div className="mt-4 flex items-center justify-between gap-4">
           <span className="text-xs text-muted-foreground tabular-nums">{index + 1} of {steps.length}</span>
           <span className="flex gap-2">
-            {index > 0 && <button type="button" className="h-8 rounded-md border border-border px-3 text-sm font-semibold" onClick={() => setIndex(index - 1)}>Back</button>}
-            <button type="button" className="h-8 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground" onClick={() => (last ? close() : setIndex(index + 1))}>{last ? "Start" : "Next"}</button>
+            {index > 0 && <button type="button" className="h-8 rounded-md border border-border px-4 text-sm font-semibold" onClick={() => setIndex(index - 1)}>Back</button>}
+            <button type="button" className="h-8 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground" onClick={() => (last ? close() : setIndex(index + 1))}>{last ? "Start" : "Next"}</button>
           </span>
         </div>
       </div>

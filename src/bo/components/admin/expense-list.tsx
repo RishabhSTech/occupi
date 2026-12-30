@@ -108,7 +108,7 @@ export function ExpenseList({
               type="button"
               onClick={() => setParam("status", t.value)}
               className={cn(
-                "h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                "h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
                 active ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground",
               )}
             >
@@ -119,7 +119,7 @@ export function ExpenseList({
       </div>
 
       {showFilters && properties.length > 1 && (
-        <div className="mt-3 max-w-xs">
+        <div className="mt-4 max-w-xs">
           <NativeSelect
             value={filters.propertyId ?? ""}
             onChange={(e) => setParam("property", e.target.value)}
@@ -136,12 +136,12 @@ export function ExpenseList({
       )}
 
       {filters.paidBy && (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5">
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2">
           <p className="text-sm text-foreground">
             {filters.owedOnly
               ? `Showing what's owed to ${filters.paidBy}`
               : `Showing expenses paid by ${filters.paidBy}`}
-            <span className="ml-1.5 font-semibold tabular-nums">
+            <span className="ml-2 font-semibold tabular-nums">
               {formatINR(expenses.reduce((sum, e) => sum + e.amount, 0))}
             </span>
           </p>
@@ -182,11 +182,11 @@ export function ExpenseList({
           </div>
         </div>
       ) : (
-        <div className="mt-4 space-y-5">
+        <div className="mt-4 space-y-6">
           {[...groups].map(([month, rows]) => (
             <section key={month}>
               <div className="flex items-baseline justify-between px-1 pb-2">
-                <h2 className="text-[0.8125rem] font-semibold text-muted-foreground">
+                <h2 className="text-sm font-semibold text-muted-foreground">
                   {new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", {
                     month: "long",
                     year: "numeric",
@@ -203,18 +203,18 @@ export function ExpenseList({
                     <button
                       type="button"
                       onClick={() => openExpense({ expense: e })}
-                      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
+                      className="flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-muted/40 active:bg-muted/60"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
+                        <span className="flex items-center gap-2">
                           <span className="truncate text-sm font-medium text-foreground">{e.categoryName}</span>
-                          {e.receiptUrl && <Paperclip className="size-3 shrink-0 text-muted-foreground" aria-label="Has receipt" />}
+                          {e.receiptUrl && <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-label="Has receipt" />}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        <span className="mt-1 block truncate text-xs text-muted-foreground">
                           {e.propertyName} · {e.paidOn ? `Paid ${formatDateLong(e.paidOn)}, counts in ${new Date(`${e.date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" })}` : formatDateLong(e.date)} · {PAYMENT_LABELS[e.paymentMethod] ?? e.paymentMethod}
                         </span>
                         {e.description && (
-                          <span className="mt-0.5 block truncate text-xs text-muted-foreground/80">{e.description}</span>
+                          <span className="mt-1 block truncate text-xs text-muted-foreground/80">{e.description}</span>
                         )}
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">

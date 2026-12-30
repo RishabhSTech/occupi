@@ -128,7 +128,7 @@ export function CleaningTasks({
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
                 aria-label="Filter by property"
-                className="lg:h-9 lg:rounded-full"
+                className="lg:h-10 lg:rounded-full"
               >
                 <option value="">All properties</option>
                 {properties.map((p) => (
@@ -143,7 +143,7 @@ export function CleaningTasks({
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
                 aria-label="Filter by cleaner"
-                className="lg:h-9 lg:rounded-full"
+                className="lg:h-10 lg:rounded-full"
               >
                 <option value="">All cleaners</option>
                 <option value="none">Unassigned</option>
@@ -185,7 +185,7 @@ export function CleaningTasks({
             </div>
           }
         >
-          <div className="grid gap-3">{filterSelects}</div>
+          <div className="grid gap-4">{filterSelects}</div>
         </ResponsiveSheet>
       )}
       {/* Segmented control */}
@@ -202,7 +202,7 @@ export function CleaningTasks({
             type="button"
             onClick={() => setView(key)}
             className={cn(
-              "flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition-colors",
+              "flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors",
               view === key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
             )}
           >
@@ -210,7 +210,7 @@ export function CleaningTasks({
             {key !== "done" && buckets[key].length > 0 && (
               <span
                 className={cn(
-                  "min-w-5 rounded-full px-1.5 text-xs tabular-nums",
+                  "min-w-6 rounded-full px-2 text-xs tabular-nums",
                   key === "todo" ? "bg-primary text-white" : "bg-muted-foreground/15 text-muted-foreground",
                 )}
               >
@@ -221,13 +221,13 @@ export function CleaningTasks({
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setMineOnly((v) => !v)}
           aria-pressed={mineOnly}
           className={cn(
-            "flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium",
+            "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
             mineOnly ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground",
           )}
         >
@@ -240,7 +240,7 @@ export function CleaningTasks({
             type="button"
             onClick={() => setFiltersOpen(true)}
             className={cn(
-              "flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium lg:hidden",
+              "flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium lg:hidden",
               propertyId || assigneeId ? "border-primary bg-primary/8 text-primary" : "border-border bg-card text-foreground",
             )}
           >
@@ -251,11 +251,11 @@ export function CleaningTasks({
       </div>
 
       {view === "todo" && buckets.todo.length > 0 && (
-        <div className="mt-3 hidden gap-1.5 lg:flex overflow-x-auto [scrollbar-width:none]">
+        <div className="mt-4 hidden gap-2 lg:flex overflow-x-auto [scrollbar-width:none]">
           {stageCounts
             .filter((s) => s.count > 0)
             .map((s) => (
-              <span key={s.stage} className={cn("shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium", stageBadgeClass(s.stage))}>
+              <span key={s.stage} className={cn("shrink-0 rounded-full border px-2 py-1 text-xs font-medium", stageBadgeClass(s.stage))}>
                 {STAGE_LABEL[s.stage]} · {s.count}
               </span>
             ))}
@@ -265,7 +265,7 @@ export function CleaningTasks({
       {visible.length === 0 ? (
         <div className="mt-6 flex flex-col items-center soft-card px-6 py-12 text-center">
           <CheckCircle2 className="size-8 text-chart-1" />
-          <p className="mt-3 font-heading text-lg text-foreground">
+          <p className="mt-4 font-heading text-lg text-foreground">
             {view === "todo" ? "All clear" : view === "upcoming" ? "Nothing scheduled" : "Nothing finished yet"}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -277,7 +277,7 @@ export function CleaningTasks({
           </p>
         </div>
       ) : (
-        <div className="mt-4 space-y-5">
+        <div className="mt-4 space-y-6">
           {[...groups].map(([key, items]) => (
             <section key={key}>
               <h2
@@ -288,7 +288,7 @@ export function CleaningTasks({
               >
                 {key === "overdue" ? "Late - still to do" : view === "done" ? `Finished ${dayLabel(key, today).toLowerCase()}` : dayLabel(key, today)}
               </h2>
-              <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {items.map((task) => (
                   <TaskCard
                     key={task.id}
@@ -329,10 +329,10 @@ function TaskCard({
   return (
     <li className={cn("overflow-hidden rounded-xl border bg-card", sameDay && task.status !== "READY" ? "border-chart-4/50" : "border-border")}>
       <button type="button" onClick={onOpen} className="block w-full p-4 text-left active:bg-muted/50">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="truncate text-base font-semibold text-foreground">{task.propertyName}</p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+            <p className="mt-1 truncate text-xs text-muted-foreground">
               {task.reservation
                 ? `Checkout · ${task.reservation.guestName}`
                 : "Scheduled clean"}
@@ -345,14 +345,14 @@ function TaskCard({
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
           <span className={cn("flex items-center gap-1", task.assignedToName ? "text-foreground" : "text-chart-4")}>
-            <UserRound className="size-3.5" />
+            <UserRound className="size-4" />
             {task.assignedToName ?? "Unassigned"}
           </span>
           {task.nextArrival && task.status !== "READY" && (
             <span className={cn("flex items-center gap-1", sameDay ? "font-medium text-chart-4" : "text-muted-foreground")}>
-              {sameDay && <AlertTriangle className="size-3.5" />}
+              {sameDay && <AlertTriangle className="size-4" />}
               {sameDay
                 ? `Same-day check-in · ${task.nextArrival.guestName}`
                 : `Next guest ${dayLabel(task.nextArrival.date, today).toLowerCase()}`}
@@ -361,8 +361,8 @@ function TaskCard({
         </div>
 
         {task.notes && (
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-            <StickyNote className="mt-px size-3.5 shrink-0" />
+          <p className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
+            <StickyNote className="mt-px size-4 shrink-0" />
             <span className="line-clamp-2">{task.notes}</span>
           </p>
         )}
@@ -375,7 +375,7 @@ function TaskCard({
             onClick={onAdvance}
             disabled={busy}
             className={cn(
-              "flex h-11 w-full flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60",
+              "flex h-12 w-full flex-1 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60",
               next.to === "READY"
                 ? "bg-chart-1 text-white active:bg-chart-1/90"
                 : "bg-primary text-white active:bg-primary/90",

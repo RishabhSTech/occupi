@@ -8,6 +8,7 @@ export function KpiCard({
   icon: Icon,
   tone = "default",
   className,
+  hero = false,
 }: {
   label: string;
   value: string;
@@ -15,6 +16,8 @@ export function KpiCard({
   icon?: LucideIcon;
   tone?: "default" | "warning" | "critical";
   className?: string;
+  /** The one figure to read first: set at 32 instead of 20. */
+  hero?: boolean;
 }) {
   return (
     <div
@@ -34,13 +37,14 @@ export function KpiCard({
       <div className="flex items-start justify-between gap-2">
         <p className="label-eyebrow leading-tight">{label}</p>
         {Icon && (
-          <Icon className="size-3.5 shrink-0 text-muted-foreground/60" />
+          <Icon className="size-4 shrink-0 text-muted-foreground/60" />
         )}
       </div>
 
       <p
         className={cn(
-          "mt-2.5 text-[1.5rem] font-semibold leading-none tracking-[-0.02em] tabular-nums",
+          "mt-4 font-semibold tracking-[-0.02em] tabular-nums",
+          hero ? "text-2xl" : "text-xl",
           tone === "critical" ? "text-destructive" : "text-foreground",
         )}
       >
@@ -48,7 +52,7 @@ export function KpiCard({
       </p>
 
       {hint && (
-        <p className="mt-1.5 text-xs leading-snug text-muted-foreground">
+        <p className="mt-2 text-xs leading-snug text-muted-foreground">
           {hint}
         </p>
       )}

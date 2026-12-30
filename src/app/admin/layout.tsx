@@ -50,7 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       }}
     >
       <NavigationProgressProvider>
-        <div className="admin-app flex min-h-svh bg-background">
+        <div className="admin-app flex min-h-svh">
           <AdminSidebar role={user.role} userName={user.name} scoped={false} orgName={org.name} siteUrl={siteUrlFor(org.slug)} platformAdmin={!!adminEmail} />
           <div className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
             <AdminTopBar

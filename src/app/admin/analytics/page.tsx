@@ -32,7 +32,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         description="How the portfolio performed over the selected period."
       />
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PeriodPicker
           key={query}
           kind={period.kind}
@@ -42,7 +42,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Occupancy"
           value={formatPercent(stays.occupancyPercent)}
@@ -61,20 +61,20 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         />
       </div>
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Revenue vs expenses
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">{period.label} · by {period.bucket}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{period.label} · by {period.bucket}</p>
         <div className="mt-4">
           <RevenueChart data={finance.series} />
         </div>
       </section>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="soft-card p-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">Occupancy</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Share of available nights sold
           </p>
           <div className="mt-4">
@@ -82,11 +82,11 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
           </div>
         </section>
 
-        <section className="soft-card p-5">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">
             Channel profitability
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Net of commission and payment fees
           </p>
           <div className="mt-4">
@@ -95,7 +95,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
         </section>
       </div>
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Property comparison
         </h2>
@@ -107,7 +107,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
                   (h) => (
                     <th
                       key={h}
-                      className="pb-2 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase"
+                      className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                     >
                       {h}
                     </th>
@@ -118,21 +118,21 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/admin/
             <tbody className="divide-y divide-border">
               {finance.perProperty.map((p) => (
                 <RowLink key={p.id} href={`/admin/finance/property/${p.id}?${query}`} label={`${p.name} finance`}>
-                  <td className="py-2.5 font-medium text-foreground">{p.name}</td>
-                  <td className="py-2.5 tabular-nums text-muted-foreground">
+                  <td className="py-2 font-medium text-foreground">{p.name}</td>
+                  <td className="py-2 tabular-nums text-muted-foreground">
                     {formatINRCompact(p.period.grossRevenue)}
                   </td>
-                  <td className="py-2.5 tabular-nums text-muted-foreground">
+                  <td className="py-2 tabular-nums text-muted-foreground">
                     {formatINRCompact(
                       p.period.operatingExpenses +
                         p.period.otaFees +
                         p.period.paymentFees,
                     )}
                   </td>
-                  <td className="py-2.5 font-medium tabular-nums text-foreground">
+                  <td className="py-2 font-medium tabular-nums text-foreground">
                     {formatINRCompact(p.period.netOperatingIncome)}
                   </td>
-                  <td className="py-2.5 tabular-nums text-foreground">
+                  <td className="py-2 tabular-nums text-foreground">
                     {formatPercent(p.capital.capitalRecoveredPercent)}
                   </td>
                 </RowLink>

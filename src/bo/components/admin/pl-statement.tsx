@@ -15,7 +15,7 @@ export function PLStatement({
   channels?: ChannelProfitability[];
 }) {
   return (
-    <section className="soft-card p-5">
+    <section className="soft-card p-6">
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
 
       <dl className="mt-4 text-sm">
@@ -43,7 +43,7 @@ export function PLStatement({
 
         <Group label="Operating expenses" className="mt-4" />
         {pl.expensesByCategory.length === 0 ? (
-          <p className="py-1.5 pl-3 text-muted-foreground">
+          <p className="py-2 pl-4 text-muted-foreground">
             No operating expenses in this period.
           </p>
         ) : (
@@ -57,7 +57,7 @@ export function PLStatement({
           subtotal
         />
 
-        <div className="mt-4 flex items-baseline justify-between gap-3 border-t-2 border-border pt-3">
+        <div className="mt-4 flex items-baseline justify-between gap-4 border-t-2 border-border pt-4">
           <dt className="font-semibold text-foreground">Net operating income</dt>
           <dd
             className={
@@ -71,7 +71,7 @@ export function PLStatement({
         </div>
 
         {pl.depositsHeld !== 0 && (
-          <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-4 rounded-lg bg-muted/60 p-4 text-xs leading-relaxed text-muted-foreground">
             {formatINR(pl.depositsHeld)} in refundable security deposits is held
             separately - it is capital tied up, not an expense, so it never
             touches net operating income.
@@ -85,7 +85,7 @@ export function PLStatement({
 function Group({ label, className }: { label: string; className?: string }) {
   return (
     <p
-      className={`text-[0.8125rem] font-semibold text-muted-foreground ${className ?? ""}`}
+      className={`text-sm font-semibold text-muted-foreground ${className ?? ""}`}
     >
       {label}
     </p>
@@ -105,11 +105,11 @@ function Line({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 py-1.5 ${
+      className={`flex items-baseline justify-between gap-4 py-2 ${
         subtotal ? "border-t border-border font-medium" : ""
       }`}
     >
-      <dt className={indent ? "pl-3 text-muted-foreground" : "text-foreground"}>
+      <dt className={indent ? "pl-4 text-muted-foreground" : "text-foreground"}>
         {label}
       </dt>
       <dd

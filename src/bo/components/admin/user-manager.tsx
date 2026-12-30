@@ -36,8 +36,8 @@ export function UserManager({ initialUsers }: { initialUsers: UserManagerUser[] 
   const open = (user: UserManagerUser | null) => setSheet((s) => ({ open: true, session: s.session + 1, user }));
 
   return (
-    <div className="mt-5">
-      <div className="flex items-center justify-between gap-3">
+    <div className="mt-6">
+      <div className="flex items-center justify-between gap-4">
         <p className="text-sm text-muted-foreground">{users.length} people</p>
         <Button size="sm" onClick={() => open(null)}>
           <Plus />
@@ -45,14 +45,14 @@ export function UserManager({ initialUsers }: { initialUsers: UserManagerUser[] 
         </Button>
       </div>
 
-      <ul className="mt-3 divide-y divide-border overflow-hidden soft-card">
+      <ul className="mt-4 divide-y divide-border overflow-hidden soft-card">
         {users.map((user) => {
           return (
             <li key={user.id}>
               <button
                 type="button"
                 onClick={() => user.role !== "SUPER_ADMIN" && open(user)}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-muted/60 lg:hover:bg-muted/40"
+                className="flex w-full items-center gap-4 px-4 py-4 text-left active:bg-muted/60 lg:hover:bg-muted/40"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                   {user.name
@@ -63,13 +63,13 @@ export function UserManager({ initialUsers }: { initialUsers: UserManagerUser[] 
                     .toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-1.5">
+                  <span className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-semibold text-foreground">{user.name}</span>
                     <Badge className="border-border bg-muted text-muted-foreground">
                       {roleLabel(user.role)}
                     </Badge>
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
                     {user.email ?? user.phone ?? "No contact on file"}
                   </span>
                 </span>
@@ -173,7 +173,7 @@ function UserForm({
       <Field label="Name" required>
         <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" disabled={!!user} className={fieldControlClass} />
       </Field>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Phone">
           <Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91" disabled={!!user} className={fieldControlClass} />
         </Field>

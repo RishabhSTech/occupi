@@ -12,8 +12,8 @@ export default function AdminError({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col items-center p-8 text-center">
-      <div className="grid size-11 place-items-center rounded-full bg-destructive/10">
-        <AlertTriangle className="size-5 text-destructive" />
+      <div className="grid size-12 place-items-center rounded-full bg-destructive/10">
+        <AlertTriangle className="size-6 text-destructive" />
       </div>
       <h1 className="mt-4 font-heading text-2xl text-primary">
         Something went wrong loading this page
@@ -23,7 +23,7 @@ export default function AdminError({
         happening, check that DATABASE_URL is reachable.
       </p>
       {error.digest && (
-        <p className="mt-3 font-mono text-xs text-muted-foreground/70">
+        <p className="mt-4 font-mono text-xs text-muted-foreground/70">
           Reference: {error.digest}
         </p>
       )}

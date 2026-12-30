@@ -167,7 +167,7 @@ export function ReservationsView({
             value={filters.propertyId ?? ""}
             onChange={(e) => setParam("property", e.target.value)}
             aria-label="Filter by property"
-            className="h-10 lg:h-9"
+            className="h-10 lg:h-10"
           >
             <option value="">All properties</option>
             {properties.map((p) => (
@@ -182,7 +182,7 @@ export function ReservationsView({
             value={filters.status ?? ""}
             onChange={(e) => setParam("status", e.target.value)}
             aria-label="Filter by status"
-            className="h-10 lg:h-9"
+            className="h-10 lg:h-10"
           >
             <option value="">Any status</option>
             {Object.entries(STATUS_LABELS).map(([value, label]) => (
@@ -197,7 +197,7 @@ export function ReservationsView({
             value={filters.source ?? ""}
             onChange={(e) => setParam("source", e.target.value)}
             aria-label="Filter by channel"
-            className="h-10 lg:h-9"
+            className="h-10 lg:h-10"
           >
             <option value="">Any booking site</option>
             {Object.entries(SOURCE_LABELS).map(([value, label]) => (
@@ -240,7 +240,7 @@ export function ReservationsView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search name, phone or code"
-          className="h-11 w-full rounded-full border border-border bg-card pr-10 pl-10 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-10 lg:text-sm"
+          className="h-12 w-full rounded-full border border-border bg-card pr-10 pl-10 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 lg:h-10 lg:text-sm"
           enterKeyHint="search"
         />
         {query && (
@@ -258,21 +258,21 @@ export function ReservationsView({
           type="button"
           onClick={() => setFiltersOpen(true)}
           className={cn(
-            "relative flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium lg:hidden",
+            "relative flex h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium lg:hidden",
             activeFilters ? "border-primary bg-primary/8 text-primary" : "border-border bg-card text-foreground",
           )}
         >
           <SlidersHorizontal className="size-4" />
           Filters
           {activeFilters > 0 && (
-            <span className="grid size-5 place-items-center rounded-full bg-primary text-[0.6875rem] font-semibold text-white">
+            <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-white">
               {activeFilters}
             </span>
           )}
         </button>
       </div>
 
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
         {chips.map((c) => {
           const active = filters.view === c.key;
           return (
@@ -281,7 +281,7 @@ export function ReservationsView({
               type="button"
               onClick={() => setParam("view", c.key === "all" ? "" : c.key)}
               className={cn(
-                "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                "flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
                 active ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground",
               )}
             >
@@ -289,7 +289,7 @@ export function ReservationsView({
               {c.count !== undefined && c.count > 0 && (
                 <span
                   className={cn(
-                    "min-w-5 rounded-full px-1.5 text-xs tabular-nums",
+                    "min-w-6 rounded-full px-2 text-xs tabular-nums",
                     active ? "bg-white/20" : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -303,7 +303,7 @@ export function ReservationsView({
 
       {/* Desktop shows the filters inline; phones get them in a sheet so the
           list starts right under the search box. */}
-      <div className="mt-3 hidden flex-wrap gap-2 lg:flex">{filterControls(false)}</div>
+      <div className="mt-4 hidden flex-wrap gap-2 lg:flex">{filterControls(false)}</div>
       <ResponsiveSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
@@ -359,7 +359,7 @@ export function ReservationsView({
                     <th
                       key={h}
                       scope="col"
-                      className="px-4 py-2.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase last:text-right"
+                      className="px-4 py-2 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase last:text-right"
                     >
                       {h}
                     </th>
@@ -382,26 +382,26 @@ export function ReservationsView({
                       (selected?.id === r.id || openingId === r.id) && "bg-muted/60",
                     )}
                   >
-                    <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{r.code}</td>
-                    <td className="px-4 py-2.5 text-foreground">{r.propertyName}</td>
-                    <td className="px-4 py-2.5 text-foreground">{r.guestName}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">
+                    <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{r.code}</td>
+                    <td className="px-4 py-2 text-foreground">{r.propertyName}</td>
+                    <td className="px-4 py-2 text-foreground">{r.guestName}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-muted-foreground">
                       {formatDateRange(r.checkIn, r.checkOut)}
-                      <span className="ml-1.5 text-xs">({r.nights}n)</span>
+                      <span className="ml-2 text-xs">({r.nights}n)</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       <Badge className={sourceBadgeClass(r.source)}>{SOURCE_LABELS[r.source]}</Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       <Badge className={statusBadgeClass(r.status)}>{STATUS_LABELS[r.status]}</Badge>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-medium tabular-nums text-foreground">{formatINR(r.payout)}</td>
+                    <td className="px-4 py-2 text-right font-medium tabular-nums text-foreground">{formatINR(r.payout)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-border bg-muted/40">
-                  <td colSpan={6} className="px-4 py-3 text-sm font-semibold text-foreground">
+                  <td colSpan={6} className="px-4 py-2 text-sm font-semibold text-foreground">
                     {totalLabel}
                     {hasMore && (
                       <span className="ml-2 text-xs font-normal text-muted-foreground">
@@ -409,7 +409,7 @@ export function ReservationsView({
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-sm font-semibold tabular-nums text-foreground">
+                  <td className="px-4 py-2 text-right text-sm font-semibold tabular-nums text-foreground">
                     {formatINR(shownTotal)}
                   </td>
                 </tr>
@@ -428,19 +428,19 @@ export function ReservationsView({
                     type="button"
                     onClick={() => openRow(r.id)}
                     className={cn(
-                      "flex w-full items-start gap-3 px-4 py-3.5 text-left active:bg-muted/60",
+                      "flex w-full items-start gap-4 px-4 py-4 text-left active:bg-muted/60",
                       openingId === r.id && "bg-muted/60",
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-[0.9375rem] font-semibold text-foreground">{r.guestName}</span>
+                      <span className="flex items-baseline justify-between gap-4">
+                        <span className="truncate text-sm font-semibold text-foreground">{r.guestName}</span>
                         <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">{formatINR(r.payout)}</span>
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      <span className="mt-1 block truncate text-xs text-muted-foreground">
                         {r.propertyName} · {SOURCE_LABELS[r.source]}
                       </span>
-                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                      <span className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                         <span className="text-foreground">
                           {formatDateRange(r.checkIn, r.checkOut)} · {r.nights}n
                         </span>
@@ -462,13 +462,13 @@ export function ReservationsView({
           </ul>
 
           {/* Phone total */}
-          <div className="mt-3 rounded-xl border border-border bg-muted/40 px-4 py-3 lg:hidden">
-            <div className="flex items-baseline justify-between gap-3">
+          <div className="mt-4 rounded-xl border border-border bg-muted/40 px-4 py-2 lg:hidden">
+            <div className="flex items-baseline justify-between gap-4">
               <span className="text-sm font-semibold text-foreground">{totalLabel}</span>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{formatINR(shownTotal)}</span>
             </div>
             {hasMore && (
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 All {matchingTotal.count} matching: {formatINR(matchingTotal.amount)}
               </p>
             )}
@@ -696,7 +696,7 @@ function ReservationDetailSheet({
         </>
       }
       headerExtra={
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge className={sourceBadgeClass(r.source)}>{SOURCE_LABELS[r.source]}</Badge>
           <Badge className={statusBadgeClass(r.status)}>{STATUS_LABELS[r.status]}</Badge>
           <span className="text-xs text-muted-foreground">
@@ -722,7 +722,7 @@ function ReservationDetailSheet({
       )}
 
       {actions.length > 0 && (
-        <div className={cn("grid gap-2", (r.guest.phone || r.guest.email) && "mt-3", actions.length >= 3 ? "grid-cols-3" : "grid-cols-2")}>
+        <div className={cn("grid gap-2", (r.guest.phone || r.guest.email) && "mt-4", actions.length >= 3 ? "grid-cols-3" : "grid-cols-2")}>
           {actions.map((a) => (
             <button
               key={a.key}
@@ -730,7 +730,7 @@ function ReservationDetailSheet({
               onClick={a.run}
               disabled={pending !== null}
               className={cn(
-                "flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-50",
+                "flex h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-50",
                 a.tone === "primary" && "border-primary bg-primary text-white",
                 a.tone === "danger" && "border-destructive/25 bg-destructive/8 text-destructive",
                 !a.tone && "border-border bg-card text-foreground active:bg-muted",
@@ -748,7 +748,7 @@ function ReservationDetailSheet({
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-lg bg-destructive/8 px-3 py-2 text-sm text-destructive" role="alert">
+        <p className="mt-2 rounded-lg bg-destructive/8 px-4 py-2 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
@@ -761,7 +761,7 @@ function ReservationDetailSheet({
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="details" className="mt-4 space-y-5">
+        <TabsContent value="details" className="mt-4 space-y-6">
           <Section title="Internal notes">
             <Textarea
               value={notes}
@@ -815,7 +815,7 @@ function ReservationDetailSheet({
           </Link>
         </TabsContent>
 
-        <TabsContent value="payment" className="mt-4 space-y-5">
+        <TabsContent value="payment" className="mt-4 space-y-6">
           <Section title="Price breakdown">
             <Row label="Subtotal" value={formatINR(r.subtotal)} />
             {r.discount > 0 && <Row label="Discount" value={`− ${formatINR(r.discount)}`} />}
@@ -841,9 +841,9 @@ function ReservationDetailSheet({
           {r.messages.length === 0 ? (
             <p className="text-sm text-muted-foreground">No messages logged for this booking.</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-4">
               {r.messages.map((m) => (
-                <li key={m.id} className="rounded-lg border border-border p-3">
+                <li key={m.id} className="rounded-lg border border-border p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge className="border-border bg-muted text-muted-foreground">{m.channel.toLowerCase()}</Badge>
                     <span className="text-xs text-muted-foreground">{formatDateLong(m.createdAt)}</span>
@@ -860,11 +860,11 @@ function ReservationDetailSheet({
           {r.auditLogs.length === 0 ? (
             <p className="text-sm text-muted-foreground">No changes recorded against this booking.</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-4">
               {r.auditLogs.map((a) => (
                 <li key={a.id} className="text-sm">
                   <p className="text-foreground">{a.summary}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {a.userName} · {formatDateLong(a.createdAt)}
                   </p>
                 </li>
@@ -893,7 +893,7 @@ function ContactButton({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-muted text-xs font-semibold text-foreground active:bg-muted/70"
+      className="flex h-14 flex-col items-center justify-center gap-1 rounded-xl bg-muted text-xs font-semibold text-foreground active:bg-muted/70"
     >
       <Icon className="size-4" />
       {label}
@@ -904,15 +904,15 @@ function ContactButton({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="text-[0.8125rem] font-semibold text-muted-foreground">{title}</h3>
-      <div className="mt-2 space-y-1.5">{children}</div>
+      <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
+      <div className="mt-2 space-y-2">{children}</div>
     </div>
   );
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-sm">
+    <div className="flex items-baseline justify-between gap-4 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <span className={strong ? "text-right font-semibold text-foreground" : "text-right text-foreground"}>{value}</span>
     </div>

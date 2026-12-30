@@ -42,7 +42,7 @@ export default async function PricingPage() {
         description="Base rates, the rules layered on top of them, and automatic dynamic pricing."
       />
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-6 space-y-6">
         {properties.map((property, index) => {
           // Preview the next two weeks as a guest booking each night on its
           // own today would be quoted. Quoting the fortnight as one stay
@@ -69,7 +69,7 @@ export default async function PricingPage() {
               key={property.id}
               className="soft-card"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-6">
                 <div>
                   <Link
                     href={`/admin/properties/${property.id}`}
@@ -80,7 +80,7 @@ export default async function PricingPage() {
                   <p className="text-xs text-muted-foreground">
                     Base rate {formatINR(Number(property.basePrice))} / night
                     {dp?.isEnabled && (
-                      <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                      <span className="ml-2 rounded-full bg-primary/10 px-2 py-1 font-medium text-primary">
                         Dynamic pricing on
                       </span>
                     )}
@@ -88,7 +88,7 @@ export default async function PricingPage() {
                 </div>
               </div>
 
-              <div className="grid gap-5 p-5 lg:grid-cols-2">
+              <div className="grid gap-6 p-6 lg:grid-cols-2">
                 <div>
                   <PricingRuleEditor
                     propertyId={property.id}
@@ -116,7 +116,7 @@ export default async function PricingPage() {
                 </div>
 
                 <div>
-                  <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                  <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                     Next {PREVIEW_NIGHTS} nights
                   </h3>
                   <NightPriceList nights={previewNights} />

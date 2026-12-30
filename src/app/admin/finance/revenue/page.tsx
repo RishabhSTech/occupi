@@ -50,7 +50,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
     <AdminPage>
       <Link
         href={`/admin/finance?${query}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" />
         Back to finance
@@ -63,7 +63,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
         />
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PeriodPicker
           key={query}
           kind={period.kind}
@@ -73,7 +73,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Gross revenue"
           value={formatINRCompact(finance.period.grossRevenue)}
@@ -98,12 +98,12 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
       </div>
 
       {extras > 0 && (
-        <section className="mt-5 soft-card p-5">
+        <section className="mt-6 soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">Stays and extras</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             Extra income is money we earn on top of the room - an extra mattress, a booking passed to another flat, and so on.
           </p>
-          <ul className="mt-3 divide-y divide-border text-sm">
+          <ul className="mt-4 divide-y divide-border text-sm">
             <li className="flex items-baseline justify-between py-2">
               <span className="text-foreground">Stays</span>
               <span className="font-medium tabular-nums text-foreground">
@@ -120,7 +120,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
         </section>
       )}
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Revenue over time
         </h2>
@@ -129,22 +129,22 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
         </div>
       </section>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="soft-card p-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">By channel</h2>
           <div className="mt-4">
             <ChannelProfitTable channels={finance.channels} />
           </div>
         </section>
 
-        <section className="soft-card p-5">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">By property</h2>
           <ul className="mt-4 divide-y divide-border">
             {finance.perProperty.map((p) => (
-              <li key={p.id} className="py-0.5 first:pt-0 last:pb-0">
+              <li key={p.id} className="py-1 first:pt-0 last:pb-0">
                 <Link
                   href={`/admin/finance/property/${p.id}?${query}`}
-                  className="group -mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted/50"
+                  className="group -mx-2 flex items-center justify-between gap-4 rounded-md px-2 py-2 text-sm transition-colors hover:bg-muted/50"
                 >
                   <span className="text-foreground group-hover:text-primary">{p.name}</span>
                   <span className="font-medium tabular-nums text-foreground">
@@ -157,11 +157,11 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
         </section>
       </div>
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Revenue transactions
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {period.label}
           {recentRevenue.length === 200 ? " · latest 200 shown" : ` · ${recentRevenue.length} entries`}
         </p>
@@ -173,7 +173,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
                   (h) => (
                     <th
                       key={h}
-                      className="pb-2 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase last:text-right"
+                      className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase last:text-right"
                     >
                       {h}
                     </th>
@@ -185,27 +185,27 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/fi
               {recentRevenue.map((t) => {
                 const cells = (
                   <>
-                  <td className="py-2.5 whitespace-nowrap text-muted-foreground">
+                  <td className="py-2 whitespace-nowrap text-muted-foreground">
                     {formatDateLong(t.date)}
                   </td>
-                  <td className="py-2.5 text-foreground">{t.property.name}</td>
-                  <td className="py-2.5 text-foreground">
+                  <td className="py-2 text-foreground">{t.property.name}</td>
+                  <td className="py-2 text-foreground">
                     {t.reservation?.guest.name ?? "-"}
                   </td>
-                  <td className="py-2.5 font-mono text-xs text-muted-foreground">
+                  <td className="py-2 font-mono text-xs text-muted-foreground">
                     {t.reservation?.code ?? "-"}
                   </td>
-                  <td className="py-2.5 text-muted-foreground">
+                  <td className="py-2 text-muted-foreground">
                     {t.category.name === STAY_REVENUE_CATEGORY ? "Stay" : t.category.name}
                   </td>
-                  <td className="py-2.5">
+                  <td className="py-2">
                     {t.reservation && (
                       <Badge className={sourceBadgeClass(t.reservation.source)}>
                         {SOURCE_LABELS[t.reservation.source]}
                       </Badge>
                     )}
                   </td>
-                  <td className="py-2.5 text-right font-medium tabular-nums text-foreground">
+                  <td className="py-2 text-right font-medium tabular-nums text-foreground">
                     {formatINR(Number(t.amount))}
                   </td>
                   </>

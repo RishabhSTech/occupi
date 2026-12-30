@@ -20,12 +20,12 @@ export default async function SettingsPage() {
   return (
     <AdminPage>
       <PageHeader title="Settings" description="Your business and everything it is connected to." />
-      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+      <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {SETTINGS.filter((s) => !s.ownerOnly || user.role === "SUPER_ADMIN").map((s) => (
           <li key={s.href}>
             <Link href={s.href} className="soft-card flex items-center gap-4 p-4 transition-colors hover:border-brand-mist">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <s.icon className="size-5" />
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <s.icon className="size-6" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">{s.title}</span>

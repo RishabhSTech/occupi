@@ -24,7 +24,7 @@ export function ChannelProfitTable({
           {["Channel", "Gross", "Fees", "Net", "Share"].map((h) => (
             <th
               key={h}
-              className="pb-2 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase last:text-right"
+              className="pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase last:text-right"
             >
               {h}
             </th>
@@ -34,11 +34,11 @@ export function ChannelProfitTable({
       <tbody className="divide-y divide-border">
         {channels.map((channel) => (
           <tr key={channel.source}>
-            <td className="py-2.5">
+            <td className="py-2">
               <span className="flex items-center gap-2">
                 <span
                   aria-hidden
-                  className="size-2.5 shrink-0 rounded-sm"
+                  className="size-2 shrink-0 rounded-sm"
                   style={{ background: SOURCE_VAR[channel.source] }}
                 />
                 <span className="text-foreground">
@@ -48,7 +48,7 @@ export function ChannelProfitTable({
               {/* Share bar doubles as the visual comparison; the number is beside it. */}
               <span
                 aria-hidden
-                className="mt-1.5 block h-1 rounded-full"
+                className="mt-2 block h-1 rounded-full"
                 style={{
                   width: `${Math.max(4, (channel.netRevenue / maxNet) * 100)}%`,
                   background: SOURCE_VAR[channel.source],
@@ -56,16 +56,16 @@ export function ChannelProfitTable({
                 }}
               />
             </td>
-            <td className="py-2.5 tabular-nums text-muted-foreground">
+            <td className="py-2 tabular-nums text-muted-foreground">
               {formatINRCompact(channel.grossRevenue)}
             </td>
-            <td className="py-2.5 tabular-nums text-muted-foreground">
+            <td className="py-2 tabular-nums text-muted-foreground">
               {formatINRCompact(channel.fees)}
             </td>
-            <td className="py-2.5 font-medium tabular-nums text-foreground">
+            <td className="py-2 font-medium tabular-nums text-foreground">
               {formatINRCompact(channel.netRevenue)}
             </td>
-            <td className="py-2.5 text-right tabular-nums text-muted-foreground">
+            <td className="py-2 text-right tabular-nums text-muted-foreground">
               {formatPercent(channel.sharePercent, 0)}
             </td>
           </tr>

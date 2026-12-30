@@ -89,7 +89,7 @@ export default async function AdminReviewsPage({
         actions={<ReviewImportForm properties={properties} />}
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard
           label="Average rating"
           value={summary.average ? summary.average.toFixed(2) : "-"}
@@ -124,7 +124,7 @@ export default async function AdminReviewsPage({
             key={option.value}
             href={href({ status: option.value })}
             className={cn(
-              "inline-flex h-8 items-center rounded-lg border px-3 text-[0.8125rem] font-medium transition-colors",
+              "inline-flex h-8 items-center rounded-lg border px-4 text-sm font-medium transition-colors",
               filter === option.value
                 ? "border-transparent bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:bg-muted",
@@ -134,12 +134,12 @@ export default async function AdminReviewsPage({
           </Link>
         ))}
 
-        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <span className="mx-1 h-6 w-px bg-border" aria-hidden />
 
         <Link
           href={href({ property: "" })}
           className={cn(
-            "inline-flex h-8 items-center rounded-lg border px-3 text-[0.8125rem] font-medium transition-colors",
+            "inline-flex h-8 items-center rounded-lg border px-4 text-sm font-medium transition-colors",
             !propertyFilter
               ? "border-transparent bg-primary text-primary-foreground"
               : "border-border text-muted-foreground hover:bg-muted",
@@ -152,7 +152,7 @@ export default async function AdminReviewsPage({
             key={property.id}
             href={href({ property: property.id })}
             className={cn(
-              "inline-flex h-8 items-center rounded-lg border px-3 text-[0.8125rem] font-medium transition-colors",
+              "inline-flex h-8 items-center rounded-lg border px-4 text-sm font-medium transition-colors",
               propertyFilter === property.id
                 ? "border-transparent bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:bg-muted",
@@ -163,9 +163,9 @@ export default async function AdminReviewsPage({
         ))}
       </div>
 
-      <Panel className="mt-5" flush>
+      <Panel className="mt-6" flush>
         {rows.length === 0 ? (
-          <p className="p-5 text-sm text-muted-foreground">
+          <p className="p-6 text-sm text-muted-foreground">
             No reviews yet. Use Add review to copy in what a guest wrote.
           </p>
         ) : (

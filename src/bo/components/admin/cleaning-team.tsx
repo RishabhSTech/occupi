@@ -38,7 +38,7 @@ export function CleaningTeam({
   return (
     <div className="space-y-4">
       {unassignedOpen > 0 && (
-        <p className="rounded-xl border border-chart-4/30 bg-chart-4/8 px-4 py-3 text-sm text-foreground">
+        <p className="rounded-xl border border-chart-4/30 bg-chart-4/8 px-4 py-2 text-sm text-foreground">
           <span className="font-semibold">{unassignedOpen}</span> open task{unassignedOpen === 1 ? " has" : "s have"} no
           one assigned. Open the task to give it to someone.
         </p>
@@ -59,11 +59,11 @@ export function CleaningTeam({
       {members.length === 0 ? (
         <p className="text-sm text-muted-foreground">No one on the cleaning team yet.</p>
       ) : (
-        <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {members.map((m) => (
             <li key={m.id} className="soft-card p-4">
-              <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+              <div className="flex items-start gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                   {m.name
                     .split(" ")
                     .map((n) => n[0])
@@ -76,7 +76,7 @@ export function CleaningTeam({
                   <p className="text-xs capitalize text-muted-foreground">{m.role.toLowerCase()}</p>
                 </div>
                 {m.phone && (
-                  <div className="flex shrink-0 gap-1.5">
+                  <div className="flex shrink-0 gap-2">
                     <a
                       href={`tel:${m.phone}`}
                       aria-label={`Call ${m.name}`}
@@ -97,7 +97,7 @@ export function CleaningTeam({
                 )}
               </div>
 
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <Stat label="Due today" value={m.dueToday} highlight={m.dueToday > 0} />
                 <Stat label="Open" value={m.openTasks} />
                 <Stat label="Done (7d)" value={m.doneThisWeek} />
@@ -116,7 +116,7 @@ export function CleaningTeam({
 function Stat({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
   return (
     <div className={cn("rounded-lg py-2", highlight ? "bg-primary/8" : "bg-muted/60")}>
-      <dt className="text-[0.6875rem] text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className={cn("text-lg font-semibold tabular-nums", highlight ? "text-primary" : "text-foreground")}>{value}</dd>
     </div>
   );

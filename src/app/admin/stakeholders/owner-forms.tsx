@@ -63,7 +63,7 @@ export function AddOwnerForm({ properties }: { properties: { id: string; name: s
       <Field label="Their share (%)" hint="Leave empty if not agreed.">
         <input name="share" inputMode="decimal" pattern="[0-9.]*" className={fieldControlClass} />
       </Field>
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
+      <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-3">
         <Button type="submit" disabled={busy}>{busy ? "Saving" : "Add"}</Button>
         <FormError>{error}</FormError>
       </div>

@@ -109,19 +109,19 @@ export function ReviewRow({ review }: { review: AdminReview }) {
   const working = busy || pending;
 
   return (
-    <li className="p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <li className="p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-foreground">
             {review.author}
             {review.isGuestReview && (
               <span className="inline-flex items-center gap-1 text-xs font-normal text-brand-mist">
-                <BadgeCheck className="size-3.5" />
+                <BadgeCheck className="size-4" />
                 Verified stay
               </span>
             )}
           </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             <Link
               href={`/admin/properties/${review.propertyId}`}
               className="hover:text-primary"
@@ -140,7 +140,7 @@ export function ReviewRow({ review }: { review: AdminReview }) {
             className="flex items-center gap-1 text-sm font-medium text-foreground"
             aria-label={`${review.rating} out of 5`}
           >
-            <Star className="size-3.5 fill-brand-gold text-brand-gold" />
+            <Star className="size-4 fill-brand-gold text-brand-gold" />
             {review.rating}
           </span>
           <SourceBadge source={review.source} />
@@ -156,7 +156,7 @@ export function ReviewRow({ review }: { review: AdminReview }) {
       </div>
 
       {review.title && (
-        <p className="mt-3 text-sm font-medium text-foreground">
+        <p className="mt-4 text-sm font-medium text-foreground">
           {review.title}
         </p>
       )}
@@ -165,11 +165,11 @@ export function ReviewRow({ review }: { review: AdminReview }) {
       </p>
 
       {review.topics.length > 0 && (
-        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+        <ul className="mt-2 flex flex-wrap gap-2">
           {review.topics.map((topic) => (
             <li
               key={topic.code}
-              className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
+              className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground"
               // Inferred chips are the fallback, so they are marked as such -
               // otherwise there is no way to tell what an admin actually set.
               title={topic.inferred ? "Inferred from the review text" : "Tagged"}
@@ -183,18 +183,18 @@ export function ReviewRow({ review }: { review: AdminReview }) {
       )}
 
       {review.response && !replying && (
-        <div className="mt-3 border-l-2 border-border pl-3">
+        <div className="mt-4 border-l-2 border-border pl-4">
           <p className="text-xs font-medium text-foreground">
             Your reply
           </p>
-          <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             {review.response}
           </p>
         </div>
       )}
 
       {replying && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Textarea
             value={response}
             onChange={(e) => setResponse(e.target.value)}

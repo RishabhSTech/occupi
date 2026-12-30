@@ -63,7 +63,7 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
         }
       />
 
-      <div className="mt-5">
+      <div className="mt-6">
         <PeriodPicker
           key={query}
           kind={period.kind}
@@ -73,7 +73,7 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <KpiCard label="Revenue" value={formatINRCompact(pl.grossRevenue)} hint={finance.upcomingRevenue > 0 ? `${formatINRCompact(pl.grossRevenue - finance.upcomingRevenue)} earned · ${formatINRCompact(finance.upcomingRevenue)} upcoming` : `Gross, all channels · ${period.label}`} />
         <KpiCard label="Expenses" value={formatINRCompact(expenses)} hint="Operating + channel + payment fees" />
         <KpiCard
@@ -97,11 +97,11 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
         />
       </div>
 
-      <section className="mt-5 soft-card p-5">
+      <section className="mt-6 soft-card p-6">
         <h2 className="text-sm font-semibold text-foreground">
           Revenue vs expenses
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           Portfolio-wide, {period.label} · by {period.bucket}
         </p>
         <div className="mt-4">
@@ -109,12 +109,12 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
         </div>
       </section>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="soft-card p-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="soft-card p-6">
           <h2 className="text-sm font-semibold text-foreground">
             Channel profitability
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             What each channel actually nets after commission
           </p>
           <div className="mt-4">
@@ -122,13 +122,13 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
           </div>
         </section>
 
-        <section className="soft-card p-5">
-          <div className="flex items-start justify-between gap-3">
+        <section className="soft-card p-6">
+          <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold text-foreground">
                 Property performance
               </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Net operating income, {period.label}
               </p>
             </div>
@@ -136,10 +136,10 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
 
           <ul className="mt-4 divide-y divide-border">
             {finance.perProperty.map((p) => (
-              <li key={p.id} className="py-3 first:pt-0 last:pb-0">
+              <li key={p.id} className="py-2 first:pt-0 last:pb-0">
                 <Link
                   href={`/admin/finance/property/${p.id}?${query}`}
-                  className="group flex items-center justify-between gap-3"
+                  className="group flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
@@ -154,7 +154,7 @@ export default async function FinanceOverviewPage({ searchParams }: PageProps<"/
                     <span className="text-sm font-medium tabular-nums text-foreground">
                       {formatINR(p.period.netOperatingIncome)}
                     </span>
-                    <ArrowUpRight className="size-3.5 text-muted-foreground" />
+                    <ArrowUpRight className="size-4 text-muted-foreground" />
                   </div>
                 </Link>
               </li>

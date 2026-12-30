@@ -73,7 +73,7 @@ export default async function GuestsPage() {
                     (h) => (
                       <th
                         key={h}
-                        className="px-4 py-3 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase"
+                        className="px-4 py-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                       >
                         {h}
                       </th>
@@ -84,27 +84,27 @@ export default async function GuestsPage() {
               <tbody className="divide-y divide-border">
                 {rows.map((g) => (
                   <RowLink key={g.id} href={g.href} label={`Bookings for ${g.name}`}>
-                    <td className="px-4 py-3 font-medium text-foreground">
+                    <td className="px-4 py-2 font-medium text-foreground">
                       {g.name}
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                    <td className="px-4 py-2 text-xs text-muted-foreground">
                       {g.email && <span className="block">{g.email}</span>}
                       {g.phone && <span className="block">{g.phone}</span>}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-foreground">
+                    <td className="px-4 py-2 tabular-nums text-foreground">
                       {g.bookings}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-foreground">
+                    <td className="px-4 py-2 tabular-nums text-foreground">
                       {formatINR(g.totalRevenue)}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td className="px-4 py-2 text-muted-foreground">
                       {g.lastStay ? formatDateLong(g.lastStay) : "-"}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    <td className="px-4 py-2 text-muted-foreground">
                       {g.preferred ?? "-"}
                     </td>
                     {canDelete && (
-                      <td className="px-2 py-1.5 text-right">
+                      <td className="px-2 py-2 text-right">
                         <DeleteGuestButton guestId={g.id} name={g.name} bookings={g.bookings} />
                       </td>
                     )}
@@ -114,7 +114,7 @@ export default async function GuestsPage() {
             </table>
           </div>
 
-          <ul className="mt-6 space-y-2.5 lg:hidden">
+          <ul className="mt-6 space-y-2 lg:hidden">
             {rows.map((g) => (
               <li key={g.id} className="relative">
                 {canDelete && (
@@ -123,7 +123,7 @@ export default async function GuestsPage() {
                   </div>
                 )}
                 <Link href={g.href} className="block soft-card p-4 pr-12 transition-colors active:bg-muted/60">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">{g.name}</p>
                     <p className="truncate text-xs text-muted-foreground">

@@ -58,16 +58,16 @@ export default async function IntegrationsPage() {
           {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
         </div>
         {!process.env.ANTHROPIC_API_KEY && (
-          <p role="status" className="mt-3 rounded-xl bg-mist p-3 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
+          <p role="status" className="mt-4 rounded-xl bg-mist p-4 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
         )}
         {connected ? (
           <>
-            <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+            <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">
               <div><dt className="text-sm text-muted-foreground">Inbox</dt><dd className="font-semibold break-all">{mailbox.email}</dd></div>
               <div><dt className="text-sm text-muted-foreground">Last checked</dt><dd className="font-semibold">{mailbox.lastSyncAt ? when(mailbox.lastSyncAt) : "Not yet"}</dd></div>
               <div><dt className="text-sm text-muted-foreground">Emails read this month</dt><dd className="font-semibold tabular-nums">{mailbox.emailsThisMonth} of {mailbox.limit}</dd></div>
             </dl>
-            {mailbox.lastError && <p role="alert" className="mt-3 rounded-xl bg-[#fbdcd8] p-3 font-medium text-[#8c1d16]">Problem: {mailbox.lastError}</p>}
+            {mailbox.lastError && <p role="alert" className="mt-4 rounded-xl bg-[#fbdcd8] p-4 font-medium text-[#8c1d16]">Problem: {mailbox.lastError}</p>}
             {canEdit && <DisconnectButton />}
           </>
         ) : (
@@ -84,7 +84,7 @@ export default async function IntegrationsPage() {
         {feeds.length > 0 && (
           <ul className="mt-4 divide-y divide-border border-y border-border">
             {feeds.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li key={f.id} className="flex flex-wrap items-center justify-between gap-4 py-2">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">{choices.find((c) => c.id === f.unitId)?.name ?? f.unitName}: {OTA_LABELS[f.source]} <Badge tone={f.status === "OK" ? "success" : "warning"}>{f.status === "OK" ? "working" : f.status === "PAUSED" ? "paused" : "problem"}</Badge></p>
                   <p className="text-sm text-muted-foreground">{f.host}, {f.lastSyncedAt ? `read ${when(f.lastSyncedAt)}` : "not read yet"}</p>
@@ -96,7 +96,7 @@ export default async function IntegrationsPage() {
             ))}
           </ul>
         )}
-        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-3">Add a home of your own first, then link its calendars. Test homes cannot be linked.</p>)}
+        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-4">Add a home of your own first, then link its calendars. Test homes cannot be linked.</p>)}
       </Card>
 
       {canEdit && choices.length > 0 && (
@@ -110,9 +110,9 @@ export default async function IntegrationsPage() {
       <Card>
         <CardTitle>Emails that need a look</CardTitle>
         {review.length === 0 ? <p className="mt-2 text-muted-foreground">Nothing waiting.</p> : (
-          <ul className="mt-3 divide-y divide-border">
+          <ul className="mt-4 divide-y divide-border">
             {review.map((e) => (
-              <li key={e.id} className="py-3">
+              <li key={e.id} className="py-2">
                 <p className="font-semibold">{e.subject || "(no subject)"}</p>
                 <p className="text-sm text-[#8a5a00]">{e.error ?? e.status}</p>
                 <p className="text-sm text-muted-foreground">Received {when(e.receivedAt)}</p>

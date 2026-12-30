@@ -62,15 +62,15 @@ export function DailyRateEditor({
   }
 
   return (
-    <div className="mt-5 border-t border-border pt-4">
-      <h3 className="text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase">
+    <div className="mt-6 border-t border-border pt-4">
+      <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Date overrides
       </h3>
       <p className="mt-1 text-xs text-muted-foreground">
         Wins over every rule for that one night.
       </p>
 
-      <div className="mt-3 flex flex-wrap items-end gap-2">
+      <div className="mt-4 flex flex-wrap items-end gap-2">
         <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
         <Input
           type="number"
@@ -87,15 +87,15 @@ export function DailyRateEditor({
       </div>
 
       {overrides.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="mt-4 flex flex-wrap gap-2">
           {overrides.map((o) => (
             <li
               key={o.date}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-xs text-foreground"
+              className="flex items-center gap-2 rounded-full border border-border bg-muted px-2 py-1 text-xs text-foreground"
             >
               {formatDateShort(o.date)} · {formatINR(o.price)}
               {busyDate === o.date ? (
-                <Loader2 className="size-3 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
                 <button
                   type="button"
@@ -103,7 +103,7 @@ export function DailyRateEditor({
                   aria-label={`Clear override for ${o.date}`}
                   className="text-muted-foreground transition-colors hover:text-destructive"
                 >
-                  <X className="size-3" />
+                  <X className="size-4" />
                 </button>
               )}
             </li>

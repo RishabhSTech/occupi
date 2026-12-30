@@ -125,7 +125,7 @@ export default async function OperationsPage() {
         }
         actions={
           canManage ? (
-            <QuickAddButton kind="cleaning" variant="outline" className="hidden lg:inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[0.8125rem] font-semibold text-foreground hover:bg-muted [&_svg]:size-3.5">
+            <QuickAddButton kind="cleaning" variant="outline" className="hidden lg:inline-flex h-8 items-center gap-2 rounded-md border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted [&_svg]:size-4">
               <Plus />
               Schedule cleaning
             </QuickAddButton>
@@ -133,7 +133,7 @@ export default async function OperationsPage() {
         }
       />
 
-      <div className="mt-5">
+      <div className="mt-6">
         {isCleaner ? (
           tasksView
         ) : (
