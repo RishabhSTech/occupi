@@ -2,7 +2,6 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import type { ExpensePayer } from "@/bo/lib/finance/payers";
 import { db } from "@/bo/lib/db";
-import { PAYERS } from "@/bo/lib/finance/payers";
 
 const EXPENSE_TYPES = ["EXPENSE", "INVESTMENT", "DEPOSIT_OUT"] as const;
 

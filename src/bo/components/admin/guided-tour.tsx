@@ -1,7 +1,7 @@
 "use client";
 
 import { Sparkles, X } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RoleName } from "@/bo/lib/types";
 import { visibleNavFor } from "@/bo/lib/admin/nav";
 
@@ -46,14 +46,14 @@ export function GuidedTour({ storageKey, role }: { storageKey: string; role: Rol
   ];
   const step = index === null ? null : steps[Math.min(index, steps.length - 1)];
 
-  const close = useCallback(() => {
+  function close() {
     setIndex(null);
     try {
       window.localStorage.setItem(storageKey, "seen");
     } catch {
       // Private windows may refuse storage; the walk then shows again next time.
     }
-  }, [storageKey]);
+  }
 
   useEffect(() => {
     const open = () => setIndex(0);
@@ -88,7 +88,7 @@ export function GuidedTour({ storageKey, role }: { storageKey: string; role: Rol
     const key = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [index, close]);
+  });
 
   if (index === null || !step) return null;
   const last = index >= steps.length - 1;

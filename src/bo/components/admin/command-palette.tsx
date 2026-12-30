@@ -28,7 +28,9 @@ export function CommandPalette({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResults | null>(null);
+  const [found, setResults] = useState<SearchResults | null>(null);
+  // Too short a query shows nothing, whatever the last search returned.
+  const results = query.trim().length < 2 ? null : found;
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -43,10 +45,7 @@ export function CommandPalette({
   }, [open, onOpenChange]);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults(null);
-      return;
-    }
+    if (query.trim().length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       setLoading(true);
