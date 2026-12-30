@@ -7,8 +7,13 @@ import { Field, TextAreaField } from "@/components/ui/field";
 
 type Photo = { id: string; url: string; alt: string };
 type Details = { tagline: string; amenities: string[]; houseRules: string; cancellationPolicy: string };
+type Basics = {
+  name: string; description: string; city: string; state: string; addressLine: string;
+  basePrice: number; cleaningFee: number; maxGuests: number; bedrooms: number; beds: number; bathrooms: number;
+};
+const NUMBERS = ["basePrice", "cleaningFee", "maxGuests", "bedrooms", "beds", "bathrooms"] as const;
 
-export function ListingEditor({ propertyId, photos, details }: { propertyId: string; photos: Photo[]; details: Details }) {
+export function ListingEditor({ propertyId, status, basics, photos, details }: { propertyId: string; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; basics: Basics; photos: Photo[]; details: Details }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
 
@@ -35,6 +40,21 @@ export function ListingEditor({ propertyId, photos, details }: { propertyId: str
     const res = await fetch(`/api/properties/${propertyId}/photos`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ order }) });
     if (res.ok) router.refresh();
   }
+  async function patch(body: unknown, done: string, failed: string) {
+    const res = await fetch(`/api/properties/${propertyId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    setMessage(res.ok ? done : failed);
+    if (res.ok) router.refresh();
+  }
+  async function saveBasics(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const body: Record<string, FormDataEntryValue | number> = Object.fromEntries(new FormData(event.currentTarget));
+    for (const k of NUMBERS) body[k] = Number(body[k]);
+    await patch(body, "Saved.", "Could not save. Check the name, city, state and numbers.");
+  }
+  async function takeOffSite() {
+    if (!confirm("Take this home off your booking site? Guests will not see it, and you cannot add bookings until it is live again.")) return;
+    await patch({ status: "DRAFT" }, "Taken off your site.", "Could not do that. Try again.");
+  }
   async function saveDetails(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const f = new FormData(event.currentTarget);
@@ -50,6 +70,27 @@ export function ListingEditor({ propertyId, photos, details }: { propertyId: str
 
   return (
     <div className="flex flex-col gap-5">
+      <form onSubmit={(e) => void saveBasics(e)} className="panel grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 sm:p-6">
+        <h2 className="col-span-2 text-xl sm:col-span-4">Price and basics</h2>
+        <Field id="e-name" name="name" label="Name of the home" defaultValue={basics.name} required className="col-span-2 sm:col-span-4" />
+        <Field id="e-price" name="basePrice" label="Price per night (₹)" type="number" min={0} step="any" defaultValue={basics.basePrice} required className="col-span-1 sm:col-span-2" />
+        <Field id="e-cleaning" name="cleaningFee" label="Cleaning fee (₹)" type="number" min={0} step="any" defaultValue={basics.cleaningFee} required className="col-span-1 sm:col-span-2" />
+        <Field id="e-guests" name="maxGuests" label="Sleeps" type="number" min={1} defaultValue={basics.maxGuests} required />
+        <Field id="e-bedrooms" name="bedrooms" label="Bedrooms" type="number" min={0} defaultValue={basics.bedrooms} required />
+        <Field id="e-beds" name="beds" label="Beds" type="number" min={0} defaultValue={basics.beds} required />
+        <Field id="e-baths" name="bathrooms" label="Bathrooms" type="number" min={0} defaultValue={basics.bathrooms} required />
+        <Field id="e-city" name="city" label="City" defaultValue={basics.city} required className="col-span-1 sm:col-span-2" />
+        <Field id="e-state" name="state" label="State" defaultValue={basics.state} required className="col-span-1 sm:col-span-2" />
+        <Field id="e-address" name="addressLine" label="Address" hint="Not shown on your booking site." defaultValue={basics.addressLine} className="col-span-2 sm:col-span-4" />
+        <div className="col-span-2 sm:col-span-4">
+          <TextAreaField id="e-description" name="description" label="Description" rows={5} defaultValue={basics.description} />
+        </div>
+        <div className="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-4">
+          <button type="submit" className="btn btn-primary">Save</button>
+          {status === "ACTIVE" && <button type="button" onClick={() => void takeOffSite()} className="btn btn-secondary">Take off my site</button>}
+        </div>
+      </form>
+
       <section className="panel p-5 sm:p-6" aria-labelledby="photos-title">
         <h2 id="photos-title" className="text-xl">Photos ({photos.length} of 12)</h2>
         <p className="mt-1 text-muted-foreground">The first photo is the cover. Paste links that start with https.</p>

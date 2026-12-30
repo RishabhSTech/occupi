@@ -26,10 +26,16 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <p>
         <Link className="link" href="/admin/properties">All properties</Link>
       </p>
-      <PageHeader title={property.name} description="Photos and details guests see on your booking site." />
+      <PageHeader title={property.name} description="Price, photos and details guests see on your booking site." />
       <ListingEditor
         propertyId={id}
         photos={photos.map((p) => ({ id: p.id, url: p.url, alt: p.alt }))}
+        status={property.status}
+        basics={{
+          name: property.name, description: property.description, city: property.city, state: property.state, addressLine: property.addressLine,
+          basePrice: Number(property.basePrice), cleaningFee: Number(property.cleaningFee),
+          maxGuests: property.maxGuests, bedrooms: property.bedrooms, beds: property.beds, bathrooms: property.bathrooms,
+        }}
         details={{ tagline: property.tagline, amenities: property.amenities, houseRules: property.houseRules, cancellationPolicy: property.cancellationPolicy }}
       />
     </div>

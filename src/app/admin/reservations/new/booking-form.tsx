@@ -7,7 +7,7 @@ import { formatINR } from "@/lib/format";
 
 type Quote = { nightCount: number; subtotal: number; cleaningFee: number; taxes: number; total: number };
 
-export function BookingForm({ properties, defaults = {} }: { properties: { id: string; name: string }[]; defaults?: { propertyId?: string; checkIn?: string; checkOut?: string } }) {
+export function BookingForm({ properties, defaults = {} }: { properties: { id: string; name: string }[]; defaults?: { propertyId?: string; checkIn?: string; checkOut?: string; name?: string; phone?: string; email?: string; adults?: number; enquiryId?: string } }) {
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -35,7 +35,11 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
         adults: Number(f.get("adults")), guest: { name: f.get("name"), email: f.get("email") || null, phone: f.get("phone") || null },
       }),
     });
-    if (res.ok) return router.push("/admin/calendar");
+    if (res.ok) {
+      // The request is answered once the booking exists.
+      if (defaults.enquiryId) await fetch(`/api/enquiries/${defaults.enquiryId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "HANDLED" }) }).catch(() => null);
+      return router.push("/admin/calendar");
+    }
     setBusy(false);
     const data = await res.json().catch(() => ({}));
     setMessage(res.status === 409 ? (data.message ?? "Those dates are taken.") : data.message ?? "Check the details and try again.");
@@ -48,10 +52,10 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
       </SelectField>
       <Field id="checkIn" name="checkIn" label="Check-in" type="date" required defaultValue={defaults.checkIn} onChange={() => setQuote(null)} />
       <Field id="checkOut" name="checkOut" label="Check-out" type="date" required defaultValue={defaults.checkOut} onChange={() => setQuote(null)} />
-      <Field id="name" name="name" label="Guest name" required />
-      <Field id="adults" name="adults" label="Guests" type="number" min={1} defaultValue={2} required />
-      <Field id="phone" name="phone" label="Phone (optional)" type="tel" />
-      <Field id="email" name="email" label="Email (optional)" type="email" />
+      <Field id="name" name="name" label="Guest name" defaultValue={defaults.name} required />
+      <Field id="adults" name="adults" label="Guests" type="number" min={1} defaultValue={defaults.adults ?? 2} required />
+      <Field id="phone" name="phone" label="Phone (optional)" type="tel" defaultValue={defaults.phone} />
+      <Field id="email" name="email" label="Email (optional)" type="email" defaultValue={defaults.email} />
       {quote && (
         <dl role="status" className="rounded-xl bg-mist p-4 sm:col-span-2">
           <div className="flex justify-between"><dt>{quote.nightCount} {quote.nightCount === 1 ? "night" : "nights"}</dt><dd className="tabular-nums">{formatINR(quote.subtotal)}</dd></div>

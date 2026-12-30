@@ -62,6 +62,14 @@ export function DateRangePicker({
     return true;
   }
 
+  /** While choosing check-out, a booked night is fine as the last day: the guest leaves that morning. */
+  function isDisabled(date: Date) {
+    if (!isBlocked(date)) return false;
+    if (!checkIn || checkOut) return true;
+    const from = new Date(`${checkIn}T00:00:00`);
+    return !(date > from && rangeIsClean(from, date));
+  }
+
   function handleSelect(range: DateRange | undefined) {
     if (!range?.from) return onChange({ checkIn: "", checkOut: "" });
     if (!range.to) return onChange({ checkIn: toISO(range.from), checkOut: "" });
@@ -104,7 +112,7 @@ export function DateRangePicker({
           selected={selected}
           onSelect={handleSelect}
           numberOfMonths={1}
-          disabled={[{ before: today }, isBlocked]}
+          disabled={[{ before: today }, isDisabled]}
           defaultMonth={checkIn ? new Date(`${checkIn}T00:00:00`) : today}
           className="[--cell-size:--spacing(9)]"
         />

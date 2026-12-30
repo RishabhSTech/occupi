@@ -27,6 +27,11 @@ describe("listing details", () => {
     await expect(updateProperty(a.actor("OWNER"), id, { amenities: ["x".repeat(41)] })).rejects.toThrow();
     await expect(updateProperty(a.actor("OWNER"), id, { houseRules: "x".repeat(2001) })).rejects.toThrow();
   });
+  it("keeps the single unit's capacity in step with the home", async () => {
+    await updateProperty(a.actor("OWNER"), id, { maxGuests: 6, bedrooms: 3, beds: 3, bathrooms: 2 });
+    const unit = await adminDb.unit.findFirstOrThrow({ where: { propertyId: id } });
+    expect(unit).toMatchObject({ maxGuests: 6, bedrooms: 3, beds: 3, bathrooms: 2 });
+  });
   it("keeps existing details when another field is edited", async () => {
     await updateProperty(a.actor("OWNER"), id, { name: "Detail Home 2" });
     expect((await adminDb.property.findUniqueOrThrow({ where: { id } })).amenities).toEqual(["Wifi", "Pool"]);

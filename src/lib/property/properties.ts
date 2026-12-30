@@ -114,6 +114,10 @@ export async function updateProperty(actor: Actor, propertyId: string, patch: Up
     if (!(await tx.property.findUnique({ where: { id: propertyId }, select: { id: true } }))) {
       throw new NotFoundError("Property");
     }
+    // A whole-home listing has one unit, which carries the same capacity: keep the two in step.
+    const { maxGuests, bedrooms, bathrooms, beds } = parsed.data;
+    const units = await tx.unit.findMany({ where: { propertyId }, select: { id: true } });
+    if (units.length === 1) await tx.unit.update({ where: { id: units[0].id }, data: { maxGuests, bedrooms, bathrooms, beds } });
     return tx.property.update({ where: { id: propertyId }, data: parsed.data });
   });
 }

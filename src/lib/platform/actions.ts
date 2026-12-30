@@ -71,6 +71,11 @@ export async function setFounding(adminEmail: string, organizationId: string, fo
   const actor = assertPlatformAdmin(adminEmail);
   await adminDb.$transaction(async (tx) => {
     if (!(await tx.organization.findUnique({ where: { id: organizationId }, select: { id: true } }))) throw new NotFoundError("Organization");
+    if (founding) {
+      // One lock for all, so two admins cannot both take the last seat.
+      await tx.$queryRaw`select pg_advisory_xact_lock(hashtext('founding-seats'))::text`;
+      if ((await tx.subscription.count({ where: { founding: true, organizationId: { not: organizationId } } })) >= 100) throw new Error("All 100 founding places are taken.");
+    }
     await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, plan: "FREE", status: "ACTIVE", founding }, update: { founding } });
     await tx.auditLog.create({ data: { organizationId, actor, action: "founding.set", detail: { founding } } });
   });

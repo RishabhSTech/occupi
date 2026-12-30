@@ -3,6 +3,7 @@ import { z } from "zod";
 import { verifyOtp } from "@/lib/auth/otp";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { withTenant } from "@/lib/db/tenant";
+import { isPlatformAdmin } from "@/lib/platform/guard";
 
 const Body = z.object({ email: z.string(), code: z.string() });
 
@@ -23,7 +24,11 @@ export async function POST(request: Request) {
     activeOrganizationId: only?.id,
   });
 
-  const response = NextResponse.json({ isNewUser: result.isNewUser, organizationSlug: only?.slug ?? null });
+  const response = NextResponse.json({
+    isNewUser: result.isNewUser,
+    organizationSlug: only?.slug ?? null,
+    platformAdmin: isPlatformAdmin(body.data.email),
+  });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
   return response;
 }

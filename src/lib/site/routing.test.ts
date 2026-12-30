@@ -17,6 +17,12 @@ describe("rewriteForSite", () => {
     expect(rewriteForSite("/", null)).toBeNull();
     expect(rewriteForSite("/p/x", null)).toBeNull();
   });
+  it("hides Occupi's marketing pages on an organization host only", () => {
+    for (const p of ["/pricing", "/features/calendar", "/help", "/about", "/contact", "/privacy"]) {
+      expect(rewriteForSite(p, "a")).toBe("/__not-found");
+      expect(rewriteForSite(p, null)).toBeNull();
+    }
+  });
   it("blocks the internal /site paths on every host", () => {
     for (const slug of ["a", null]) {
       expect(rewriteForSite("/site", slug)).toBe("/__not-found");
@@ -54,6 +60,10 @@ describe("proxy on organization hosts", () => {
     for (const host of ["a.occupi.localhost:3000.evil.test", "b.a.occupi.localhost:3000", "evil.test"]) {
       expect(call(host, "/").headers.get("x-middleware-rewrite")).toBeNull();
     }
+  });
+  it("refuses a write sent from another host", () => {
+    const res = proxy(new NextRequest("http://localhost:3000/api/reservations", { method: "POST", headers: { host: "lake.occupi.localhost:3000", origin: "https://evil.test" } }));
+    expect(res.status).toBe(403);
   });
   it("blocks direct visits to the internal paths", () => {
     expect(call("lake.occupi.localhost:3000", "/site/p/x").headers.get("x-middleware-rewrite")).toContain("/__not-found");

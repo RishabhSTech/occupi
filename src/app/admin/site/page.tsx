@@ -43,7 +43,7 @@ export default async function SitePage() {
                 </p>
                 {e.message && <p className="mt-2 rounded-xl bg-mist p-3 whitespace-pre-line">{e.message}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link className="btn btn-primary" href={`/admin/reservations/new?propertyId=${e.propertyId}&checkIn=${e.checkIn}&checkOut=${e.checkOut}`}>Add a booking</Link>
+                  <Link className="btn btn-primary" href={`/admin/reservations/new?enquiry=${e.id}`}>Add a booking</Link>
                   <HandledButton id={e.id} />
                 </div>
               </li>

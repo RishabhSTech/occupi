@@ -65,16 +65,20 @@ export async function verifyOtp(email: string, code: string, now: Date = new Dat
   if (row.attempts >= MAX_ATTEMPTS) return { ok: false, reason: "TOO_MANY_ATTEMPTS" };
   if (row.expiresAt <= now) return { ok: false, reason: "EXPIRED" };
 
+  // Count the attempt before comparing: parallel guesses then cannot all slip under the limit.
+  const counted = await db.otpCode.updateMany({
+    where: { id: row.id, attempts: { lt: MAX_ATTEMPTS } },
+    data: { attempts: { increment: 1 } },
+  });
+  if (counted.count === 0) return { ok: false, reason: "TOO_MANY_ATTEMPTS" };
+
   const expected = Buffer.from(row.codeHash, "hex");
   const actual = Buffer.from(hashCode(identifier, code), "hex");
-  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
-    await db.otpCode.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
-    return { ok: false, reason: "INVALID" };
-  }
+  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return { ok: false, reason: "INVALID" };
 
   // Single use: only one concurrent verifier can flip consumedAt.
   const consumed = await db.otpCode.updateMany({
-    where: { id: row.id, consumedAt: null, attempts: { lt: MAX_ATTEMPTS } },
+    where: { id: row.id, consumedAt: null },
     data: { consumedAt: now },
   });
   if (consumed.count === 0) return { ok: false, reason: "INVALID" };

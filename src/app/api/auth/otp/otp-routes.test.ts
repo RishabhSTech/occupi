@@ -6,6 +6,7 @@ import { setEmailSender } from "@/lib/email/send";
 import { readSession } from "@/lib/auth/session";
 import { POST as requestCode } from "./request/route";
 import { POST as verifyCode } from "./verify/route";
+import { POST as signOut } from "../signout/route";
 
 const email = `route-${randomUUID().slice(0, 8)}@example.com`;
 const json = (body: unknown) =>
@@ -29,6 +30,12 @@ describe("OTP routes", () => {
     expect((await verifyCode(json({ email }))).status).toBe(400);
   });
 
+  it("clears the session cookie on sign-out", async () => {
+    const cookie = (await signOut()).headers.get("set-cookie") ?? "";
+    expect(cookie).toContain("occupi_session=;");
+    expect(cookie.toLowerCase()).toContain("max-age=0");
+  });
+
   it("signs the user in with an httpOnly session cookie after a correct code", async () => {
     const sender = capturingSender();
     setEmailSender(sender);
@@ -40,7 +47,7 @@ describe("OTP routes", () => {
 
     const ok = await verifyCode(json({ email, code: sender.lastCode() }));
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ isNewUser: true, organizationSlug: null });
+    expect(await ok.json()).toEqual({ isNewUser: true, organizationSlug: null, platformAdmin: false });
 
     const cookie = ok.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("occupi_session=");

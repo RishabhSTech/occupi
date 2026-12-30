@@ -54,8 +54,12 @@ export default async function IntegrationsPage() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Booking email</CardTitle>
+          {connected && !process.env.ANTHROPIC_API_KEY && <Badge tone="warning">reading not switched on</Badge>}
           {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
         </div>
+        {!process.env.ANTHROPIC_API_KEY && (
+          <p role="status" className="mt-3 rounded-xl bg-mist p-3 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
+        )}
         {connected ? (
           <>
             <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">

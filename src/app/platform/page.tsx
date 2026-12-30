@@ -1,20 +1,28 @@
 import { notFound } from "next/navigation";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/lib/auth/guards";
+import { siteUrlFor } from "@/lib/growth/share";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
 import { listOrganizations } from "@/lib/platform/organizations";
+import { myOrganizations } from "@/lib/tenancy/my-organizations";
 import { OrgActions } from "./org-actions";
 
 export default async function PlatformPage() {
   const session = await requireSession();
   const email = await platformAdminEmailFor(session.userId);
   if (!email) notFound();
-  const orgs = await listOrganizations(email);
+  const [orgs, mine] = await Promise.all([listOrganizations(email), myOrganizations(session.userId)]);
   return (
     <div className="oc-theme min-h-screen !bg-muted">
       <div className="mx-auto max-w-5xl p-4 sm:p-8">
         <PageHeader title="Platform admin" description={`Signed in as ${email}. Every change here is audit-logged.`} />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {mine.map((o) => <a key={o.slug} className="btn btn-secondary btn-sm" href={`${siteUrlFor(o.slug)}/admin`}>Open {o.name}</a>)}
+          <a className="btn btn-secondary btn-sm" href="/start?new=1">Add a business</a>
+          <SignOutButton className="btn btn-secondary btn-sm" />
+        </div>
         {orgs.length === 0 && <p className="text-muted-foreground">No businesses yet.</p>}
         <ul className="mt-4 flex flex-col gap-3">
           {orgs.map((o) => (
