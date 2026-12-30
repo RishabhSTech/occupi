@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReviewStatus } from "@prisma/client";
-import { Home, MessageSquare, Star, TrendingUp } from "lucide-react";
+import { MessageSquare, Star, TrendingUp } from "lucide-react";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { KpiCard } from "@/bo/components/admin/kpi-card";
 import { Panel } from "@/bo/components/admin/panel";
@@ -66,9 +66,6 @@ export default async function AdminReviewsPage({
 
   const summary = summariseReviews(allScores);
   const pendingCount = await db.review.count({ where: { status: "PENDING" } });
-  const featuredOnHomeCount = await db.review.count({
-    where: { featuredOnHome: true },
-  });
   const replied = reviews.filter((r) => r.response).length;
 
   const rows = buildAdminReviewRows(reviews);
@@ -88,11 +85,11 @@ export default async function AdminReviewsPage({
     <AdminPage>
       <PageHeader
         title="Reviews"
-        description="Everything guests have said, across the site and the channels."
+        description="Keep what guests said on Airbnb, Booking.com and elsewhere in one place. Only your team sees these."
         actions={<ReviewImportForm properties={properties} />}
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
           label="Average rating"
           value={summary.average ? summary.average.toFixed(2) : "-"}
@@ -118,12 +115,6 @@ export default async function AdminReviewsPage({
           value={`${replied}/${rows.length}`}
           hint="Of the reviews shown"
           icon={MessageSquare}
-        />
-        <KpiCard
-          label="On homepage"
-          value={String(featuredOnHomeCount)}
-          hint="Featured in the rail"
-          icon={Home}
         />
       </div>
 
@@ -175,8 +166,7 @@ export default async function AdminReviewsPage({
       <Panel className="mt-5" flush>
         {rows.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">
-            Nothing here yet. Guest reviews appear automatically once a stay is
-            over; anything from the channels can be added by hand.
+            No reviews yet. Use Add review to copy in what a guest wrote.
           </p>
         ) : (
           <ul className="divide-y divide-border">

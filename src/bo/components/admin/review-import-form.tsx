@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { AlertCircle, Check, Loader2, Plus, Upload, X } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, Check, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/bo/components/ui/button";
 import {
@@ -60,43 +60,8 @@ export function ReviewImportForm({
   const [topics, setTopics] = useState<string[]>([]);
   const [source, setSource] = useState<ReviewSource>("AIRBNB");
   const [status, setStatus] = useState("PUBLISHED");
-  const [featuredOnHome, setFeaturedOnHome] = useState(false);
-  const [authorAvatarUrl, setAuthorAvatarUrl] = useState<string | null>(null);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const avatarInput = useRef<HTMLInputElement>(null);
-
-  async function uploadAvatar(file: File) {
-    setUploadingAvatar(true);
-    try {
-      const presign = await fetch("/api/admin/uploads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          folder: "reviews",
-          filename: file.name,
-          contentType: file.type,
-        }),
-      });
-      const presignData = await presign.json();
-      if (!presign.ok) throw new Error(presignData.error ?? "Could not start the upload.");
-
-      const putRes = await fetch(presignData.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": file.type },
-        body: file,
-      });
-      if (!putRes.ok) throw new Error("Upload to storage failed.");
-
-      setAuthorAvatarUrl(presignData.publicUrl);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not upload the photo.");
-    } finally {
-      setUploadingAvatar(false);
-      if (avatarInput.current) avatarInput.current.value = "";
-    }
-  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -116,7 +81,6 @@ export function ReviewImportForm({
           ...categories,
           authorName: authorName.trim(),
           authorLocation: authorLocation.trim() || null,
-          authorAvatarUrl,
           authorSince: authorSince ? Number(authorSince) : null,
           title: title.trim() || null,
           body: body.trim(),
@@ -126,7 +90,6 @@ export function ReviewImportForm({
           topics,
           source,
           status,
-          featuredOnHome,
         }),
       });
       const data = await res.json();
@@ -139,8 +102,6 @@ export function ReviewImportForm({
       setBody("");
       setCategories({});
       setTopics([]);
-      setAuthorAvatarUrl(null);
-      setFeaturedOnHome(false);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the review.");
@@ -249,53 +210,6 @@ export function ReviewImportForm({
             </div>
           </div>
 
-          <div>
-            <Label className="mb-2 text-[0.8125rem] font-semibold text-muted-foreground">
-              Reviewer photo
-            </Label>
-            <div className="flex items-center gap-3">
-              {authorAvatarUrl ? (
-                <div className="relative">
-                  <img
-                    src={authorAvatarUrl}
-                    alt=""
-                    className="size-14 rounded-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setAuthorAvatarUrl(null)}
-                    aria-label="Remove photo"
-                    className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-foreground text-background"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </div>
-              ) : (
-                <label className="flex size-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border border-dashed border-border text-muted-foreground transition-colors hover:border-brand-mist hover:text-brand-mist">
-                  {uploadingAvatar ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Upload className="size-4" />
-                  )}
-                  <input
-                    ref={avatarInput}
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    disabled={uploadingAvatar}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) uploadAvatar(file);
-                    }}
-                  />
-                </label>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Optional. Falls back to initials when left blank.
-              </p>
-            </div>
-          </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Reviewer name" required>
               <Input
@@ -363,17 +277,6 @@ export function ReviewImportForm({
                 <option value="PENDING">Pending</option>
                 <option value="HIDDEN">Hidden</option>
               </select>
-            </Field>
-            <Field label="Homepage">
-              <label className="flex h-10 items-center gap-2 text-sm text-foreground">
-                <input
-                  type="checkbox"
-                  checked={featuredOnHome}
-                  onChange={(e) => setFeaturedOnHome(e.target.checked)}
-                  className="size-4 rounded border-border accent-primary"
-                />
-                Feature in the homepage rail
-              </label>
             </Field>
           </div>
 

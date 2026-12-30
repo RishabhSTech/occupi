@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   Eye,
   EyeOff,
-  Home,
   Loader2,
   MessageSquareReply,
   Star,
@@ -153,12 +152,6 @@ export function ReviewRow({ review }: { review: AdminReview }) {
               pinned
             </Badge>
           )}
-          {review.featuredOnHome && (
-            <Badge className="border-primary/25 bg-primary/10 text-primary">
-              <Home className="size-3" />
-              on homepage
-            </Badge>
-          )}
         </div>
       </div>
 
@@ -273,22 +266,6 @@ export function ReviewRow({ review }: { review: AdminReview }) {
           {review.isFeatured ? "Unpin" : "Pin"}
         </Button>
 
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={working}
-          onClick={() =>
-            patch(
-              { featuredOnHome: !review.featuredOnHome },
-              review.featuredOnHome
-                ? "Removed from the homepage"
-                : "Now showing on the homepage",
-            )
-          }
-        >
-          <Home />
-          {review.featuredOnHome ? "Remove from homepage" : "Feature on homepage"}
-        </Button>
 
         {!replying && (
           <Button

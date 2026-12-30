@@ -3,6 +3,8 @@ import { CalendarRange, LayoutList } from "lucide-react";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { MasterCalendar } from "@/bo/components/admin/master-calendar";
 import { PropertyMonthCalendar } from "@/bo/components/admin/property-month-calendar";
+import { Panel } from "@/bo/components/admin/panel";
+import { BlockForm } from "./block-form";
 import { Button } from "@/bo/components/ui/button";
 import { getCalendarData } from "@/bo/lib/queries/calendar";
 import {
@@ -57,6 +59,7 @@ export default async function CalendarPage({
             navigation={navigation}
           />
         </div>
+        <BlockPanel properties={navigation} />
       </AdminPage>
     );
   }
@@ -79,7 +82,16 @@ export default async function CalendarPage({
       <div className="mt-6">
         <MasterCalendar rows={rows} days={days} startDate={toISODate(start)} />
       </div>
+      {navigation.length > 0 && <BlockPanel properties={navigation} />}
     </AdminPage>
+  );
+}
+
+function BlockPanel({ properties }: { properties: { id: string; name: string }[] }) {
+  return (
+    <Panel className="mt-6" title="Block nights" description="Close dates for your own use or repairs. Unblock opens them again.">
+      <BlockForm properties={properties.map(({ id, name }) => ({ id, name }))} />
+    </Panel>
   );
 }
 
