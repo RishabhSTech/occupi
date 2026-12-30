@@ -16,6 +16,7 @@ const ALLOWED: Record<MembershipRole, Action[]> = {
   MANAGER: ACTIONS,
   STAFF: ["property:read", "reservation:read", "reservation:write", "block:write"],
   OWNER_PORTAL: ["property:read", "reservation:read"],
+  CLEANER: [],
 };
 
 describe("permissions", () => {

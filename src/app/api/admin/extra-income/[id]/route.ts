@@ -53,11 +53,9 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/adm
     return NextResponse.json({ error: "That property no longer exists." }, { status: 404 });
   }
   const categoryName = EXTRA_INCOME_CATEGORY[data.type];
-  const category = await db.transactionCategory.upsert({
-    where: { name_group: { name: categoryName, group: "REVENUE" } },
-    create: { name: categoryName, group: "REVENUE" },
-    update: {},
-  });
+  const category =
+    (await db.transactionCategory.findFirst({ where: { name: categoryName, group: "REVENUE" } })) ??
+    (await db.transactionCategory.create({ data: { name: categoryName, group: "REVENUE" } }));
 
   await db.transaction.update({
     where: { id },

@@ -41,8 +41,7 @@ export async function POST(request: Request) {
 
   const guest = await findGuest(
     db,
-    { name: guestName, email: guestEmail, phone: guestPhone },
-    { onConflict: "email" },
+    { name: guestName, email: guestEmail, phone: guestPhone }
   );
 
   const label = OTA_LABELS[source];

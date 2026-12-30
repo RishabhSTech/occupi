@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import type { RoleName } from "@prisma/client";
+import type { RoleName } from "@/bo/lib/types";
 import { CalendarPlus, Receipt, Sparkles, Wrench } from "lucide-react";
 import { ResponsiveSheet } from "@/bo/components/admin/responsive-sheet";
 import { ExpenseSheet, type ExpenseCategoryOption, type ExpenseRecord } from "@/bo/components/admin/expense-sheet";

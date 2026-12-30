@@ -29,11 +29,9 @@ export async function POST(request: Request) {
   }
 
   const categoryName = EXTRA_INCOME_CATEGORY[data.type];
-  const category = await db.transactionCategory.upsert({
-    where: { name_group: { name: categoryName, group: "REVENUE" } },
-    create: { name: categoryName, group: "REVENUE" },
-    update: {},
-  });
+  const category =
+    (await db.transactionCategory.findFirst({ where: { name: categoryName, group: "REVENUE" } })) ??
+    (await db.transactionCategory.create({ data: { name: categoryName, group: "REVENUE" } }));
 
   const transaction = await db.transaction.create({
     data: {

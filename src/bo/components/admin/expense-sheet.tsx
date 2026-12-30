@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, HandCoins, Info, Loader2, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
-import type { RoleName } from "@prisma/client";
+import type { RoleName } from "@/bo/lib/types";
 import { Button } from "@/bo/components/ui/button";
 import { Input } from "@/bo/components/ui/input";
 import { Textarea } from "@/bo/components/ui/textarea";
