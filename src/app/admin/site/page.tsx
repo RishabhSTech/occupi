@@ -8,6 +8,7 @@ import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { formatDateShort } from "@/lib/format";
+import { siteUrlFor } from "@/lib/growth/share";
 import { listProperties } from "@/lib/property/properties";
 import { listEnquiries } from "@/lib/site/enquiry";
 import { getBranding } from "@/lib/tenancy/branding";
@@ -18,8 +19,7 @@ export default async function SitePage() {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
   const org = await withTenant(actor, (tx) => tx.organization.findUniqueOrThrow({ where: { id: m.organizationId }, select: { slug: true } }));
-  const root = process.env.APP_ROOT_DOMAIN ?? "";
-  const url = `${root.includes("localhost") ? "http" : "https"}://${org.slug}.${root}`;
+  const url = siteUrlFor(org.slug);
   const [branding, properties, enquiries] = await Promise.all([
     getBranding(actor),
     listProperties(actor),

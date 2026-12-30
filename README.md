@@ -31,6 +31,10 @@ npm run dev
 3. Add the table to `EXPECTED_TENANT_TABLES` (and `EXPECTED_RLS_TABLES`) in `src/lib/db/rls-guard.test.ts`.
 4. Add a cross-tenant read and write test for it.
 
+## Business addresses
+
+Each business's public site is at `<APP_ROOT_DOMAIN>/s/<slug>`. The dashboard is at `/admin`; `/s/<slug>/admin` picks the business (remembered in the `occupi_org` cookie) and membership is checked on the server. A `<slug>.` host still works where DNS and a certificate exist.
+
 ## Organizations on localhost
 
-Each business lives at `<slug>.occupi.localhost:3000` (browsers resolve `*.localhost` to your machine; no hosts-file edits). Sign in at `occupi.localhost:3000/signin`; in development the login code is printed in the server log. The session cookie is scoped to the root domain so one sign-in covers every business subdomain you belong to. Visiting a business you are not a member of returns a 403 page.
+Open a business's site at `occupi.localhost:3000/s/<slug>`; `<slug>.occupi.localhost:3000` also works (browsers resolve `*.localhost` to your machine; no hosts-file edits). Sign in at `occupi.localhost:3000/signin`; in development the login code is printed in the server log. The session cookie is scoped to the root domain so one sign-in covers every business subdomain you belong to. Visiting a business you are not a member of returns a 403 page.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OccupiMark } from "@/components/site/occupi-mark";
-import { brandStyle, getSiteOrg } from "@/lib/site/context";
+import { brandStyle, getSiteBase, getSiteOrg } from "@/lib/site/context";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { branding } = await getSiteOrg();
+  const base = await getSiteBase();
   const wa = branding.whatsapp.replace(/\D/g, "");
   return (
     <div className="site-theme flex min-h-screen flex-col" style={brandStyle(branding.brandColor)}>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="font-display min-w-0 truncate text-2xl text-foreground">
+          <Link href={base || "/"} className="font-display min-w-0 truncate text-2xl text-foreground">
             {branding.name}
           </Link>
           {wa && (

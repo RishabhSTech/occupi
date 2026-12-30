@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSession, readSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { createOrganization } from "@/lib/tenancy/create-organization";
+import { ACTIVE_ORG_COOKIE, activeOrgCookieOptions } from "@/lib/tenancy/paths";
 
 const Body = z.object({ name: z.string(), slug: z.string(), referralCode: z.string().optional() });
 
@@ -20,5 +21,6 @@ export async function POST(request: NextRequest) {
   const token = await createSession({ userId: session.userId, activeOrganizationId: result.organizationId });
   const response = NextResponse.json({ slug: result.slug }, { status: 201 });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  response.cookies.set(ACTIVE_ORG_COOKIE, result.slug, activeOrgCookieOptions());
   return response;
 }

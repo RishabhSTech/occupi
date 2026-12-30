@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { SITE_BASE_HEADER } from "@/lib/tenancy/paths";
 import { ORG_SLUG_HEADER } from "@/lib/tenancy/request-headers";
 import { resolvePublicOrg } from "@/lib/site/public";
 
@@ -12,6 +13,11 @@ export const getSiteOrg = cache(async () => {
   if (!org) notFound();
   return org;
 });
+
+/** What goes in front of this site's own links: "/s/<slug>", or "" on a business's own host. */
+export async function getSiteBase(): Promise<string> {
+  return (await headers()).get(SITE_BASE_HEADER) ?? "";
+}
 
 /** Keeps a brand colour that is a plain 6-digit hex and picks black or white text for it. */
 export function brandStyle(hex: string): Record<string, string> {

@@ -4,7 +4,6 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { requireSession } from "@/lib/auth/guards";
 import { readSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
-import { siteUrlFor } from "@/lib/growth/share";
 import { isPlatformAdmin } from "@/lib/platform/guard";
 import { myOrganizations } from "@/lib/tenancy/my-organizations";
 import { cookies } from "next/headers";
@@ -30,7 +29,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const organizations = await myOrganizations(session.userId);
   const wantsNew = another === "1";
   if (!wantsNew && !referralCode && isPlatformAdmin(user.email)) redirect("/platform");
-  if (!wantsNew && organizations.length === 1) redirect(`${siteUrlFor(organizations[0].slug)}/admin`);
+  if (!wantsNew && organizations.length === 1) redirect(`/s/${organizations[0].slug}/admin`);
 
   const signedInAs = (
     <p className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
@@ -46,7 +45,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <ul className="mt-5 flex flex-col gap-2">
           {organizations.map((o) => (
             <li key={o.slug}>
-              <a href={`${siteUrlFor(o.slug)}/admin`} className="btn btn-secondary btn-lg w-full">{o.name}</a>
+              <a href={`/s/${o.slug}/admin`} className="btn btn-secondary btn-lg w-full">{o.name}</a>
             </li>
           ))}
         </ul>

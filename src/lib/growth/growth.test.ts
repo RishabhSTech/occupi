@@ -26,8 +26,8 @@ afterAll(async () => {
 describe("share helpers", () => {
   it("builds a site url, a scannable svg and a whatsapp message", async () => {
     process.env.APP_ROOT_DOMAIN = "occupi.test";
-    expect(siteUrlFor("lime-kraft")).toBe("https://lime-kraft.occupi.test");
-    const svg = await qrSvg("https://lime-kraft.occupi.test");
+    expect(siteUrlFor("lime-kraft")).toBe("https://occupi.test/s/lime-kraft");
+    const svg = await qrSvg("https://occupi.test/s/lime-kraft");
     expect(svg.startsWith("<svg")).toBe(true);
     const text = whatsappShareText("Lime Kraft", "https://x.test");
     expect(text).toContain("https://x.test");

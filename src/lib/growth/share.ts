@@ -1,8 +1,9 @@
 import QRCode from "qrcode";
 
+/** The public address of a business's booking site. */
 export function siteUrlFor(slug: string): string {
   const root = process.env.APP_ROOT_DOMAIN ?? "";
-  return `${root.includes("localhost") ? "http" : "https"}://${slug}.${root}`;
+  return `${root.includes("localhost") ? "http" : "https"}://${root}/s/${slug}`;
 }
 
 /** A QR code as SVG markup (no image file, prints sharply at any size). */

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, CheckCheck, Send } from "lucide-react";
 import { formatINR } from "@/lib/format";
-import { getSiteOrg } from "@/lib/site/context";
+import { getSiteBase, getSiteOrg } from "@/lib/site/context";
 import { listPublicProperties } from "@/lib/site/public";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,7 @@ const STEPS = [
 export default async function SiteHome() {
   const { organizationId, branding } = await getSiteOrg();
   const properties = await listPublicProperties(organizationId);
+  const base = await getSiteBase();
   const cover = properties.find((p) => p.photos[0])?.photos[0];
   const single = properties.length === 1;
   return (
@@ -39,7 +40,7 @@ export default async function SiteHome() {
           <ul className={cn("mt-6 grid gap-x-8 gap-y-12", !single && "md:grid-cols-2")}>
             {properties.map((p) => (
               <li key={p.slug}>
-                <Link href={`/p/${p.slug}`} className={cn("group block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", single && "md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-10")}>
+                <Link href={`${base}/p/${p.slug}`} className={cn("group block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50", single && "md:grid md:grid-cols-[1.4fr_1fr] md:items-center md:gap-10")}>
                   <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
                     {p.photos[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element

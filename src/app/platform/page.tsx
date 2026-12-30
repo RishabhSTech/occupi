@@ -3,7 +3,6 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireSession } from "@/lib/auth/guards";
-import { siteUrlFor } from "@/lib/growth/share";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
 import { listOrganizations } from "@/lib/platform/organizations";
 import { myOrganizations } from "@/lib/tenancy/my-organizations";
@@ -19,7 +18,7 @@ export default async function PlatformPage() {
       <div className="mx-auto max-w-5xl p-4 sm:p-8">
         <PageHeader title="Platform admin" description={`Signed in as ${email}. Every change here is audit-logged.`} />
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {mine.map((o) => <a key={o.slug} className="btn btn-secondary btn-sm" href={`${siteUrlFor(o.slug)}/admin`}>Open {o.name}</a>)}
+          {mine.map((o) => <a key={o.slug} className="btn btn-secondary btn-sm" href={`/s/${o.slug}/admin`}>Open {o.name}</a>)}
           <a className="btn btn-secondary btn-sm" href="/start?new=1">Add a business</a>
           <SignOutButton className="btn btn-secondary btn-sm" />
         </div>

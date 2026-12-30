@@ -43,8 +43,8 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
       setError(data.error === "SLUG_TAKEN" ? "That address is taken." : data.error === "NAME_EMPTY" ? "Enter your business name." : "Choose a different address (3+ letters or numbers).");
       return;
     }
-    const base = process.env.NEXT_PUBLIC_APP_ROOT_DOMAIN;
-    window.location.href = base ? `${window.location.protocol}//${data.slug}.${base}/admin/welcome` : "/admin/welcome";
+    // The response has chosen the new business for the dashboard.
+    window.location.href = "/admin/welcome";
   }
 
   const problem = check && check.slug === slug.trim().toLowerCase() ? MESSAGE[check.status] : null;
@@ -61,7 +61,7 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
         <p className="mt-1.5 text-muted-foreground">Guests see this on your booking site.</p>
       </div>
       <Field id="name" label="Business name" required value={name} onChange={(e) => onName(e.target.value)} placeholder="Palm Court Stays" />
-      <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={slug ? `Guests will visit ${slug.trim().toLowerCase()}.${root}` : "Letters, numbers and hyphens."} placeholder="palm-court" />
+      <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={slug ? `Guests will visit ${root}/s/${slug.trim().toLowerCase()}` : "Letters, numbers and hyphens."} placeholder="palm-court" />
       {check?.status === "AVAILABLE" && check.slug === slug.trim().toLowerCase() && <p role="status" className="-mt-3 font-semibold text-primary">That address is free.</p>}
       <button type="submit" disabled={busy || !name.trim() || !slug.trim() || !!problem} className="btn btn-primary btn-lg">{busy ? "Creating..." : "Create my site"}</button>
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}

@@ -13,7 +13,7 @@ type Quote = { available: boolean; nightCount: number; subtotal: number; average
 const field = "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The sticky card of the property page: live price for the chosen dates, then a short request-to-book form. */
-export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, className }: { propertySlug: string; propertyName: string; basePrice: number; maxGuests: number; className?: string }) {
+export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, apiBase = "", className }: { propertySlug: string; propertyName: string; basePrice: number; maxGuests: number; apiBase?: string; className?: string }) {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(Math.min(2, maxGuests));
@@ -30,7 +30,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
     if (!ready) return;
     const controller = new AbortController();
     const params = new URLSearchParams({ property: propertySlug, checkIn, checkOut, guests: String(guests) });
-    fetch(`/api/public/quote?${params}`, { signal: controller.signal })
+    fetch(`${apiBase}/api/public/quote?${params}`, { signal: controller.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(res.status === 429 ? "Too many requests. Try again in a minute." : "Could not price those dates.");
         setResult({ key, quote: (await res.json()).quote, error: null });
@@ -40,7 +40,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
         setResult({ key, quote: null, error: err.message });
       });
     return () => controller.abort();
-  }, [propertySlug, checkIn, checkOut, guests, ready, key]);
+  }, [apiBase, propertySlug, checkIn, checkOut, guests, ready, key]);
 
   const current = ready && result?.key === key ? result : null;
   const quote = current?.quote ?? null;
@@ -53,7 +53,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
     setSending(true);
     setFormError(null);
     try {
-      const res = await fetch("/api/public/enquiry", {
+      const res = await fetch(`${apiBase}/api/public/enquiry`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -101,6 +101,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
           <div className="mt-4 space-y-2">
             <DateRangePicker
               propertySlug={propertySlug}
+              apiBase={apiBase}
               checkIn={checkIn}
               checkOut={checkOut}
               onChange={(next) => {

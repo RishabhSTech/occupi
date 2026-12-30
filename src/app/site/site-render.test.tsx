@@ -4,7 +4,8 @@ import { adminDb, db } from "@/lib/db/client";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 
 let currentSlug: string | null = null;
-vi.mock("next/headers", () => ({ headers: async () => new Headers(currentSlug ? { "x-org-slug": currentSlug } : {}) }));
+let currentBase = "";
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ ...(currentSlug ? { "x-org-slug": currentSlug } : {}), ...(currentBase ? { "x-site-base": currentBase } : {}) }) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -43,6 +44,15 @@ afterAll(async () => {
 const html = async (el: Promise<React.ReactElement>) => renderToStaticMarkup(await el);
 
 describe("public site rendering", () => {
+  it("keeps its own links under /s/<slug> when served at a path", async () => {
+    currentSlug = a.slug;
+    currentBase = `/s/${a.slug}`;
+    try {
+      expect(await html(SiteHome())).toContain(`href="/s/${a.slug}/p/alpha-villa"`);
+    } finally {
+      currentBase = "";
+    }
+  });
   it("shows only the visiting organization's live properties", async () => {
     currentSlug = a.slug;
     const home = await html(SiteHome());

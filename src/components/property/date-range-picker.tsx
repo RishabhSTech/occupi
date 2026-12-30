@@ -21,12 +21,14 @@ const toISO = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}
 /** Guest-facing date picker that greys out nights already taken, so unavailable dates are visible before the guest commits. */
 export function DateRangePicker({
   propertySlug,
+  apiBase = "",
   checkIn,
   checkOut,
   onChange,
   className,
 }: {
   propertySlug: string;
+  apiBase?: string;
   checkIn: string;
   checkOut: string;
   onChange: (next: { checkIn: string; checkOut: string }) => void;
@@ -38,13 +40,13 @@ export function DateRangePicker({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/public/availability?property=${encodeURIComponent(propertySlug)}`, { signal: controller.signal })
+    fetch(`${apiBase}/api/public/availability?property=${encodeURIComponent(propertySlug)}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => setBlocked(new Set<string>(data.blockedDates ?? [])))
       .catch(() => {})
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [propertySlug]);
+  }, [apiBase, propertySlug]);
 
   const selected: DateRange | undefined = useMemo(() => {
     if (!checkIn) return undefined;

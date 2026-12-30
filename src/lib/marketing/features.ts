@@ -130,7 +130,7 @@ export const FEATURES: Feature[] = [
       { text: "A property shows on your site once it is paid for", icon: Tag },
     ],
     questions: [
-      ["Where is my site?", "At your own address, chosen when you sign up, such as yourname followed by the Occupi domain."],
+      ["Where is my site?", "At its own link on the Occupi domain, ending in /s/ and the name you choose when you sign up."],
       ["What happens when a guest asks to book?", "The request appears in your dashboard with their name, phone, dates and message."],
     ],
     help: { slug: "handle-enquiries", label: "How requests work" },

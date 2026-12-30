@@ -38,9 +38,8 @@ export function SignInForm({ referralCode }: { referralCode?: string }) {
       return;
     }
     const slug: string | null = res.data.organizationSlug;
-    const root = process.env.NEXT_PUBLIC_APP_ROOT_DOMAIN;
     if (res.data.platformAdmin) window.location.href = "/platform";
-    else if (slug && root) window.location.href = `${window.location.protocol}//${slug}.${root}/admin`;
+    else if (slug) window.location.href = "/admin";
     else window.location.href = referralCode ? `/start?ref=${referralCode}` : "/start";
   }
 

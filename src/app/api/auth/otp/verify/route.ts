@@ -4,6 +4,7 @@ import { verifyOtp } from "@/lib/auth/otp";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { withTenant } from "@/lib/db/tenant";
 import { isPlatformAdmin } from "@/lib/platform/guard";
+import { ACTIVE_ORG_COOKIE, activeOrgCookieOptions } from "@/lib/tenancy/paths";
 
 const Body = z.object({ email: z.string(), code: z.string() });
 
@@ -30,5 +31,8 @@ export async function POST(request: Request) {
     platformAdmin: isPlatformAdmin(body.data.email),
   });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  // A choice left by whoever used this browser before must not carry over.
+  if (only) response.cookies.set(ACTIVE_ORG_COOKIE, only.slug, activeOrgCookieOptions());
+  else response.cookies.set(ACTIVE_ORG_COOKIE, "", { ...activeOrgCookieOptions(), maxAge: 0 });
   return response;
 }

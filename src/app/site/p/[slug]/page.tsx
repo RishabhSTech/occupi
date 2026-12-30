@@ -6,7 +6,7 @@ import { BookingCard } from "@/components/property/booking-card";
 import { Gallery } from "@/components/property/gallery";
 import { MobileBookingBar } from "@/components/property/mobile-booking-bar";
 import { Section } from "@/components/site/section";
-import { getSiteOrg } from "@/lib/site/context";
+import { getSiteBase, getSiteOrg } from "@/lib/site/context";
 import { getPublicProperty } from "@/lib/site/public";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function PropertyPage({ params }: Props) {
   ];
   const rules = property.houseRules.trim();
   const cancellation = property.cancellationPolicy.trim();
-  const bookingProps = { propertySlug: property.slug, propertyName: property.name, basePrice: property.fromPrice, maxGuests: property.maxGuests };
+  const bookingProps = { propertySlug: property.slug, propertyName: property.name, basePrice: property.fromPrice, maxGuests: property.maxGuests, apiBase: await getSiteBase() };
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:pb-16">

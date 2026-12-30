@@ -61,6 +61,35 @@ describe("proxy on organization hosts", () => {
       expect(call(host, "/").headers.get("x-middleware-rewrite")).toBeNull();
     }
   });
+  it("serves a business's site under /s/<slug> on the root domain", () => {
+    for (const [path, internal] of [["/s/lake", "/site"], ["/s/lake/p/villa", "/site/p/villa"], ["/s/lake/api/public/quote?property=villa", "/api/public/quote?property=villa"]]) {
+      const res = call("occupi.localhost:3000", path, { "x-org-slug": "victim" });
+      expect(res.headers.get("x-middleware-rewrite")).toBe(`http://localhost:3000${internal}`);
+      expect(res.headers.get("x-middleware-request-x-org-slug")).toBe("lake");
+      expect(res.headers.get("x-middleware-request-x-site-base")).toBe("/s/lake");
+    }
+  });
+  it("shows nothing else under /s/<slug>, and no site for a reserved or malformed slug", () => {
+    for (const path of ["/s/lake/pricing", "/s/lake/signin", "/s/lake/api/properties", "/s/lake/site"]) {
+      expect(call("occupi.localhost:3000", path).headers.get("x-middleware-rewrite")).toContain("/__not-found");
+    }
+    for (const path of ["/s/www", "/s/Not_A_Slug"]) {
+      expect(call("occupi.localhost:3000", path).headers.get("x-middleware-rewrite")).toBeNull();
+    }
+  });
+  it("picks the dashboard's business from the cookie on the root domain", () => {
+    const chosen = (path: string, headers: Record<string, string>) => call("occupi.localhost:3000", path, headers).headers.get("x-middleware-request-x-org-slug");
+    expect(chosen("/api/properties", { cookie: "occupi_org=lake" })).toBe("lake");
+    expect(chosen("/admin", { cookie: "occupi_org=lake; occupi_session=t" })).toBe("lake");
+    expect(chosen("/api/public/quote", { cookie: "occupi_org=lake" })).toBeNull();
+    expect(chosen("/api/properties", { cookie: "occupi_org=Not_A_Slug", "x-org-slug": "victim" })).toBeNull();
+  });
+  it("remembers the business when /s/<slug>/admin is opened", () => {
+    const res = call("occupi.localhost:3000", "/s/lake/admin/calendar", { cookie: "occupi_session=t" });
+    expect(res.headers.get("location")).toBe("http://localhost:3000/admin/calendar");
+    expect(res.headers.get("set-cookie")).toContain("occupi_org=lake");
+    expect(call("occupi.localhost:3000", "/s/lake/admin").headers.get("location")).toBe("http://localhost:3000/signin");
+  });
   it("refuses a write sent from another host", () => {
     const res = proxy(new NextRequest("http://localhost:3000/api/reservations", { method: "POST", headers: { host: "lake.occupi.localhost:3000", origin: "https://evil.test" } }));
     expect(res.status).toBe(403);

@@ -11,9 +11,9 @@ import { ORG_SLUG_HEADER } from "@/lib/tenancy/request-headers";
 export type AuthResult = { ok: true; actor: Actor } | { ok: false; response: NextResponse };
 
 /**
- * Route-handler auth: the session cookie plus the organization taken from the
- * host (the proxy sets x-org-slug from Host only). 401 when signed out; 403
- * when not a member or when the host has no organization.
+ * Route-handler auth: the session cookie plus the organization the proxy named in
+ * x-org-slug (from the business cookie or the host). 401 when signed out; 403
+ * when not a member or when no organization is named.
  */
 export async function authenticateRequest(request: NextRequest): Promise<AuthResult> {
   const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
