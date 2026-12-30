@@ -343,6 +343,10 @@
   letter-spacing: 0;
 }
 @layer components {
+  /* Back office: shared buttons keep to the four type sizes. */
+  .admin-app .btn {
+    @apply text-sm;
+  }
   .oc-app .panel {
     @apply rounded-lg;
   }
