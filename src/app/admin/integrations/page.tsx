@@ -96,7 +96,7 @@ export default async function IntegrationsPage() {
             ))}
           </ul>
         )}
-        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-3">Add a home first, then link its calendars.</p>)}
+        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-3">Add a home of your own first, then link its calendars. Test homes cannot be linked.</p>)}
       </Card>
 
       {canEdit && choices.length > 0 && (

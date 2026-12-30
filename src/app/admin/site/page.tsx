@@ -57,7 +57,7 @@ export default async function SitePage() {
           <ul className="mt-3 divide-y divide-border">
             {properties.map((p) => (
               <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-3 py-2">
-                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && !p.isSample ? "success" : "warning"}>{p.isSample ? "Test, not public" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
+                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && !p.isSample ? "success" : "warning"}>{p.isSample ? "Test" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
                 {canEdit && <Link className="link" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
               </li>
             ))}

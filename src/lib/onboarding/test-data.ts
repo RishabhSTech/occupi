@@ -15,7 +15,7 @@ import { createSampleProperty } from "./sample";
 type Stay = [home: 0 | 1, from: number, to: number, guest: number, source: BookingSource, status?: "PENDING"];
 
 const GUESTS = ["Asha", "Vikram", "Neha", "Rahul", "Priya", "Arjun"].map((name, i) => ({
-  name: `Test Guest ${name}`,
+  name: `${name} (test)`,
   email: `test.${name.toLowerCase()}@example.com`,
   phone: `+91 00000 0000${i + 1}`,
 }));
@@ -80,8 +80,8 @@ export async function loadTestData(actor: Actor, now: Date = new Date()): Promis
     await tx.pricingRule.create({ data: { organizationId: org, propertyId: villa.id, name: "Weekend price", type: "WEEKEND", adjustmentType: "PERCENT", adjustmentValue: 20 } });
     await tx.enquiry.createMany({
       data: [
-        { propertyId: villa.id, guestName: "Test Guest Meera", guestEmail: "test.meera@example.com", checkIn: addDays(today, 20), checkOut: addDays(today, 23), guests: 4, message: "Is early check-in possible? (test request)" },
-        { propertyId: cottage.id, guestName: "Test Guest Kabir", guestEmail: "test.kabir@example.com", checkIn: addDays(today, 24), checkOut: addDays(today, 26), guests: 2, message: "Do you allow pets? (test request)" },
+        { propertyId: villa.id, guestName: "Meera (test)", guestEmail: "test.meera@example.com", checkIn: addDays(today, 20), checkOut: addDays(today, 23), guests: 4, message: "Is early check-in possible? (test request)" },
+        { propertyId: cottage.id, guestName: "Kabir (test)", guestEmail: "test.kabir@example.com", checkIn: addDays(today, 24), checkOut: addDays(today, 26), guests: 2, message: "Do you allow pets? (test request)" },
       ].map((e) => ({ ...e, organizationId: org, guestPhone: "+91 00000 00009" })),
     });
   });

@@ -14,7 +14,7 @@ export function UpgradeRequestForm() {
   if (state === "sent") return <p role="status" className="mt-3 font-semibold">Thanks, we have your request and will be in touch.</p>;
   return (
     <form onSubmit={send} className="mt-3 flex flex-col gap-3">
-      <TextAreaField id="upgrade-note" label="How many properties, and anything else we should know" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+      <TextAreaField id="upgrade-note" label="How many homes, and anything else we should know" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
       <button type="submit" className="btn btn-primary self-start" disabled={state === "sending"}>{state === "sending" ? "Sending..." : "Ask to pay"}</button>
       {state === "error" && <p role="alert" className="font-medium text-destructive">Could not send. Try again.</p>}
     </form>

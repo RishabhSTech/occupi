@@ -49,6 +49,9 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
       }),
     });
     if (res.ok) {
+      // The host is the one saying yes, so a booking they type in starts confirmed.
+      const made = (await res.json().catch(() => null))?.reservation?.id;
+      if (made) await fetch(`/api/reservations/${made}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "confirm" }) }).catch(() => null);
       // The request is answered once the booking exists.
       if (defaults.enquiryId) await fetch(`/api/enquiries/${defaults.enquiryId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "HANDLED" }) }).catch(() => null);
       return router.push("/admin/calendar");

@@ -15,9 +15,9 @@ describe("BillingView", () => {
     expect(view({}, true).match(/<h1/g)).toHaveLength(1);
   });
   it("offers payment only to roles that can ask for it, unpaid or wanting more", () => {
-    expect(view({}, true)).toContain("Put your property live");
+    expect(view({}, true)).toContain("Put your home live");
     expect(view({}, false)).not.toContain("Ask to pay");
-    expect(view({ plan: "PRO" }, true)).toContain("Add more properties");
+    expect(view({ plan: "PRO" }, true)).toContain("Add more homes");
   });
   it("shows a Hidden badge when live properties are not paid for", () => {
     expect(view({ lockedProperties: 2 }, true)).toContain("Hidden");

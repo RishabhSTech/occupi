@@ -43,7 +43,7 @@ export default async function ReservationPage({ params }: { params: Promise<{ id
           {row("Total", formatINR(Number(r.total)))}
         </dl>
       </Card>
-      {can(m.role, "reservation:write") && <ReservationActions key={`${toISODate(r.checkIn)}-${toISODate(r.checkOut)}`} id={r.id} status={r.status} checkIn={toISODate(r.checkIn)} checkOut={toISODate(r.checkOut)} />}
+      {can(m.role, "reservation:write") && <ReservationActions id={r.id} status={r.status} checkIn={toISODate(r.checkIn)} checkOut={toISODate(r.checkOut)} />}
     </div>
   );
 }

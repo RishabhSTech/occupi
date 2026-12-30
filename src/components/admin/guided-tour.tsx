@@ -93,7 +93,7 @@ export function GuidedTour({ storageKey, items }: { storageKey: string; items: N
     <div className="fixed inset-0 z-50">
       {box ? (
         // The highlighted menu item stays bright; its own shadow darkens everything else.
-        <div aria-hidden className="pointer-events-none fixed rounded-md ring-2 ring-marigold" style={{ ...box, boxShadow: "0 0 0 9999px rgb(12 16 28 / 0.62)" }} />
+        <div aria-hidden className="pointer-events-none fixed rounded-md outline-2 outline-marigold outline-solid" style={{ ...box, boxShadow: "0 0 0 9999px rgb(12 16 28 / 0.62)" }} />
       ) : (
         <div aria-hidden className="fixed inset-0 bg-[rgb(12_16_28_/_0.62)]" />
       )}
