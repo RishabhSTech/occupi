@@ -41,5 +41,6 @@ export async function requireMembership(orgSlug?: string): Promise<Membership & 
   if (!slug) redirect("/start");
   const membership = await findMembership(session.userId, slug);
   if (!membership) forbidden();
+  if (membership.role === "CLEANER") redirect("/admin/operations");
   return { ...membership, orgSlug: slug };
 }

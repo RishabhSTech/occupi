@@ -1,93 +1,293 @@
-import { BedDouble, BellRing, CalendarPlus, Lock, LogIn, LogOut, Plus, Share2, Tag, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { CalendarTimeline } from "@/components/admin/calendar-timeline";
+import { syncTurnoverTasks } from "@/bo/lib/operations/turnovers";
+import { STAGE_LABEL } from "@/bo/lib/operations/cleaning-stages";
+import {
+  AlertTriangle, ArrowUpRight, CircleDollarSign,
+  Percent, Wallet, Wrench,
+} from "lucide-react";
+import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
+import { KpiCard } from "@/bo/components/admin/kpi-card";
+import { HomeQuickActions } from "@/bo/components/admin/home-quick-actions";
+import { RevenueChart } from "@/bo/components/charts/revenue-chart";
+import { OccupancyChart } from "@/bo/components/charts/occupancy-chart";
+import { Badge } from "@/bo/components/ui/badge";
+import { Button } from "@/bo/components/ui/button";
+import { EmptyState } from "@/bo/components/site/empty-state";
+import { UpcomingList } from "@/bo/components/admin/upcoming-list";
+import { Panel } from "@/bo/components/admin/panel";
+import { getCurrentAdminUser } from "@/bo/lib/auth/current-user";
+import {
+  getChannelHealth, getOccupancySeries, getPortfolioKpis, getRevenueSeries,
+  getTodayOperations, getUnreadNotifications, getUpcomingReservations,
+} from "@/bo/lib/queries/admin-metrics";
+import { formatINR, formatINRCompact, formatPercent } from "@/bo/lib/format";
+import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
+import { OFFICE_ROLES, SETTINGS_ROLES } from "@/bo/lib/auth/roles";
+import { currentActor } from "@/bo/lib/booking/actor";
 import { SetupChecklist } from "@/components/admin/setup-checklist";
-import { TestDataButton } from "@/components/admin/test-data-buttons";
 import { TestDataNote } from "@/components/admin/test-data-note";
-import { TodayList } from "@/components/admin/today-list";
-import { PageHeader } from "@/components/ui/page-header";
-import { Stat } from "@/components/ui/stat";
-import { requireMembership } from "@/lib/auth/guards";
-import { can } from "@/lib/auth/permissions";
-import { getCalendarGrid } from "@/lib/dashboard/calendar-grid";
-import { getToday } from "@/lib/dashboard/today";
-import { toISODate, todayIST } from "@/lib/dates";
 import { getChecklist } from "@/lib/onboarding/checklist";
 import { hasTestData } from "@/lib/onboarding/test-data";
 
-function Action({ href, icon: Icon, title, text }: { href: string; icon: LucideIcon; title: string; text: string }) {
+export const dynamic = "force-dynamic";
+
+function greeting() {
+  const hour = new Date().getUTCHours() + 5.5; // IST
+  const h = hour % 24;
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+export default async function AdminOverviewPage() {
+  // Cleaners land on their task list; property-scoped staff on their bookings.
+  await requirePortfolioAccess(OFFICE_ROLES);
+  await syncTurnoverTasks().catch((error) => console.error("Turnover sync failed", error));
+
+  const [
+    { user }, kpis, revenueSeries, occupancySeries, upcoming, operations,
+    channelHealth, allAlerts,
+  ] = await Promise.all([
+    getCurrentAdminUser(),
+    getPortfolioKpis(),
+    getRevenueSeries(6),
+    getOccupancySeries(6),
+    getUpcomingReservations(6),
+    getTodayOperations(),
+    getChannelHealth(),
+    getUnreadNotifications(),
+  ]);
+  const alerts = allAlerts.slice(0, 4);
+  const canSetUp = SETTINGS_ROLES.includes(user.role);
+  const actor = await currentActor();
+  const [checklist, testing] = await Promise.all([canSetUp ? getChecklist(actor) : null, hasTestData(actor)]);
+
   return (
-    <Link href={href} className="panel flex items-center gap-3 p-3 hover:border-primary">
-      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md bg-tint text-primary"><Icon className="size-5" /></span>
-      <span className="min-w-0">
-        <span className="block font-semibold">{title}</span>
-        <span className="block text-xs text-muted-foreground">{text}</span>
-      </span>
-    </Link>
+    <AdminPage>
+      <PageHeader
+        title={`${greeting()}, ${user.name.split(" ")[0]} 👋`}
+        description="Here's what's happening today."
+        actions={
+          <Button render={<Link href="/admin/calendar" />} variant="outline" size="sm" className="hidden sm:inline-flex">
+            Open calendar
+          </Button>
+        }
+      />
+
+      {(testing || (checklist && checklist.doneCount < checklist.total)) && (
+        <div className="oc-theme oc-app mt-4 flex !min-h-0 flex-col gap-3 !bg-transparent">
+          {testing && canSetUp && <TestDataNote />}
+          {checklist && <SetupChecklist checklist={checklist} />}
+        </div>
+      )}
+
+      <HomeQuickActions />
+
+      <Panel
+        title="Today"
+        className="mt-5"
+        action={{ href: "/admin/operations", label: "Cleanings" }}
+      >
+        <div className="grid gap-5 sm:grid-cols-3 sm:gap-6">
+          <OpsColumn
+            title="Arriving"
+            href="/admin/reservations?view=arrivals"
+            empty="Nobody arrives today."
+            items={operations.arrivals.map((r) => ({
+              id: r.id,
+              href: `/admin/reservations?view=arrivals&id=${r.id}`,
+              primary: r.guest.name,
+              secondary: r.property.name,
+            }))}
+          />
+          <OpsColumn
+            title="Leaving"
+            href="/admin/reservations?view=departures"
+            empty="Nobody leaves today."
+            items={operations.departures.map((r) => ({
+              id: r.id,
+              href: `/admin/reservations?view=departures&id=${r.id}`,
+              primary: r.guest.name,
+              secondary: r.property.name,
+            }))}
+          />
+          <OpsColumn
+            title="To clean"
+            href="/admin/operations"
+            empty="Every home is ready."
+            items={operations.cleaning.map((c) => ({
+              id: c.id,
+              href: "/admin/operations",
+              primary: c.property.name,
+              secondary: `${STAGE_LABEL[c.status]} · ${c.assignedTo?.name ?? "unassigned"}`,
+            }))}
+          />
+        </div>
+      </Panel>
+
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <KpiCard
+          label="Money in today"
+          value={formatINR(kpis.todayRevenue)}
+          icon={CircleDollarSign}
+          hint="From guests arriving today"
+        />
+        <KpiCard
+          label="How full this month"
+          value={formatPercent(kpis.occupancyPercent)}
+          icon={Percent}
+          hint="Nights booked out of all nights"
+        />
+        <KpiCard
+          label="Repairs open"
+          value={String(kpis.openIssues)}
+          icon={Wrench}
+          tone={kpis.openIssues > 3 ? "warning" : "default"}
+          hint="Waiting to be fixed"
+        />
+        <KpiCard
+          label="Bills to pay"
+          value={formatINRCompact(kpis.pendingPaymentsAmount)}
+          icon={Wallet}
+          tone={kpis.pendingPaymentsAmount > 0 ? "warning" : "default"}
+          hint="Expenses not paid yet"
+        />
+      </div>
+
+      {/* Charts are for the desk; on a phone they're on the Reports page. */}
+      <div className="mt-5 hidden gap-5 lg:grid lg:grid-cols-2">
+        <Panel
+          title="Money in vs money out"
+          description="The last six months"
+        >
+          <RevenueChart data={revenueSeries} />
+        </Panel>
+        <Panel title="How full we were" description="Nights booked, month by month">
+          <OccupancyChart data={occupancySeries} />
+        </Panel>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <Panel
+          title="Coming up"
+          className="lg:col-span-2"
+          action={{ href: "/admin/reservations", label: "See all" }}
+        >
+          {upcoming.length === 0 ? (
+            <EmptyState
+              title="No upcoming bookings"
+              description="New reservations will appear here as they come in."
+            />
+          ) : (
+            <UpcomingList reservations={upcoming} />
+          )}
+        </Panel>
+
+        <div className="space-y-5">
+          <Panel title="Needs your attention">
+            {alerts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Nothing needs your attention.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {alerts.map((alert) => (
+                  <li key={alert.id} className="flex gap-2.5">
+                    <AlertTriangle
+                      className={
+                        alert.severity === "CRITICAL"
+                          ? "mt-0.5 size-4 shrink-0 text-destructive"
+                          : "mt-0.5 size-4 shrink-0 text-chart-4"
+                      }
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {alert.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {alert.body}
+                      </p>
+                      {alert.link && (
+                        <Link
+                          href={alert.link}
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        >
+                          Review
+                          <ArrowUpRight className="size-3" />
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel
+            className="hidden lg:block"
+            title="Booking sites"
+            action={{ href: "/admin/integrations", label: "Manage" }}
+          >
+            {channelHealth.length === 0 && <p className="text-sm text-muted-foreground">No booking site is linked yet.</p>}
+            <ul className="space-y-2.5">
+              {channelHealth.map((channel) => (
+                <li
+                  key={channel.code}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <span className="text-foreground">{channel.name}</span>
+                  {channel.errors > 0 ? (
+                    <Badge className="border-destructive/25 bg-destructive/10 text-destructive">
+                      {channel.errors} error{channel.errors > 1 ? "s" : ""}
+                    </Badge>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">
+                      {channel.connected}/{channel.total} synced
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+      </div>
+
+    </AdminPage>
   );
 }
 
-export default async function AdminPage() {
-  const m = await requireMembership();
-  const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  const canEdit = can(m.role, "property:write");
-  const canBook = can(m.role, "reservation:write");
-  const [today, checklist, grid, testing] = await Promise.all([
-    getToday(actor, new Date(), { withSample: true }),
-    canEdit ? getChecklist(actor) : Promise.resolve(null),
-    getCalendarGrid(actor, { from: toISODate(todayIST()), days: 14, withSample: true }),
-    hasTestData(actor),
-  ]);
-  const nice = new Date(`${today.date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  const empty = grid.rows.length === 0;
+function OpsColumn({
+  title,
+  href,
+  items,
+  empty,
+}: {
+  title: string;
+  href: string;
+  items: { id: string; href: string; primary: string; secondary: string }[];
+  empty: string;
+}) {
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader
-        title="Home"
-        description={nice}
-        actions={canBook && <Link href="/admin/reservations/new" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a booking</Link>}
-      />
-      {testing && canEdit && <TestDataNote />}
-      {checklist && <SetupChecklist checklist={checklist} />}
-      {empty && canEdit && (
-        <section aria-label="Get started" className="panel flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
-            <h2>Add your first home to begin</h2>
-            <p className="mt-1 text-muted-foreground">Or load two made-up homes with bookings and try everything first.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/admin/properties" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a home</Link>
-            {!testing && <TestDataButton loaded={false} />}
-          </div>
-        </section>
-      )}
-      {!empty && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {canBook && <Action href="/admin/reservations/new" icon={CalendarPlus} title="Add a booking" text="Phone call or walk-in" />}
-          <Action href="/admin/calendar" icon={Lock} title="Close some nights" text="Repairs or your own stay" />
-          {can(m.role, "pricing:write") && <Action href="/admin/prices" icon={Tag} title="Change prices" text="Weekends and festivals" />}
-          {canEdit && <Action href="/admin/share" icon={Share2} title="Share your site" text="Link and QR code" />}
-        </div>
-      )}
-      <div className="panel grid grid-cols-2 gap-px overflow-hidden !bg-border lg:grid-cols-4">
-        <Stat icon={LogIn} label="Arriving today" value={today.arrivals.length} />
-        <Stat icon={LogOut} label="Leaving today" value={today.departures.length} />
-        <Stat icon={BedDouble} label="Staying now" value={today.inHouse.length} />
-        <Stat icon={BellRing} label="New requests" value={today.newEnquiries} hint={today.newEnquiries > 0 ? "Open Booking site to reply" : undefined} />
-      </div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <TodayList title="Arrivals" stays={today.arrivals} empty={{ message: "No one is arriving today.", href: "/admin/reservations/new", label: "Add a booking" }} />
-        <TodayList title="Departures" stays={today.departures} empty={{ message: "No one is leaving today.", href: "/admin/calendar", label: "Open the calendar" }} />
-      </div>
-      {today.inHouse.length > 0 && <TodayList title="Staying now" stays={today.inHouse} empty={{ message: "", href: "/admin", label: "" }} />}
-      {!empty && (
-        <section aria-label="Next two weeks" className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-3">
-            <h2>Next two weeks</h2>
-            <Link href="/admin/calendar" className="link">Open calendar</Link>
-          </div>
-          <CalendarTimeline days={grid.days} rows={grid.rows} canBook={canBook} />
-        </section>
+    <div>
+      <Link href={href} className="flex items-baseline justify-between gap-2">
+        <h3 className="text-[0.8125rem] font-semibold text-muted-foreground">
+          {title}
+        </h3>
+        <span className="text-sm font-semibold tabular-nums text-foreground">{items.length}</span>
+      </Link>
+      {items.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-border">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link href={item.href} className="block py-2 active:opacity-70">
+                <p className="truncate text-sm font-medium text-foreground">{item.primary}</p>
+                <p className="truncate text-xs text-muted-foreground">{item.secondary}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

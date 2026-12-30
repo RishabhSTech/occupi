@@ -1,88 +1,220 @@
-import { Plus, Search } from "lucide-react";
-import Link from "next/link";
-import type { ReservationStatus } from "@prisma/client";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { SourceTag } from "@/components/admin/today-list";
-import { requireMembership } from "@/lib/auth/guards";
-import { assertCan, can } from "@/lib/auth/permissions";
-import { toISODate } from "@/lib/dates";
-import { withTenant } from "@/lib/db/tenant";
-import { formatDateShort, formatINR } from "@/lib/format";
+import type { BookingSource, Prisma, ReservationStatus } from "@prisma/client";
+import { Plus } from "lucide-react";
+import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
+import { QuickAddButton } from "@/bo/components/admin/quick-add";
+import { ReservationsView, type ReservationViewKey } from "@/bo/components/admin/reservations-view";
+import { db } from "@/bo/lib/db";
+import { requireAdminPage, inScope, scopeFilter, propertyScopeFilter } from "@/bo/lib/auth/guards";
+import { BOOKING_WRITE_ROLES, OFFICE_ROLES } from "@/bo/lib/auth/roles";
+import { addDays, toISODate, todayUTC } from "@/bo/lib/dates";
+import { SOURCE_LABELS, STATUS_LABELS } from "@/bo/lib/admin/sources";
+import { parseDateParam } from "@/bo/lib/finance/period";
+import { finalPayout } from "@/bo/lib/booking/payout";
 
-const STATUSES: ReservationStatus[] = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
-const TONE = { PENDING: "warning", CONFIRMED: "success", COMPLETED: "neutral", CANCELLED: "danger", NO_SHOW: "danger" } as const;
-const label = (s: string) => s.replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+export const dynamic = "force-dynamic";
 
-export default async function ReservationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
-  const m = await requireMembership();
-  const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  assertCan(actor, "reservation:read");
-  const { status, q } = await searchParams;
-  const filter = STATUSES.find((s) => s === status);
-  const query = typeof q === "string" ? q.trim().slice(0, 80) : "";
-  const rows = await withTenant(actor, (tx) =>
-    tx.reservation.findMany({
-      where: {
-        ...(filter ? { status: filter } : {}),
-        ...(query ? { OR: [{ code: { contains: query, mode: "insensitive" as const } }, { guest: { name: { contains: query, mode: "insensitive" as const } } }] } : {}),
-      },
-      include: { guest: { select: { name: true } }, property: { select: { name: true } } },
-      orderBy: { checkIn: "desc" },
-      take: 100,
-    }),
-  );
-  const href = (s?: ReservationStatus) => {
-    const params = new URLSearchParams();
-    if (s) params.set("status", s);
-    if (query) params.set("q", query);
-    const text = params.toString();
-    return text ? `/admin/reservations?${text}` : "/admin/reservations";
+const PAGE_SIZE = 40;
+const VIEWS = new Set<ReservationViewKey>(["all", "arrivals", "inhouse", "departures", "upcoming", "pending"]);
+
+export default async function ReservationsPage({
+  searchParams,
+}: PageProps<"/admin/reservations">) {
+  const { user, scope } = await requireAdminPage(OFFICE_ROLES);
+  const params = await searchParams;
+  const str = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : undefined);
+
+  const propertyId = str("property");
+  const status = str("status") && str("status")! in STATUS_LABELS ? (str("status") as ReservationStatus) : undefined;
+  const source = str("source") && str("source")! in SOURCE_LABELS ? (str("source") as BookingSource) : undefined;
+  const q = str("q")?.trim().slice(0, 80) || undefined;
+  const view: ReservationViewKey = VIEWS.has(str("view") as ReservationViewKey) ? (str("view") as ReservationViewKey) : "all";
+  const limit = Math.min(400, Math.max(PAGE_SIZE, Number(str("limit")) || PAGE_SIZE));
+  const selectedId = str("id");
+  // Check-in date range (inclusive) - the same date Finance counts revenue on.
+  let fromDate = parseDateParam(str("from"));
+  let toDate = parseDateParam(str("to"));
+  if (fromDate && toDate && fromDate > toDate) [fromDate, toDate] = [toDate, fromDate];
+
+  const today = todayUTC();
+  const tomorrow = addDays(today, 1);
+  const live: ReservationStatus[] = ["PENDING", "CONFIRMED"];
+
+  const own = scopeFilter(scope);
+  const viewWhere: Record<ReservationViewKey, Prisma.ReservationWhereInput> = {
+    all: { ...own },
+    arrivals: { ...own, checkIn: today, status: { in: live } },
+    inhouse: { ...own, checkIn: { lte: today }, checkOut: { gt: today }, status: "CONFIRMED" },
+    departures: { ...own, checkOut: today, status: { in: ["CONFIRMED", "COMPLETED"] } },
+    upcoming: { ...own, checkIn: { gte: tomorrow }, status: { in: live } },
+    pending: { ...own, status: "PENDING" },
   };
+  const ascending = view === "upcoming" || view === "pending";
+
+  const digits = q?.replace(/\D/g, "") ?? "";
+  const where: Prisma.ReservationWhereInput = {
+    AND: [
+      viewWhere[view],
+      propertyId ? { propertyId } : {},
+      status ? { status } : {},
+      source ? { source } : {},
+      fromDate || toDate
+        ? { checkIn: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lte: toDate } : {}) } }
+        : {},
+      q
+        ? {
+            OR: [
+              { code: { contains: q, mode: "insensitive" } },
+              { externalReservationId: { contains: q, mode: "insensitive" } },
+              { guest: { name: { contains: q, mode: "insensitive" } } },
+              { guest: { email: { contains: q, mode: "insensitive" } } },
+              ...(digits.length >= 4 ? [{ guest: { phone: { contains: digits } } }] : []),
+            ],
+          }
+        : {},
+    ],
+  };
+
+  const [rows, properties, arrivals, inhouse, departures, pending, matching] = await Promise.all([
+    db.reservation.findMany({
+      where,
+      include: {
+        property: { select: { id: true, name: true } },
+        guest: { select: { name: true } },
+      },
+      orderBy: { checkIn: ascending ? "asc" : "desc" },
+      take: limit + 1,
+    }),
+    db.property.findMany({ where: propertyScopeFilter(scope), select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    db.reservation.count({ where: viewWhere.arrivals }),
+    db.reservation.count({ where: viewWhere.inhouse }),
+    db.reservation.count({ where: viewWhere.departures }),
+    db.reservation.count({ where: viewWhere.pending }),
+    // Every booking matching the filters (not just the loaded page); cancelled
+    // ones never bring in money, so they stay out of the total.
+    db.reservation.aggregate({
+      where: { AND: [where, { status: { not: "CANCELLED" } }] },
+      _sum: { total: true, platformFee: true, hostTax: true, otherCharges: true },
+      _count: { _all: true },
+    }),
+  ]);
+  const hasMore = rows.length > limit;
+  const reservations = rows.slice(0, limit);
+
+  const selectedRow = selectedId
+    ? await db.reservation.findUnique({
+        where: { id: selectedId },
+        include: {
+          property: { select: { id: true, name: true, addressLine: true } },
+          unit: { select: { id: true } },
+          guest: true,
+          messages: { orderBy: { createdAt: "desc" } },
+        },
+      })
+    : null;
+  const selected = selectedRow && inScope(scope, selectedRow.propertyId) ? selectedRow : null;
+  const history = selected ? await db.auditLog.findMany({ where: { reservationId: selected.id }, orderBy: { createdAt: "desc" } }) : [];
+
+  const canWrite = BOOKING_WRITE_ROLES.includes(user.role);
+
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Bookings" description="Every booking, newest check-in first. Click a name to open it." actions={can(m.role, "reservation:write") && <Link href="/admin/reservations/new" className="btn btn-primary"><Plus className="size-4" aria-hidden /> Add a booking</Link>} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Filter by status" className="segmented no-scrollbar">
-          <Link href={href()} aria-current={!filter ? "true" : undefined}>All</Link>
-          {STATUSES.map((s) => <Link key={s} href={href(s)} aria-current={filter === s ? "true" : undefined}>{label(s)}</Link>)}
-        </nav>
-        <form action="/admin/reservations" role="search" className="flex gap-2">
-          {filter && <input type="hidden" name="status" value={filter} />}
-          <input className="input w-56" type="search" name="q" defaultValue={query} placeholder="Guest name or booking code" aria-label="Search bookings" />
-          <button type="submit" className="btn btn-secondary"><Search className="size-4" aria-hidden /> Search</button>
-        </form>
+    <AdminPage>
+      <PageHeader
+        title="Bookings"
+        description={q ? `Results for "${q}"` : "Tap a booking to see details, call the guest or make changes."}
+        actions={
+          <QuickAddButton
+            kind="booking"
+            className="hidden h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[0.8125rem] font-semibold text-primary-foreground hover:bg-primary/90 lg:inline-flex [&_svg]:size-3.5"
+          >
+            <Plus />
+            Add booking
+          </QuickAddButton>
+        }
+      />
+      <div className="mt-5">
+        <ReservationsView
+          reservations={reservations.map((r) => ({
+            id: r.id,
+            code: r.code,
+            propertyName: r.property.name,
+            guestName: r.guest.name,
+            checkIn: r.checkIn.toISOString(),
+            checkOut: r.checkOut.toISOString(),
+            nights: r.nights,
+            source: r.source,
+            status: r.status,
+            total: Number(r.total),
+            payout: finalPayout(r),
+          }))}
+          properties={properties}
+          filters={{
+            q, view, propertyId, status, source, limit,
+            from: fromDate ? toISODate(fromDate) : undefined,
+            to: toDate ? toISODate(toDate) : undefined,
+          }}
+          counts={{ arrivals, inhouse, departures, pending }}
+          hasMore={hasMore}
+          matchingTotal={{
+            count: matching._count._all,
+            amount: finalPayout({
+              total: matching._sum.total ?? 0,
+              platformFee: matching._sum.platformFee ?? 0,
+              hostTax: matching._sum.hostTax ?? 0,
+              otherCharges: matching._sum.otherCharges ?? 0,
+            }),
+          }}
+          today={toISODate(today)}
+          canWrite={canWrite}
+          selected={
+            selected && {
+              id: selected.id,
+              propertyId: selected.property.id,
+              unitId: selected.unit.id,
+              code: selected.code,
+              propertyName: selected.property.name,
+              propertyAddress: selected.property.addressLine,
+              guest: {
+                name: selected.guest.name,
+                email: selected.guest.email,
+                phone: selected.guest.phone,
+                notes: selected.guest.notes,
+              },
+              checkIn: selected.checkIn.toISOString(),
+              checkOut: selected.checkOut.toISOString(),
+              nights: selected.nights,
+              adults: selected.adults,
+              children: selected.children,
+              source: selected.source,
+              status: selected.status,
+              subtotal: Number(selected.subtotal),
+              cleaningFee: Number(selected.cleaningFee),
+              taxes: Number(selected.taxes),
+              discount: Number(selected.discount),
+              platformFee: Number(selected.platformFee),
+              hostTax: Number(selected.hostTax),
+              otherCharges: Number(selected.otherCharges),
+              advancePaid: Number(selected.advancePaid),
+              netPayout: finalPayout(selected),
+              total: Number(selected.total),
+              internalNotes: selected.internalNotes,
+              messages: selected.messages.map((m) => ({
+                id: m.id,
+                channel: m.channel,
+                subject: m.subject,
+                body: m.body,
+                status: m.status,
+                createdAt: m.createdAt.toISOString(),
+              })),
+              auditLogs: history.map((a) => ({
+                id: a.id,
+                userName: a.userName,
+                summary: a.summary,
+                createdAt: a.createdAt.toISOString(),
+              })),
+            }
+          }
+        />
       </div>
-      {rows.length === 0 ? (
-        <EmptyState message={query ? "No bookings match that search." : filter ? "No bookings with this status." : "No bookings yet. They appear here from your booking emails, or when you add one."} action={can(m.role, "reservation:write") ? { href: "/admin/reservations/new", label: "Add a booking" } : undefined} />
-      ) : (
-        <div className="panel overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col">Guest</th><th scope="col">Home</th><th scope="col">Check-in</th><th scope="col">Check-out</th>
-                <th scope="col" className="!text-right">Nights</th><th scope="col" className="!text-right">Total</th><th scope="col">Source</th><th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="whitespace-nowrap"><Link href={`/admin/reservations/${r.id}`} className="font-semibold text-primary hover:underline">{r.guest.name}</Link><span className="block text-xs text-muted-foreground">{r.code}</span></td>
-                  <td>{r.property.name}</td>
-                  <td className="whitespace-nowrap tabular-nums">{formatDateShort(toISODate(r.checkIn))}</td>
-                  <td className="whitespace-nowrap tabular-nums">{formatDateShort(toISODate(r.checkOut))}</td>
-                  <td className="text-right tabular-nums">{r.nights}</td>
-                  <td className="text-right whitespace-nowrap tabular-nums">{formatINR(Number(r.total))}</td>
-                  <td><SourceTag source={r.source} /></td>
-                  <td><Badge tone={TONE[r.status]}>{label(r.status)}</Badge></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {rows.length === 100 && <p className="text-xs text-muted-foreground">Showing the 100 latest. Search to find an older one.</p>}
-    </div>
+    </AdminPage>
   );
 }

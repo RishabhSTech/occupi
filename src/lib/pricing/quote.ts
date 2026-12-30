@@ -77,7 +77,7 @@ async function occupiedNights(tx: Prisma.TransactionClient, propertyId: string, 
   return new Set(nights.filter((n) => unitCount > 0 && n._count._all >= unitCount).map((n) => toISODate(n.date)));
 }
 
-async function loadDynamicContext(
+export async function loadDynamicContext(
   tx: Prisma.TransactionClient,
   organizationId: string,
   propertyId: string,

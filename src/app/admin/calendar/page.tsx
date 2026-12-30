@@ -1,50 +1,109 @@
 import Link from "next/link";
-import { CalendarTimeline } from "@/components/admin/calendar-timeline";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { requireMembership } from "@/lib/auth/guards";
-import { can } from "@/lib/auth/permissions";
-import { getCalendarGrid } from "@/lib/dashboard/calendar-grid";
-import { addDays, parseStrictISODate, toISODate, todayIST } from "@/lib/dates";
-import { formatDateShort } from "@/lib/format";
-import { listProperties } from "@/lib/property/properties";
-import { BlockForm } from "./block-form";
+import { CalendarRange, LayoutList } from "lucide-react";
+import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
+import { MasterCalendar } from "@/bo/components/admin/master-calendar";
+import { PropertyMonthCalendar } from "@/bo/components/admin/property-month-calendar";
+import { Button } from "@/bo/components/ui/button";
+import { getCalendarData } from "@/bo/lib/queries/calendar";
+import {
+  getPropertyMonth, getPropertyNavigation,
+} from "@/bo/lib/queries/property-calendar";
+import { addDays, parseISODate, toISODate, todayUTC } from "@/bo/lib/dates";
+import { cn } from "@/lib/utils";
+import { requireAdminPage, inScope } from "@/bo/lib/auth/guards";
+import { OFFICE_ROLES } from "@/bo/lib/auth/roles";
 
-const DAYS = 14;
+export const dynamic = "force-dynamic";
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const m = await requireMembership();
-  const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
+const WINDOW_DAYS = 28;
+
+export default async function CalendarPage({
+  searchParams,
+}: PageProps<"/admin/calendar">) {
+  const { scope } = await requireAdminPage(OFFICE_ROLES);
   const params = await searchParams;
-  const start = parseStrictISODate(params.from) ?? todayIST();
-  const grid = await getCalendarGrid(actor, { from: toISODate(start), days: DAYS, withSample: true });
-  const properties = can(m.role, "block:write") ? (await listProperties(actor)).filter((p) => p.status !== "ARCHIVED") : [];
-  const link = (d: Date) => `/admin/calendar?from=${toISODate(d)}`;
+  const propertyId = typeof params.property === "string" ? params.property : null;
+  const monthParam = typeof params.month === "string" ? params.month : null;
+  const isMonthView =
+    params.view === "month" || Boolean(propertyId) || Boolean(monthParam);
+
+  const navigation = (await getPropertyNavigation()).filter((p) => inScope(scope, p.id));
+
+  // Per-property month view
+  if (isMonthView && navigation.length > 0) {
+    // Only properties on the navigation list - retired ones are left out.
+    const activeId = propertyId && navigation.some((p) => p.id === propertyId) ? propertyId : navigation[0].id;
+    const month = monthParam
+      ? parseISODate(`${monthParam}-01`)
+      : todayUTC();
+
+    const data = await getPropertyMonth(activeId, month);
+
+    return (
+      <AdminPage>
+        <PageHeader
+          title="Calendar"
+          description="One property at a time, a full month at a glance."
+          actions={<ViewToggle active="month" />}
+        />
+        <div className="mt-6">
+          <PropertyMonthCalendar
+            property={data.property}
+            month={data.month}
+            unitRows={data.unitRows}
+            occupancyPercent={data.occupancyPercent}
+            nightsBooked={data.nightsBooked}
+            capacity={data.capacity}
+            navigation={navigation}
+          />
+        </div>
+      </AdminPage>
+    );
+  }
+
+  // Multi-property timeline view
+  const fromParam = typeof params.from === "string" ? params.from : null;
+  const start = fromParam ? parseISODate(fromParam) : addDays(todayUTC(), -3);
+  const rows = (await getCalendarData(start, WINDOW_DAYS)).filter((row) => inScope(scope, row.propertyId));
+  const days = Array.from({ length: WINDOW_DAYS }, (_, i) =>
+    toISODate(addDays(start, i)),
+  );
+
   return (
-    <div className="flex flex-col gap-4">
+    <AdminPage>
       <PageHeader
         title="Calendar"
-        description={`${formatDateShort(grid.days[0])} to ${formatDateShort(grid.days[grid.days.length - 1])}. Click an empty night to book it; click a coloured bar to open the booking.`}
-        actions={
-          <nav aria-label="Move through dates" className="segmented">
-            <Link href={link(addDays(start, -DAYS))}>Earlier</Link>
-            <Link href="/admin/calendar">Today</Link>
-            <Link href={link(addDays(start, DAYS))}>Later</Link>
-          </nav>
-        }
+        description="Every unit, every night. Colour marks the booking source."
+        actions={<ViewToggle active="timeline" />}
       />
-      {grid.rows.length === 0 ? (
-        <EmptyState message="Add a home to see its calendar." action={can(m.role, "property:write") ? { href: "/admin/properties", label: "Add a home" } : undefined} />
-      ) : (
-        <CalendarTimeline days={grid.days} rows={grid.rows} canBook={can(m.role, "reservation:write")} />
-      )}
-      {properties.length > 0 && (
-        <section aria-label="Block dates" className="panel p-4">
-          <h2>Block or unblock nights</h2>
-          <p className="mt-1 text-muted-foreground">For repairs, cleaning or your own family. Blocked nights also go out on your calendar links.</p>
-          <BlockForm properties={properties.map((p) => ({ id: p.id, name: p.name }))} />
-        </section>
-      )}
+      <div className="mt-6">
+        <MasterCalendar rows={rows} days={days} startDate={toISODate(start)} />
+      </div>
+    </AdminPage>
+  );
+}
+
+function ViewToggle({ active }: { active: "timeline" | "month" }) {
+  return (
+    <div className="flex gap-1 rounded-lg border border-border bg-card p-1">
+      <Button
+        render={<Link href="/admin/calendar" />}
+        variant="ghost"
+        size="sm"
+        className={cn(active === "timeline" && "bg-muted text-foreground")}
+      >
+        <LayoutList />
+        All properties
+      </Button>
+      <Button
+        render={<Link href="/admin/calendar?view=month" />}
+        variant="ghost"
+        size="sm"
+        className={cn(active === "month" && "bg-muted text-foreground")}
+      >
+        <CalendarRange />
+        Month view
+      </Button>
     </div>
   );
 }

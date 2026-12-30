@@ -15,6 +15,7 @@ enum MembershipRole {
   MANAGER
   STAFF
   OWNER_PORTAL
+  CLEANER
 }
 
 // The host's business. Tenant root: other tables point at it via organization_id.
@@ -38,6 +39,16 @@ model Organization {
   referredById String? @map("referred_by_id")
 
   memberships       Membership[]
+  transactionCategories TransactionCategory[]
+  transactions      Transaction[]
+  recurringExpenses RecurringExpense[]
+  budgets           Budget[]
+  reviews           Review[]
+  messages          Message[]
+  cleaningTasks     CleaningTask[]
+  maintenanceTasks  MaintenanceTask[]
+  stakeholders      Stakeholder[]
+  stakeholderProperties StakeholderProperty[]
   properties        Property[]
   units             Unit[]
   inventoryNights   InventoryNight[]
@@ -70,14 +81,16 @@ model User {
   name      String   @default("")
   createdAt DateTime @default(now()) @map("created_at")
 
-  memberships Membership[]
+  memberships      Membership[]
+  cleaningTasks    CleaningTask[]    @relation("CleaningAssignee")
+  maintenanceTasks MaintenanceTask[] @relation("MaintenanceAssignee")
 
   @@map("app_user")
 }
 
 model Membership {
   id             String         @id @default(cuid())
-  organizationId String         @map("organization_id")
+  organizationId String         @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   userId         String         @map("user_id")
   role           MembershipRole
   createdAt      DateTime       @default(now()) @map("created_at")
@@ -147,7 +160,7 @@ enum AdjustmentType {
 // another organization's parent.
 model Property {
   id             String         @id @default(cuid())
-  organizationId String         @map("organization_id")
+  organizationId String         @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   slug           String
   name           String
   status         PropertyStatus @default(DRAFT)
@@ -161,6 +174,15 @@ model Property {
   beds           Int            @default(1)
   basePrice      Decimal        @default(0) @map("base_price") @db.Decimal(12, 2)
   cleaningFee    Decimal        @default(0) @map("cleaning_fee") @db.Decimal(12, 2)
+  locationArea   String         @default("") @map("location_area")
+  latitude       Float?
+  longitude      Float?
+  propertyType   PropertyType   @default(HOME) @map("property_type")
+  isGuestFavourite Boolean      @default(false) @map("is_guest_favourite")
+  checkInFrom    String?        @default("2:00 pm") @map("check_in_from")
+  checkInTo      String?        @default("9:00 pm") @map("check_in_to")
+  checkOutBy     String?        @default("11:00 am") @map("check_out_by")
+  excludeFromBackOffice Boolean @default(false) @map("exclude_from_back_office")
   isSample       Boolean        @default(false) @map("is_sample")
   tagline        String         @default("")
   amenities      String[]       @default([])
@@ -178,6 +200,14 @@ model Property {
   photos         PropertyPhoto[]
   enquiries      Enquiry[]
 
+  transactions      Transaction[]
+  recurringExpenses RecurringExpense[]
+  budgets           Budget[]
+  reviews           Review[]
+  cleaningTasks     CleaningTask[]
+  maintenanceTasks  MaintenanceTask[]
+  stakeholderLinks  StakeholderProperty[]
+
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
   @@map("property")
@@ -185,7 +215,7 @@ model Property {
 
 model PropertyPhoto {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   propertyId     String   @map("property_id")
   url            String
   alt            String   @default("")
@@ -207,7 +237,7 @@ enum EnquiryStatus {
 
 model Enquiry {
   id             String        @id @default(cuid())
-  organizationId String        @map("organization_id")
+  organizationId String        @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   propertyId     String        @map("property_id")
   guestName      String        @map("guest_name")
   guestPhone     String        @map("guest_phone")
@@ -230,7 +260,7 @@ model Enquiry {
 
 model Unit {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   propertyId     String   @map("property_id")
   name           String
   maxGuests      Int      @map("max_guests")
@@ -256,7 +286,7 @@ model Unit {
 // booking in the database itself.
 model InventoryNight {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   unitId         String   @map("unit_id")
   date           DateTime @db.Date
   reservationId  String?  @map("reservation_id")
@@ -277,7 +307,7 @@ model InventoryNight {
 
 model PricingRule {
   id              String          @id @default(cuid())
-  organizationId  String          @map("organization_id")
+  organizationId  String          @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   propertyId      String          @map("property_id")
   name            String
   type            PricingRuleType
@@ -300,7 +330,7 @@ model PricingRule {
 // Explicit per-date price; wins over rule output.
 model DailyRate {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   propertyId     String   @map("property_id")
   date           DateTime @db.Date
   price          Decimal  @db.Decimal(12, 2)
@@ -315,7 +345,7 @@ model DailyRate {
 // Automatic demand/gap pricing for one property. Percentages are whole numbers.
 model DynamicPricing {
   propertyId     String   @id @map("property_id")
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   isEnabled      Boolean  @default(false) @map("is_enabled")
   minPrice       Decimal? @map("min_price") @db.Decimal(12, 2)
   maxPrice       Decimal? @map("max_price") @db.Decimal(12, 2)
@@ -342,7 +372,7 @@ model DynamicPricing {
 
 model Guest {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   name           String
   email          String?
   phone          String?
@@ -353,6 +383,9 @@ model Guest {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reservations Reservation[]
 
+  reviews      Review[]
+  messages     Message[]
+
   @@unique([organizationId, id])
   @@index([organizationId, email])
   @@index([organizationId, phone])
@@ -361,7 +394,7 @@ model Guest {
 
 model Reservation {
   id                    String            @id @default(cuid())
-  organizationId        String            @map("organization_id")
+  organizationId        String            @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   code                  String
   propertyId            String            @map("property_id")
   unitId                String            @map("unit_id")
@@ -386,6 +419,7 @@ model Reservation {
   hostTax               Decimal           @default(0) @map("host_tax") @db.Decimal(12, 2)
   otherCharges          Decimal           @default(0) @map("other_charges") @db.Decimal(12, 2)
   hasCustomFinancials   Boolean           @default(false) @map("has_custom_financials")
+  advancePaid           Decimal           @default(0) @map("advance_paid") @db.Decimal(12, 2)
   internalNotes         String?           @map("internal_notes")
   createdAt             DateTime          @default(now()) @map("created_at")
   updatedAt             DateTime          @default(now()) @updatedAt @map("updated_at")
@@ -398,6 +432,11 @@ model Reservation {
   nightsHeld      InventoryNight[]
   processedEmails ProcessedEmail[]
 
+  messages        Message[]
+  cleaningTasks   CleaningTask[]
+  review          Review?
+  transactions    Transaction[]
+
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@unique([organizationId, source, externalReservationId])
@@ -407,7 +446,7 @@ model Reservation {
 
 model ReservationGuest {
   id             String  @id @default(cuid())
-  organizationId String  @map("organization_id")
+  organizationId String  @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   reservationId  String  @map("reservation_id")
   name           String
   email          String?
@@ -430,7 +469,7 @@ enum FeedStatus {
 // An OTA calendar we read (import). The URL can carry a secret token, so it is encrypted.
 model CalendarFeed {
   id                  String        @id @default(cuid())
-  organizationId      String        @map("organization_id")
+  organizationId      String        @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   unitId              String        @map("unit_id")
   source              BookingSource
   urlEncrypted        String        @map("url_encrypted")
@@ -457,7 +496,7 @@ model CalendarFeed {
 // The secret URL token of a calendar we publish (export) for one OTA.
 model ExportToken {
   id             String        @id @default(cuid())
-  organizationId String        @map("organization_id")
+  organizationId String        @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   unitId         String        @map("unit_id")
   source         BookingSource
   token          String        @unique
@@ -493,7 +532,7 @@ enum ProcessedEmailStatus {
 // The host's own mailbox that receives OTA notification emails. One per organization.
 model MailboxConnection {
   id                  String        @id @default(cuid())
-  organizationId      String        @unique @map("organization_id")
+  organizationId      String        @unique @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   email               String
   imapHost            String        @map("imap_host")
   imapPort            Int           @map("imap_port")
@@ -517,7 +556,7 @@ model MailboxConnection {
 // One row per email the poller has looked at; the Message-ID is the idempotency key.
 model ProcessedEmail {
   id             String               @id @default(cuid())
-  organizationId String               @map("organization_id")
+  organizationId String               @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   emailMessageId String               @map("email_message_id")
   receivedAt     DateTime             @map("received_at")
   fromAddress    String               @map("from_address")
@@ -542,7 +581,7 @@ model ProcessedEmail {
 // How many emails were sent to AI parsing this month, per organization.
 model AiUsage {
   id             String @id @default(cuid())
-  organizationId String @map("organization_id")
+  organizationId String @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   period         String
   emailsParsed   Int    @default(0) @map("emails_parsed")
 
@@ -566,7 +605,7 @@ enum SubscriptionStatus {
 // One per organization. Absent row means the Free plan.
 model Subscription {
   id                     String             @id @default(cuid())
-  organizationId         String             @unique @map("organization_id")
+  organizationId         String             @unique @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   plan                   SubscriptionPlan
   status                 SubscriptionStatus
   currentPeriodEnd       DateTime?          @map("current_period_end")
@@ -585,7 +624,7 @@ model Subscription {
 // Webhook events already applied, so a replay does nothing.
 model BillingEvent {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   eventId        String   @map("event_id")
   type           String
   createdAt      DateTime @default(now()) @map("created_at")
@@ -598,7 +637,7 @@ model BillingEvent {
 
 model Invoice {
   id                 String   @id @default(cuid())
-  organizationId     String   @map("organization_id")
+  organizationId     String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
   number             String   @unique
   financialYear      String   @map("financial_year")
   baseAmountPaise    Int      @map("base_amount_paise")
@@ -621,8 +660,15 @@ model Invoice {
 
 model AuditLog {
   id             String   @id @default(cuid())
-  organizationId String   @map("organization_id")
-  actor          String
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  actor          String   @default("")
+  userId         String?  @map("user_id")
+  userName       String   @default("") @map("user_name")
+  entityType     String   @default("") @map("entity_type")
+  entityId       String?  @map("entity_id")
+  reservationId  String?  @map("reservation_id")
+  summary        String   @default("")
+  metadata       Json?
   action         String
   detail         Json     @default("{}")
   createdAt      DateTime @default(now()) @map("created_at")
@@ -643,4 +689,373 @@ model ReferralCredit {
   createdAt  DateTime @default(now()) @map("created_at")
 
   @@map("referral_credit")
+}
+
+// ── Back office: money, reviews, messages, housekeeping and owners ──
+
+enum PropertyType {
+  VILLA
+  APARTMENT
+  HOME
+  COTTAGE
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+enum ReviewSource {
+  DIRECT
+  AIRBNB
+  BOOKING_COM
+  AGODA
+  MAKEMYTRIP
+  VRBO
+  GOOGLE
+  OTHER
+}
+
+enum TripType {
+  SOLO
+  COUPLE
+  FAMILY
+  FRIENDS
+  BUSINESS
+  GROUP
+}
+
+enum TransactionCategoryGroup {
+  INITIAL_INVESTMENT
+  RECURRING_EXPENSE
+  ONE_TIME_EXPENSE
+  REVENUE
+  OTA_FEE
+  PAYMENT_FEE
+  DEPOSIT
+}
+
+enum TransactionType {
+  INVESTMENT
+  REVENUE
+  EXPENSE
+  OTA_FEE
+  PAYMENT_FEE
+  DEPOSIT_IN
+  DEPOSIT_OUT
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  OVERDUE
+  APPROVED
+}
+
+enum ExpenseFrequency {
+  ONE_TIME
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+enum MessageChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+  OTA
+  CHAT
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum CleaningStatus {
+  CHECKOUT
+  CLEANING_REQUIRED
+  CLEANING
+  INSPECTION
+  READY
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum StakeholderType {
+  OWNER
+  INVESTOR
+  PARTNER
+}
+
+model TransactionCategory {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  name                String
+  group               TransactionCategoryGroup
+  isRefundableDeposit Boolean @default(false) @map("is_refundable_deposit")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+  recurring    RecurringExpense[]
+
+  @@unique([organizationId, name, group])
+  @@unique([organizationId, id])
+  @@map("transaction_category")
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId    String            @map("property_id")
+  categoryId    String            @map("category_id")
+  type          TransactionType
+  amount        Decimal           @db.Decimal(12, 2)
+  currency      String            @default("INR")
+  date          DateTime          @db.Date
+  paidOn        DateTime?         @map("paid_on") @db.Date
+  description   String?
+  paymentMethod PaymentMethod     @default(BANK_TRANSFER) @map("payment_method")
+  status        TransactionStatus @default(PAID)
+  frequency     ExpenseFrequency?
+  receiptUrl    String?           @map("receipt_url")
+  reservationId String?           @map("reservation_id")
+  recurringExpenseId String?      @map("recurring_expense_id")
+  createdById   String?           @map("created_by_id")
+  createdByName String            @default("") @map("created_by_name")
+  paidBy        String?           @map("paid_by")
+  reimbursedAt  DateTime?         @map("reimbursed_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  category    TransactionCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: NoAction)
+  reservation Reservation?        @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  recurringExpense RecurringExpense? @relation(fields: [organizationId, recurringExpenseId], references: [organizationId, id], onDelete: NoAction)
+
+  @@index([propertyId, date])
+  @@unique([organizationId, id])
+  @@map("ledger_entry")
+}
+
+model Budget {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId String   @map("property_id")
+  categoryId String   @map("category_id")
+  month      DateTime @db.Date
+  amount     Decimal  @db.Decimal(12, 2)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  category TransactionCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([propertyId, categoryId, month])
+  @@unique([organizationId, id])
+  @@map("budget")
+}
+
+model Review {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId String  @map("property_id")
+  guestId String?  @map("guest_id")
+  reservationId String?  @map("reservation_id")
+  rating Int
+  cleanliness Int?
+  accuracy Int?
+  checkIn Int?  @map("check_in")
+  communication Int?
+  location Int?
+  value Int?
+  title String?
+  body String
+  topics String[] @default([])
+  nightsStayed Int?  @map("nights_stayed")
+  stayedOn DateTime? @db.Date @map("stayed_on")
+  tripType TripType?  @map("trip_type")
+  response String?
+  respondedAt DateTime?  @map("responded_at")
+  status ReviewStatus @default(PUBLISHED)
+  source ReviewSource @default(DIRECT)
+  isFeatured Boolean @default(false) @map("is_featured")
+  featuredOnHome Boolean @default(false) @map("featured_on_home")
+  authorName String?  @map("author_name")
+  authorLocation String?  @map("author_location")
+  authorAvatarUrl String?  @map("author_avatar_url")
+  authorSince Int?  @map("author_since")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [organizationId, guestId], references: [organizationId, id], onDelete: NoAction)
+  reservation Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+
+  @@unique([organizationId, reservationId])
+  @@index([propertyId, status])
+  @@unique([organizationId, id])
+  @@map("review")
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  reservationId String?          @map("reservation_id")
+  guestId       String?          @map("guest_id")
+  channel       MessageChannel
+  direction     MessageDirection @default(OUTBOUND)
+  source        BookingSource?
+  templateKey   String?          @map("template_key")
+  subject       String?
+  body          String
+  status        MessageStatus    @default(QUEUED)
+  sentAt        DateTime?        @map("sent_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: Cascade)
+  guest       Guest?       @relation(fields: [organizationId, guestId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([reservationId])
+  @@unique([organizationId, id])
+  @@map("message")
+}
+
+model CleaningTask {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId    String         @map("property_id")
+  reservationId String?        @map("reservation_id")
+  status        CleaningStatus @default(CLEANING_REQUIRED)
+  assignedToId  String?        @map("assigned_to_id")
+  scheduledDate DateTime       @map("scheduled_date") @db.Date
+  completedAt   DateTime?      @map("completed_at")
+  notes         String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  reservation Reservation? @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: NoAction)
+  assignedTo  User?        @relation("CleaningAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, status])
+  @@unique([organizationId, id])
+  @@map("cleaning_task")
+}
+
+model MaintenanceTask {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId   String              @map("property_id")
+  title        String
+  description  String?
+  priority     MaintenancePriority @default(MEDIUM)
+  status       MaintenanceStatus   @default(OPEN)
+  assignedToId String?             @map("assigned_to_id")
+  photos       String[]            @default([])
+  createdAt    DateTime            @default(now()) @map("created_at")
+  resolvedAt   DateTime?           @map("resolved_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  assignedTo User? @relation("MaintenanceAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, status])
+  @@unique([organizationId, id])
+  @@map("maintenance_task")
+}
+
+model Stakeholder {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  type      StakeholderType
+  name      String
+  email     String?
+  phone     String?
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  properties StakeholderProperty[]
+  @@unique([organizationId, id])
+  @@map("stakeholder")
+}
+
+model StakeholderProperty {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  stakeholderId    String   @map("stakeholder_id")
+  propertyId       String   @map("property_id")
+  investmentAmount Decimal  @map("investment_amount") @db.Decimal(12, 2)
+  ownershipPercent Decimal? @map("ownership_percent") @db.Decimal(5, 2)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  stakeholder Stakeholder @relation(fields: [organizationId, stakeholderId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([stakeholderId, propertyId])
+  @@unique([organizationId, id])
+  @@map("stakeholder_property")
+}
+
+enum RecurringExpenseStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+model RecurringExpense {
+  id             String                 @id @default(cuid())
+  organizationId String                 @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  propertyId     String                 @map("property_id")
+  categoryId     String                 @map("category_id")
+  amount         Decimal                @db.Decimal(12, 2)
+  frequency      ExpenseFrequency
+  dayOfMonth     Int                    @default(1) @map("day_of_month")
+  description    String?
+  status         RecurringExpenseStatus @default(ACTIVE)
+  startDate      DateTime               @map("start_date") @db.Date
+  endDate        DateTime?              @map("end_date") @db.Date
+  nextRunDate    DateTime               @map("next_run_date") @db.Date
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property            @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+  category     TransactionCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: NoAction)
+  transactions Transaction[]
+
+  @@unique([organizationId, id])
+  @@map("recurring_expense")
 }

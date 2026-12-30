@@ -27,6 +27,8 @@ const ALLOWED: Record<MembershipRole, ReadonlySet<Action>> = {
   MANAGER: new Set(ALL),
   STAFF: new Set<Action>(["property:read", "reservation:read", "reservation:write", "block:write"]),
   OWNER_PORTAL: new Set<Action>(["property:read", "reservation:read"]),
+  // Cleaners only reach their task list in the back office, which has its own role checks.
+  CLEANER: new Set<Action>(),
 };
 
 export function can(role: MembershipRole, action: Action): boolean {

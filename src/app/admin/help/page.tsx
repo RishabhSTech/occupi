@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ShowMeAroundButton } from "@/components/admin/guided-tour";
-import { navItemsFor } from "@/components/admin/nav-items";
+import { ShowMeAroundButton } from "@/bo/components/admin/guided-tour";
+import { visibleNavFor } from "@/bo/lib/admin/nav";
+import { roleFor } from "@/bo/lib/auth/roles";
 import { TestDataButton } from "@/components/admin/test-data-buttons";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
@@ -8,19 +9,21 @@ import { can } from "@/lib/auth/permissions";
 import { hasTestData } from "@/lib/onboarding/test-data";
 
 const STEPS = [
-  { href: "/admin/properties", title: "Add your home", text: "Open Homes and fill in its name, city, how many it sleeps and the price for a night." },
+  { href: "/admin/properties", title: "Add your home", text: "Open Properties and fill in its name, city, how many it sleeps and the price for a night." },
   { href: "/admin/properties", title: "Add photos and details", text: "On the home, choose Photos and details. The first photo is the one guests see first." },
-  { href: "/admin/prices", title: "Set weekend and festival prices", text: "Open Prices. Add a weekend percentage, or a fixed price for chosen nights." },
+  { href: "/admin/pricing", title: "Set weekend and festival prices", text: "Open Pricing. Add a weekend percentage, or a fixed price for chosen nights." },
   { href: "/admin/billing", title: "Put the home live", text: "Ask to pay on Billing. Once live, the home shows on your booking site and takes bookings." },
   { href: "/admin/integrations", title: "Connect Airbnb, Booking.com and Agoda", text: "Paste each site's calendar link, and give yours back to them, so a night is never sold twice." },
+  { href: "/admin/finance/expenses", title: "Log what you spend", text: "Add each bill as you pay it. Finance then shows the profit for every home." },
+  { href: "/admin/operations", title: "Plan the cleaning", text: "Add your cleaners and give each turnover to one of them." },
   { href: "/admin/share", title: "Send guests your link", text: "Share your booking link or print the QR code." },
   { href: "/admin", title: "Check Home every morning", text: "See who arrives and leaves, and answer new requests." },
 ];
 
 const QUESTIONS = [
-  { q: "A guest phoned to book. What do I do?", a: "Press Add a booking, choose the home and dates, and type their name. The price appears on its own." },
+  { q: "A guest phoned to book. What do I do?", a: "Press New, then Booking. Choose the home and dates, and type their name and the amount." },
   { q: "I need to keep some nights free.", a: "Open Calendar and use Block or unblock nights." },
-  { q: "A guest wants different dates.", a: "Open the booking and use Change dates." },
+  { q: "A guest wants different dates.", a: "Open the booking and press Edit." },
   { q: "Will guests see the test data?", a: "No. Test homes never appear on your booking site or in your calendar links, and nothing is sent to anyone." },
 ];
 
@@ -28,7 +31,7 @@ export default async function HelpPage() {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
   const testing = await hasTestData(actor);
-  const allowed = new Set(navItemsFor(m.role).map((i) => i.href));
+  const allowed = new Set(visibleNavFor(roleFor(m.role)).map((i) => i.href));
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="How to use Occupi" description="Do these in order the first time." actions={<ShowMeAroundButton className="btn btn-primary" />} />

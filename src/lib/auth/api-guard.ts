@@ -20,7 +20,7 @@ export async function authenticateRequest(request: NextRequest): Promise<AuthRes
   if (!session) return { ok: false, response: NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 }) };
   const slug = request.headers.get(ORG_SLUG_HEADER);
   const membership = slug ? await findMembership(session.userId, slug) : null;
-  if (!membership) return { ok: false, response: NextResponse.json({ error: "FORBIDDEN" }, { status: 403 }) };
+  if (!membership || membership.role === "CLEANER") return { ok: false, response: NextResponse.json({ error: "FORBIDDEN" }, { status: 403 }) };
   return { ok: true, actor: { userId: membership.userId, organizationId: membership.organizationId, role: membership.role } };
 }
 

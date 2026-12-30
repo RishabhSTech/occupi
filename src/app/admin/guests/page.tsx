@@ -1,63 +1,149 @@
-import { Search } from "lucide-react";
 import Link from "next/link";
-import { TestDataNote } from "@/components/admin/test-data-note";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { requireMembership } from "@/lib/auth/guards";
-import { assertCan, can } from "@/lib/auth/permissions";
-import { toISODate } from "@/lib/dates";
-import { withTenant } from "@/lib/db/tenant";
-import { formatDateShort, formatINR } from "@/lib/format";
-import { hasTestData } from "@/lib/onboarding/test-data";
+import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
+import { RowLink } from "@/bo/components/admin/navigation-progress";
+import { db } from "@/bo/lib/db";
+import { formatDateLong, formatINR } from "@/bo/lib/format";
+import { EmptyState } from "@/bo/components/site/empty-state";
+import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
+import { BOOKING_WRITE_ROLES, OFFICE_ROLES } from "@/bo/lib/auth/roles";
+import { DeleteGuestButton } from "@/bo/components/admin/delete-guest-button";
 
-export default async function GuestsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const m = await requireMembership();
-  const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  assertCan(actor, "reservation:write");
-  const { q } = await searchParams;
-  const query = typeof q === "string" ? q.trim().slice(0, 80) : "";
-  const [guests, testing] = await Promise.all([
-    withTenant(actor, (tx) =>
-      tx.guest.findMany({
-        where: query ? { OR: [{ name: { contains: query, mode: "insensitive" as const } }, { phone: { contains: query } }, { email: { contains: query, mode: "insensitive" as const } }] } : {},
-        include: { reservations: { where: { status: { notIn: ["CANCELLED", "NO_SHOW"] } }, select: { id: true, checkIn: true, total: true }, orderBy: { checkIn: "desc" } } },
-        orderBy: { createdAt: "desc" },
-        take: 200,
-      }),
-    ),
-    hasTestData(actor),
-  ]);
+export const dynamic = "force-dynamic";
+
+export default async function GuestsPage() {
+  const { user } = await requirePortfolioAccess(OFFICE_ROLES);
+  const canDelete = BOOKING_WRITE_ROLES.includes(user.role);
+  const guests = await db.guest.findMany({
+    include: {
+      reservations: {
+        include: { property: { select: { name: true } } },
+        orderBy: { checkIn: "desc" },
+      },
+    },
+    // Every guest: the list used to stop at the first 60 names.
+    orderBy: { name: "asc" },
+  });
+
+  const rows = guests.map((g) => {
+    const totalRevenue = g.reservations.reduce(
+      (sum, r) => sum + Number(r.total),
+      0,
+    );
+    const propertyCounts = new Map<string, number>();
+    for (const r of g.reservations) {
+      propertyCounts.set(
+        r.property.name,
+        (propertyCounts.get(r.property.name) ?? 0) + 1,
+      );
+    }
+    const preferred = [...propertyCounts.entries()].sort(
+      (a, b) => b[1] - a[1],
+    )[0]?.[0];
+
+    return {
+      id: g.id,
+      // Their bookings, found by the most specific detail we hold.
+      href: `/admin/reservations?q=${encodeURIComponent(g.email ?? g.phone ?? g.name)}`,
+      name: g.name,
+      email: g.email,
+      phone: g.phone,
+      bookings: g.reservations.length,
+      totalRevenue,
+      lastStay: g.reservations[0]?.checkOut ?? null,
+      preferred,
+    };
+  });
+
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Guests" description="Guests are added for you when you save a booking." />
-      {testing && can(m.role, "property:write") && <TestDataNote />}
-      <form action="/admin/guests" role="search" className="flex gap-2">
-        <input className="input max-w-sm" type="search" name="q" defaultValue={query} placeholder="Name, phone or email" aria-label="Search guests" />
-        <button type="submit" className="btn btn-secondary"><Search className="size-4" aria-hidden /> Search</button>
-      </form>
-      {guests.length === 0 ? (
-        <EmptyState message={query ? "No guest matches that search." : "No guests yet. Your first booking adds one."} action={{ href: "/admin/reservations/new", label: "Add a booking" }} />
+    <AdminPage>
+      <PageHeader
+        title="Guests"
+        description={`${guests.length} guest profiles across every channel.`}
+      />
+
+      {rows.length === 0 ? (
+        <EmptyState className="mt-6" title="No guests yet" />
       ) : (
-        <div className="panel overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr><th scope="col">Guest</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col" className="!text-right">Stays</th><th scope="col">Latest stay</th><th scope="col" className="!text-right">Total value</th></tr>
-            </thead>
-            <tbody>
-              {guests.map((g) => (
-                <tr key={g.id}>
-                  <td className="font-semibold">{g.name}</td>
-                  <td className="whitespace-nowrap">{g.phone ? <><a className="link" href={`tel:${g.phone}`}>{g.phone}</a> <a className="link ml-2" href={`https://wa.me/${g.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a></> : "Not given"}</td>
-                  <td>{g.email ?? "Not given"}</td>
-                  <td className="text-right tabular-nums">{g.reservations.length}</td>
-                  <td className="whitespace-nowrap">{g.reservations[0] ? <Link className="link" href={`/admin/reservations/${g.reservations[0].id}`}>{formatDateShort(toISODate(g.reservations[0].checkIn))}</Link> : "None"}</td>
-                  <td className="text-right tabular-nums">{formatINR(g.reservations.reduce((n, r) => n + Number(r.total), 0))}</td>
+        <>
+          <div className="mt-6 hidden overflow-x-auto soft-card lg:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  {["Guest", "Contact", "Bookings", "Total revenue", "Last stay", "Preferred property", ...(canDelete ? [""] : [])].map(
+                    (h) => (
+                      <th
+                        key={h}
+                        className="px-4 py-3 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase"
+                      >
+                        {h}
+                      </th>
+                    ),
+                  )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.map((g) => (
+                  <RowLink key={g.id} href={g.href} label={`Bookings for ${g.name}`}>
+                    <td className="px-4 py-3 font-medium text-foreground">
+                      {g.name}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {g.email && <span className="block">{g.email}</span>}
+                      {g.phone && <span className="block">{g.phone}</span>}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-foreground">
+                      {g.bookings}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums text-foreground">
+                      {formatINR(g.totalRevenue)}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {g.lastStay ? formatDateLong(g.lastStay) : "-"}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {g.preferred ?? "-"}
+                    </td>
+                    {canDelete && (
+                      <td className="px-2 py-1.5 text-right">
+                        <DeleteGuestButton guestId={g.id} name={g.name} bookings={g.bookings} />
+                      </td>
+                    )}
+                  </RowLink>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="mt-6 space-y-2.5 lg:hidden">
+            {rows.map((g) => (
+              <li key={g.id} className="relative">
+                {canDelete && (
+                  <div className="absolute right-2 bottom-2 z-10">
+                    <DeleteGuestButton guestId={g.id} name={g.name} bookings={g.bookings} />
+                  </div>
+                )}
+                <Link href={g.href} className="block soft-card p-4 pr-12 transition-colors active:bg-muted/60">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-foreground">{g.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {g.email ?? g.phone}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">
+                    {formatINR(g.totalRevenue)}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {g.bookings} bookings
+                  {g.lastStay && ` · last stay ${formatDateLong(g.lastStay)}`}
+                </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-    </div>
+    </AdminPage>
   );
 }

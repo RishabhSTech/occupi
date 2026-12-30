@@ -402,3 +402,155 @@
 .oc-app .columns > .span-all {
   grid-column: 1 / -1;
 }
+
+/* ── Back office (/admin) ──────────────────────────────────────────────
+   The Lime Kraft property-management look: warm paper, slate navy, soft
+   cards. Scoped with :has() so sheets and dialogs, which render outside
+   .admin-app, pick it up too. */
+@theme inline {
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-lift: 0 1px 2px rgba(11, 47, 107, 0.04), 0 10px 30px -18px rgba(11, 47, 107, 0.22);
+  --shadow-lift-lg: 0 2px 6px rgba(11, 47, 107, 0.05), 0 30px 70px -32px rgba(11, 47, 107, 0.34);
+}
+
+:root:has(.admin-app) {
+  --background: #f7f5f0;
+  --foreground: #26292e;
+  --card: #fffefb;
+  --card-foreground: #26292e;
+  --popover: #fffefb;
+  --popover-foreground: #26292e;
+  --primary: #2f4a6d;
+  --primary-foreground: #ffffff;
+  --secondary: #efebe3;
+  --secondary-foreground: #2f4a6d;
+  --muted: #f0ede6;
+  --muted-foreground: #6b675f;
+  --accent: #ece7dd;
+  --accent-foreground: #26292e;
+  --destructive: #b4483c;
+  --border: #e8e3d9;
+  --input: #dcd5c8;
+  --ring: #7b96b8;
+  --radius: 0.875rem;
+  --chart-1: #00826d;
+  --chart-2: #c85a15;
+  --chart-3: #2172b8;
+  --chart-4: #b8862a;
+  --chart-5: #8d4f8a;
+  --sidebar: #f0ece4;
+  --sidebar-foreground: #3a3e44;
+  --sidebar-primary: #2f4a6d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4ded2;
+  --sidebar-accent-foreground: #1f2329;
+  --sidebar-border: #e2dccf;
+  --sidebar-ring: #7b96b8;
+}
+
+@utility soft-card {
+  border-radius: 1.125rem;
+  background-color: var(--card);
+  box-shadow:
+    0 1px 2px rgba(70, 58, 38, 0.05),
+    0 6px 20px -12px rgba(70, 58, 38, 0.16);
+}
+
+@layer base {
+  :root:has(.admin-app) body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"], [data-slot="popover-content"]) * {
+    border-color: var(--border);
+  }
+  .admin-app :is(h1, h2, h3, h4, .font-heading) {
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
+  }
+  .admin-app h1 {
+    font-weight: 700;
+    letter-spacing: -0.038em;
+  }
+}
+
+@layer utilities {
+  .label-eyebrow {
+    @apply text-[0.6875rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase;
+  }
+  .card-surface {
+    @apply rounded-xl border border-border bg-card;
+  }
+}
+
+/* Installed to a phone: no tap flash, no zoom on focus, no rubber-banding behind sheets. */
+.admin-app {
+  -webkit-tap-highlight-color: transparent;
+}
+.admin-app :is(a, button, label, select, input) {
+  touch-action: manipulation;
+}
+@media (max-width: 1023px) {
+  html:has(.admin-app) {
+    overscroll-behavior-y: none;
+  }
+  :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"])
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea, [data-slot="select-trigger"]) {
+    font-size: 16px;
+  }
+  :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"])
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, [data-slot="select-trigger"]) {
+    min-height: 2.75rem;
+  }
+  :is(.admin-app, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"])
+    :is(input[type="checkbox"], input[type="radio"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"], .admin-app form)
+    [data-slot="button"]:not(.size-7, .size-8, .size-10, .size-12, .h-7) {
+    min-height: 2.5rem;
+  }
+}
+
+@keyframes nav-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.nav-progress-bar {
+  animation: nav-progress 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
+.admin-app .uppercase,
+:is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.admin-app :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+.admin-app .label-eyebrow {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
