@@ -15,6 +15,7 @@ import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 import { getBranding } from "@/lib/tenancy/branding";
 import { BrandingForm } from "./branding-form";
 import { HandledButton } from "./handled-button";
+import { shownEmail } from "@/lib/onboarding/demo-email";
 
 export default async function SitePage() {
   const quiet = await testLabelsHidden();
@@ -41,7 +42,7 @@ export default async function SitePage() {
                 <p>{e.propertyName}, {formatDateShort(e.checkIn)} to {formatDateShort(e.checkOut)}, {e.guests} guest{e.guests === 1 ? "" : "s"}</p>
                 <p className="text-muted-foreground">
                   <a className="link" href={`tel:${e.guestPhone}`}>{e.guestPhone}</a>
-                  {e.guestEmail && <>, {e.guestEmail}</>}
+                  {shownEmail(e.guestEmail, quiet) && <>, {e.guestEmail}</>}
                 </p>
                 {e.message && <p className="mt-2 rounded-xl bg-mist p-4 whitespace-pre-line">{e.message}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">

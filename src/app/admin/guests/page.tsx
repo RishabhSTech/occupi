@@ -7,6 +7,8 @@ import { EmptyState } from "@/bo/components/site/empty-state";
 import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
 import { BOOKING_WRITE_ROLES, OFFICE_ROLES } from "@/bo/lib/auth/roles";
 import { DeleteGuestButton } from "@/bo/components/admin/delete-guest-button";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
+import { shownEmail } from "@/lib/onboarding/demo-email";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,9 @@ export default async function GuestsPage() {
     orderBy: { name: "asc" },
   });
 
+  const quiet = await testLabelsHidden();
   const rows = guests.map((g) => {
+    const email = shownEmail(g.email, quiet);
     const totalRevenue = g.reservations.reduce(
       (sum, r) => sum + Number(r.total),
       0,
@@ -43,9 +47,9 @@ export default async function GuestsPage() {
     return {
       id: g.id,
       // Their bookings, found by the most specific detail we hold.
-      href: `/admin/reservations?q=${encodeURIComponent(g.email ?? g.phone ?? g.name)}`,
+      href: `/admin/reservations?q=${encodeURIComponent(email ?? g.phone ?? g.name)}`,
       name: g.name,
-      email: g.email,
+      email,
       phone: g.phone,
       bookings: g.reservations.length,
       totalRevenue,

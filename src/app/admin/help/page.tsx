@@ -41,11 +41,11 @@ export default async function HelpPage() {
         <section aria-label="Practise first" className="panel flex flex-wrap items-center justify-between gap-4 p-4">
           <div>
             <h2>Practise first</h2>
-            <p className="text-muted-foreground">{testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
+            <p className="text-muted-foreground">{testing && hidden ? "Labels are hidden while you record." : testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
           </div>
           <span className="flex flex-wrap items-center gap-2">
             {testing && <TestLabelsButton hidden={hidden} />}
-            <TestDataButton loaded={testing} />
+            {!(testing && hidden) && <TestDataButton loaded={testing} />}
           </span>
         </section>
       )}
@@ -63,7 +63,7 @@ export default async function HelpPage() {
           ))}
         </ol>
         <section aria-label="Common questions" className="panel divide-y divide-border">
-          {QUESTIONS.map((x) => (
+          {QUESTIONS.filter((x) => !hidden || !x.q.includes("test data")).map((x) => (
             <details key={x.q} className="p-4">
               <summary className="cursor-pointer font-semibold">{x.q}</summary>
               <p className="mt-2 text-muted-foreground">{x.a}</p>

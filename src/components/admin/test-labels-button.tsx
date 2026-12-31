@@ -14,7 +14,7 @@ export function TestLabelsButton({ hidden }: { hidden: boolean }) {
   return (
     <button type="button" onClick={toggle} className="btn btn-secondary">
       {hidden ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
-      {hidden ? "Show test labels" : "Hide labels for recording"}
+      {hidden ? "Show labels again" : "Hide labels for recording"}
     </button>
   );
 }
