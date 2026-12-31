@@ -99,7 +99,8 @@ export function PlatformShell({
         {sample && (
           <p role="status" className="flex items-center gap-2 border-b border-[#e3a008]/60 bg-[#fdf3d3]/80 px-4 py-2 text-sm font-medium text-[#5c3d00] sm:px-6">
             <FlaskConical className="size-4 shrink-0" aria-hidden />
-            You are looking at made-up businesses. Nothing you press here is saved.
+            <span className="flex-1">You are looking at made-up businesses. Nothing you press here is saved.</span>
+            <SampleToggle on className="shrink-0 sm:hidden" />
           </p>
         )}
         <main className="flex-1">{children}</main>

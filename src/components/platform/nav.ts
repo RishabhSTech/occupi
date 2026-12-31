@@ -17,5 +17,5 @@ export const PLATFORM_WALK = [
   { target: "/platform/money", title: "What you have collected", text: "Invoices, GST for the year, renewals coming up and a file for your accountant." },
   { target: "/platform/activity", title: "What has been done", text: "Every payment, plan change and suspension, with who did it." },
   { target: "/platform/system", title: "Is everything switched on?", text: "Shows which settings are missing and who can open this panel." },
-  { title: "You are ready", text: "Press Sample data at the top to practise on made-up businesses. Nothing is saved." },
+  { title: "You are ready", text: "Turn on Sample data, at the top or under Help, to practise on made-up businesses. Nothing is saved." },
 ];

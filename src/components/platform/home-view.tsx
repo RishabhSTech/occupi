@@ -50,7 +50,7 @@ export function HomeView({ data }: { data: Snapshot }) {
       {missing.length > 0 && (
         <Link href="/platform/system" className="mt-4 flex items-center gap-2 rounded-2xl border border-[#e3a008]/60 bg-[#fdf3d3]/80 px-4 py-2 text-sm font-medium text-[#5c3d00]">
           <AlertTriangle className="size-4 shrink-0" aria-hidden />
-          <span className="flex-1">{missing.length === 1 ? `${missing[0].label} is not set up.` : `${missing.length} settings are not set up: ${missing.map((c) => c.label.toLowerCase()).join(", ")}.`}</span>
+          <span className="flex-1">{missing.length === 1 ? `${missing[0].label} is not set up.` : `${missing.length} settings are not set up: ${missing.map((c) => c.label[0].toLowerCase() + c.label.slice(1)).join(", ")}.`}</span>
           <span className="shrink-0 underline">See</span>
         </Link>
       )}
@@ -122,7 +122,7 @@ export function HomeView({ data }: { data: Snapshot }) {
 
       <Panel title="Newest businesses" className="mt-4" action={{ href: "/platform/businesses", label: "See all" }} flush>
         {data.businesses.length === 0 ? (
-          <p className="px-6 py-6 text-sm text-muted-foreground">No businesses yet. Press Sample data at the top to see how this fills up.</p>
+          <p className="px-6 py-6 text-sm text-muted-foreground">No businesses yet. Turn on Sample data, at the top or under Help, to see how this fills up.</p>
         ) : (
           <ul className="divide-y divide-border">
             {data.businesses.slice(0, 5).map((b) => (

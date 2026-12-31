@@ -21,7 +21,7 @@ export function BusinessesView({ data, initialQuery = "", initialFilter = "all" 
       <PageHeader title="Businesses" description={`${rows.length} of ${data.businesses.length} shown`} />
 
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Show" className="flex gap-2 overflow-x-auto">
+        <div role="group" aria-label="Show" className="no-scrollbar flex gap-2 overflow-x-auto">
           {FILTERS.map((f) => (
             <button
               key={f.id}
