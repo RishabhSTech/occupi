@@ -24,6 +24,8 @@ import { formatDateRange, formatINR, formatINRCompact } from "@/bo/lib/format";
 import { requireAdminPage, inScope } from "@/bo/lib/auth/guards";
 import { INVENTORY_ROLES, OFFICE_ROLES } from "@/bo/lib/auth/roles";
 import { ListingEditor } from "./listing/listing-editor";
+import { ListingEditor as GuestPageEditor } from "@/bo/components/admin/listing-editor";
+import { listingEditorValue } from "@/lib/listing/editor-value";
 import { siteUrlFor } from "@/lib/growth/share";
 import { currentOrganization } from "@/lib/tenancy/current-organization";
 
@@ -157,6 +159,7 @@ export default async function AdminPropertyPage({
       <Tabs defaultValue="overview" className="mt-6">
         <TabsList className="w-full max-w-4xl">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          {canEdit && <TabsTrigger value="listing">Listing</TabsTrigger>}
           <TabsTrigger value="rooms">Rooms</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
           <TabsTrigger value="channels">Channels</TabsTrigger>
@@ -177,7 +180,7 @@ export default async function AdminPropertyPage({
                   basePrice: Number(property.basePrice), cleaningFee: Number(property.cleaningFee),
                   maxGuests: property.maxGuests, bedrooms: property.bedrooms, beds: property.beds, bathrooms: property.bathrooms,
                 }}
-                details={{ tagline: property.tagline, amenities: property.amenities, houseRules: property.houseRules, cancellationPolicy: property.cancellationPolicy }}
+                tagline={property.tagline}
               />
             </div>
           ) : (
@@ -186,6 +189,12 @@ export default async function AdminPropertyPage({
             </Card>
           )}
         </TabsContent>
+
+        {canEdit && (
+          <TabsContent value="listing" className="mt-6">
+            <GuestPageEditor propertyId={property.id} propertyName={property.name} maxGuests={property.maxGuests} initial={listingEditorValue(property)} />
+          </TabsContent>
+        )}
 
         <TabsContent value="rooms" className="mt-6">
           <Card title="Units">

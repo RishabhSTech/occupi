@@ -53,6 +53,18 @@ describe("resolvePublicOrg", () => {
 });
 
 describe("public properties", () => {
+  it("shows published reviews only, under the guest's first name", async () => {
+    const home = await prop(a, "a-reviewed", { highlights: [{ code: "SELF_CHECK_IN", subtitle: null }], thingsToKnow: [{ group: "HOUSE_RULES", code: "CHECK_IN_AFTER", label: "Check-in after {checkInFrom}" }] });
+    const guest = await adminDb.guest.create({ data: { organizationId: a.organizationId, name: "Priya Sharma" } });
+    await adminDb.review.create({ data: { organizationId: a.organizationId, propertyId: home.id, guestId: guest.id, rating: 5, body: "Very clean", status: "PUBLISHED" } });
+    await adminDb.review.create({ data: { organizationId: a.organizationId, propertyId: home.id, rating: 1, body: "Not shown", authorName: "Hidden Person", status: "HIDDEN" } });
+    const full = await getPublicProperty(a.organizationId, "a-reviewed");
+    expect(full?.reviews.map((r) => [r.name, r.body])).toEqual([["Priya", "Very clean"]]);
+    expect(full?.reviewSummary.count).toBe(1);
+    expect(full?.highlights.map((h) => h.title)).toEqual(["Self check-in"]);
+    expect(full?.thingsToKnow[0].label).toBe("Check-in after 2:00 pm");
+    await adminDb.property.delete({ where: { id: home.id } });
+  });
   it("lists only the organization's active, non-sample properties with exactly the whitelisted fields", async () => {
     const list = await listPublicProperties(a.organizationId);
     expect(list.map((p) => p.slug)).toEqual(["a-live"]);
@@ -62,7 +74,7 @@ describe("public properties", () => {
   it("returns the full public property, never another organization's or a hidden one", async () => {
     const full = await getPublicProperty(a.organizationId, "a-live");
     expect(Object.keys(full!).sort()).toEqual(
-      ["amenities", "bathrooms", "bedrooms", "beds", "cancellationPolicy", "city", "cleaningFee", "description", "fromPrice", "houseRules", "id", "maxGuests", "name", "photos", "slug", "state", "tagline"].sort(),
+      ["amenities", "bathrooms", "bedrooms", "beds", "cancellationPolicy", "city", "cleaningFee", "description", "fromPrice", "highlights", "houseRules", "id", "maxGuests", "name", "photos", "reviewSummary", "reviewTopics", "reviews", "showGuestFavourite", "slug", "state", "tagline", "thingsToKnow", "unavailableAmenities"].sort(),
     );
     expect(full).toMatchObject({ amenities: ["Wifi", "Kitchen"], houseRules: "No smoking", cleaningFee: 500 });
     expect(await getPublicProperty(a.organizationId, "b-live")).toBeNull();

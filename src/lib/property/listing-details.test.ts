@@ -23,9 +23,21 @@ describe("listing details", () => {
   });
   it("rejects over-long or oversized values", async () => {
     await expect(updateProperty(a.actor("OWNER"), id, { tagline: "x".repeat(121) })).rejects.toThrow();
-    await expect(updateProperty(a.actor("OWNER"), id, { amenities: Array.from({ length: 41 }, (_, i) => `a${i}`) })).rejects.toThrow();
-    await expect(updateProperty(a.actor("OWNER"), id, { amenities: ["x".repeat(41)] })).rejects.toThrow();
+    await expect(updateProperty(a.actor("OWNER"), id, { amenities: Array.from({ length: 121 }, (_, i) => `a${i}`) })).rejects.toThrow();
+    await expect(updateProperty(a.actor("OWNER"), id, { amenities: ["x".repeat(61)] })).rejects.toThrow();
     await expect(updateProperty(a.actor("OWNER"), id, { houseRules: "x".repeat(2001) })).rejects.toThrow();
+  });
+  it("saves highlights, things to know, check-in times and what is not included", async () => {
+    const p = await updateProperty(a.actor("OWNER"), id, {
+      highlights: [{ code: "SELF_CHECK_IN", subtitle: null }],
+      thingsToKnow: [{ group: "HOUSE_RULES", code: "NO_SMOKING", label: "No smoking" }],
+      unavailableAmenities: ["TV"],
+      checkInFrom: "1:00 pm",
+      isGuestFavourite: true,
+    });
+    expect(p).toMatchObject({ highlights: [{ code: "SELF_CHECK_IN", subtitle: null }], unavailableAmenities: ["TV"], checkInFrom: "1:00 pm", isGuestFavourite: true });
+    expect(p.thingsToKnow).toEqual([{ group: "HOUSE_RULES", code: "NO_SMOKING", label: "No smoking" }]);
+    await expect(updateProperty(a.actor("OWNER"), id, { highlights: Array.from({ length: 7 }, () => ({ code: "SELF_CHECK_IN", subtitle: null })) })).rejects.toThrow();
   });
   it("keeps the single unit's capacity in step with the home", async () => {
     await updateProperty(a.actor("OWNER"), id, { maxGuests: 6, bedrooms: 3, beds: 3, bathrooms: 2 });

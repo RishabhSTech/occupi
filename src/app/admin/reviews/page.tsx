@@ -85,7 +85,7 @@ export default async function AdminReviewsPage({
     <AdminPage>
       <PageHeader
         title="Reviews"
-        description="Keep what guests said on Airbnb, Booking.com and elsewhere in one place. Only your team sees these."
+        description="Keep what guests said on Airbnb, Booking.com and elsewhere in one place. Published reviews show on the home's page, with the site they came from."
         actions={<ReviewImportForm properties={properties} />}
       />
 

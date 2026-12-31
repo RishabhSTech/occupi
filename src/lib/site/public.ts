@@ -4,6 +4,12 @@ import { withTenant } from "@/lib/db/tenant";
 import { getEntitlements } from "@/lib/billing/entitlements";
 import { lockedPropertyIds } from "@/lib/billing/limits";
 import { isReservedSlug, normaliseSlug } from "@/lib/tenancy/slug";
+import { qualifiesAsGuestFavourite, summariseReviews, type ReviewSummary } from "@/bo/lib/property/reviews";
+import { summariseReviewTopics, type ReviewTopicCount } from "@/bo/lib/property/review-topics";
+import { highlightRows, readRows, thingRows } from "@/lib/listing/data";
+import { resolveHighlight, type ResolvedHighlight } from "@/lib/listing/highlights";
+import { resolveThingToKnow, type ThingToKnowGroup, type ResolvedThingToKnow } from "@/lib/listing/things-to-know";
+import { toPublicReview, type PublicReview } from "@/lib/listing/review-display";
 
 export type PublicBranding = { name: string; tagline: string; brandColor: string; contactPhone: string; contactEmail: string; whatsapp: string; showBadge: boolean };
 
@@ -16,6 +22,13 @@ export type PublicPropertyCard = {
 export type PublicProperty = PublicPropertyCard & {
   id: string; description: string; beds: number; cleaningFee: number;
   amenities: string[]; houseRules: string; cancellationPolicy: string;
+  unavailableAmenities: string[];
+  highlights: ResolvedHighlight[];
+  thingsToKnow: (ResolvedThingToKnow & { group: ThingToKnowGroup })[];
+  reviews: PublicReview[];
+  reviewSummary: ReviewSummary;
+  reviewTopics: ReviewTopicCount[];
+  showGuestFavourite: boolean;
 };
 
 /**
@@ -63,10 +76,39 @@ export async function getPublicProperty(organizationId: string, propertySlug: st
       select: {
         id: true, slug: true, name: true, tagline: true, description: true, city: true, state: true, maxGuests: true,
         bedrooms: true, bathrooms: true, beds: true, basePrice: true, cleaningFee: true, amenities: true, houseRules: true, cancellationPolicy: true, photos: PHOTOS,
+        unavailableAmenities: true, highlights: true, thingsToKnow: true, checkInFrom: true, checkInTo: true, checkOutBy: true, isGuestFavourite: true,
       },
     });
     if (!p || (await lockedPropertyIds(tx, organizationId)).has(p.id)) return null;
-    const { basePrice, cleaningFee, ...rest } = p;
-    return { ...rest, fromPrice: Number(basePrice), cleaningFee: Number(cleaningFee) };
+
+    // Only published reviews ever leave the back office.
+    const rows = await tx.review.findMany({
+      where: { propertyId: p.id, status: "PUBLISHED" },
+      include: { guest: { select: { name: true } }, reservation: { select: { checkIn: true, checkOut: true } } },
+      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+      take: 200,
+    });
+    const reviewSummary = summariseReviews(rows);
+    const context = {
+      locationFiveStarPercent: reviewSummary.fiveStarShare.location,
+      checkInFiveStarPercent: reviewSummary.fiveStarShare.checkIn,
+      communicationFiveStarPercent: reviewSummary.fiveStarShare.communication,
+      cleanlinessAverage: reviewSummary.categories.find((c) => c.key === "cleanliness")?.average ?? null,
+      cancellationPolicy: p.cancellationPolicy.trim() || null,
+    };
+
+    const { basePrice, cleaningFee, highlights, thingsToKnow, checkInFrom, checkInTo, checkOutBy, isGuestFavourite, ...rest } = p;
+    const times = { checkInFrom, checkInTo, checkOutBy, maxGuests: p.maxGuests };
+    return {
+      ...rest,
+      fromPrice: Number(basePrice),
+      cleaningFee: Number(cleaningFee),
+      highlights: readRows(highlightRows, highlights).map((row) => resolveHighlight(row, context)).filter((h) => h !== null),
+      thingsToKnow: readRows(thingRows, thingsToKnow).map((row) => ({ ...resolveThingToKnow(row, times), group: row.group })),
+      reviews: rows.map(toPublicReview),
+      reviewSummary,
+      reviewTopics: summariseReviewTopics(rows),
+      showGuestFavourite: isGuestFavourite && qualifiesAsGuestFavourite(reviewSummary),
+    };
   });
 }

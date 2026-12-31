@@ -6,6 +6,8 @@ import { can, NotFoundError } from "@/lib/auth/permissions";
 import { listPhotos } from "@/lib/property/photos";
 import { getProperty } from "@/lib/property/properties";
 import { ListingEditor } from "./listing-editor";
+import { ListingEditor as GuestPageEditor } from "@/bo/components/admin/listing-editor";
+import { listingEditorValue } from "@/lib/listing/editor-value";
 
 async function load(actor: Parameters<typeof getProperty>[0], id: string) {
   try {
@@ -36,8 +38,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           basePrice: Number(property.basePrice), cleaningFee: Number(property.cleaningFee),
           maxGuests: property.maxGuests, bedrooms: property.bedrooms, beds: property.beds, bathrooms: property.bathrooms,
         }}
-        details={{ tagline: property.tagline, amenities: property.amenities, houseRules: property.houseRules, cancellationPolicy: property.cancellationPolicy }}
+        tagline={property.tagline}
       />
+      <GuestPageEditor propertyId={id} propertyName={property.name} maxGuests={property.maxGuests} initial={listingEditorValue(property)} />
     </div>
   );
 }
