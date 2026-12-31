@@ -84,7 +84,11 @@ export async function getPublicProperty(organizationId: string, propertySlug: st
     // Only published reviews ever leave the back office.
     const rows = await tx.review.findMany({
       where: { propertyId: p.id, status: "PUBLISHED" },
-      include: { guest: { select: { name: true } }, reservation: { select: { checkIn: true, checkOut: true } } },
+      select: {
+        id: true, rating: true, cleanliness: true, accuracy: true, checkIn: true, communication: true, location: true, value: true,
+        title: true, body: true, topics: true, nightsStayed: true, stayedOn: true, tripType: true, source: true, response: true,
+        authorName: true, authorLocation: true, createdAt: true, reservationId: true,
+      },
       orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
       take: 200,
     });

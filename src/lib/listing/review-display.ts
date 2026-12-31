@@ -1,16 +1,14 @@
 import type { ReviewSource, TripType } from "@prisma/client";
-import { nightsBetween } from "@/bo/lib/property/reviews";
 import { topicsForReview } from "@/bo/lib/property/review-topics";
 
 /**
- * Turns a stored review into what the guest page shows. A guest on record is named by first name
- * only, and nights come from the booking when the review is attached to one.
+ * Turns a stored review into what the guest page shows. Only the review's own columns are used:
+ * public code never reads guest or booking records.
  */
 export type ReviewWithContext = {
   id: string; rating: number; title: string | null; body: string; nightsStayed: number | null; stayedOn: Date | null;
   tripType: TripType | null; source: ReviewSource; response: string | null; topics?: string[] | null;
-  authorName: string | null; authorLocation: string | null; createdAt: Date;
-  guest: { name: string } | null; reservation: { checkIn: Date; checkOut: Date } | null;
+  authorName: string | null; authorLocation: string | null; createdAt: Date; reservationId: string | null;
 };
 
 export type PublicReview = {
@@ -22,20 +20,18 @@ export type PublicReview = {
   title: string | null; body: string; response: string | null; topics: string[];
 };
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
-
 export function toPublicReview(review: ReviewWithContext): PublicReview {
-  const stayedOn = review.reservation?.checkOut ?? review.stayedOn ?? review.createdAt;
+  const stayedOn = review.stayedOn ?? review.createdAt;
   return {
     id: review.id,
-    name: (review.guest ? firstName(review.guest.name) : review.authorName) || "Guest",
+    name: review.authorName || "Guest",
     location: review.authorLocation,
     source: review.source,
     rating: review.rating,
     stayedOn: stayedOn.toISOString(),
-    nights: review.reservation ? nightsBetween(review.reservation.checkIn, review.reservation.checkOut) : review.nightsStayed,
+    nights: review.nightsStayed,
     tripType: review.tripType,
-    isVerifiedStay: review.reservation != null,
+    isVerifiedStay: review.reservationId != null,
     title: review.title,
     body: review.body,
     response: review.response,

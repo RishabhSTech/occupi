@@ -53,10 +53,9 @@ describe("resolvePublicOrg", () => {
 });
 
 describe("public properties", () => {
-  it("shows published reviews only, under the guest's first name", async () => {
+  it("shows published reviews only", async () => {
     const home = await prop(a, "a-reviewed", { highlights: [{ code: "SELF_CHECK_IN", subtitle: null }], thingsToKnow: [{ group: "HOUSE_RULES", code: "CHECK_IN_AFTER", label: "Check-in after {checkInFrom}" }] });
-    const guest = await adminDb.guest.create({ data: { organizationId: a.organizationId, name: "Priya Sharma" } });
-    await adminDb.review.create({ data: { organizationId: a.organizationId, propertyId: home.id, guestId: guest.id, rating: 5, body: "Very clean", status: "PUBLISHED" } });
+    await adminDb.review.create({ data: { organizationId: a.organizationId, propertyId: home.id, rating: 5, body: "Very clean", authorName: "Priya", status: "PUBLISHED" } });
     await adminDb.review.create({ data: { organizationId: a.organizationId, propertyId: home.id, rating: 1, body: "Not shown", authorName: "Hidden Person", status: "HIDDEN" } });
     const full = await getPublicProperty(a.organizationId, "a-reviewed");
     expect(full?.reviews.map((r) => [r.name, r.body])).toEqual([["Priya", "Very clean"]]);
