@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { hasTestData } from "@/lib/onboarding/test-data";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
+import { TestLabelsButton } from "@/components/admin/test-labels-button";
 
 const STEPS = [
   { href: "/admin/properties", title: "Add your home", text: "Open Properties and fill in its name, city, how many it sleeps and the price for a night." },
@@ -30,7 +32,7 @@ const QUESTIONS = [
 export default async function HelpPage() {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  const testing = await hasTestData(actor);
+  const [testing, hidden] = await Promise.all([hasTestData(actor), testLabelsHidden()]);
   const allowed = new Set(visibleNavFor(roleFor(m.role)).map((i) => i.href));
   return (
     <div className="flex flex-col gap-4">
@@ -39,9 +41,12 @@ export default async function HelpPage() {
         <section aria-label="Practise first" className="panel flex flex-wrap items-center justify-between gap-4 p-4">
           <div>
             <h2>Practise first</h2>
-            <p className="text-muted-foreground">{testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
+            <p className="text-muted-foreground">{testing && hidden ? "Labels are hidden while you record." : testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
           </div>
-          <TestDataButton loaded={testing} />
+          <span className="flex flex-wrap items-center gap-2">
+            {testing && <TestLabelsButton hidden={hidden} />}
+            {!(testing && hidden) && <TestDataButton loaded={testing} />}
+          </span>
         </section>
       )}
       <div className="grid items-start gap-4 xl:grid-cols-2">
@@ -58,7 +63,7 @@ export default async function HelpPage() {
           ))}
         </ol>
         <section aria-label="Common questions" className="panel divide-y divide-border">
-          {QUESTIONS.map((x) => (
+          {QUESTIONS.filter((x) => !hidden || !x.q.includes("test data")).map((x) => (
             <details key={x.q} className="p-4">
               <summary className="cursor-pointer font-semibold">{x.q}</summary>
               <p className="mt-2 text-muted-foreground">{x.a}</p>

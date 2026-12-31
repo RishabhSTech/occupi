@@ -10,6 +10,8 @@ import { addDays, toISODate, todayUTC } from "@/bo/lib/dates";
 import { SOURCE_LABELS, STATUS_LABELS } from "@/bo/lib/admin/sources";
 import { parseDateParam } from "@/bo/lib/finance/period";
 import { finalPayout } from "@/bo/lib/booking/payout";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
+import { shownEmail } from "@/lib/onboarding/demo-email";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +117,7 @@ export default async function ReservationsPage({
   const history = selected ? await db.auditLog.findMany({ where: { reservationId: selected.id }, orderBy: { createdAt: "desc" } }) : [];
 
   const canWrite = BOOKING_WRITE_ROLES.includes(user.role);
+  const quiet = await testLabelsHidden();
 
   return (
     <AdminPage>
@@ -175,7 +178,7 @@ export default async function ReservationsPage({
               propertyAddress: selected.property.addressLine,
               guest: {
                 name: selected.guest.name,
-                email: selected.guest.email,
+                email: shownEmail(selected.guest.email, quiet),
                 phone: selected.guest.phone,
                 notes: selected.guest.notes,
               },
