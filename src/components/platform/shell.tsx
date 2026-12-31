@@ -20,8 +20,11 @@ export function PlatformShell({
   mine,
   needCount,
   tourKey,
+  at,
   children,
 }: {
+  /** Preview only: which menu item to light. */
+  at?: string;
   email: string;
   sample: boolean;
   mine: { slug: string; name: string }[];
@@ -29,7 +32,8 @@ export function PlatformShell({
   tourKey?: string;
   children: React.ReactNode;
 }) {
-  const path = usePathname();
+  const real = usePathname();
+  const path = at ?? real;
   const quiet = "flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground";
   return (
     <div className="admin-app flex min-h-svh">
