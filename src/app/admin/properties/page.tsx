@@ -9,10 +9,12 @@ import { endOfMonthUTC, startOfMonthUTC, todayUTC } from "@/bo/lib/dates";
 import { formatINR, formatINRCompact, formatPercent } from "@/bo/lib/format";
 import { requireAdminPage, propertyScopeFilter } from "@/bo/lib/auth/guards";
 import { OFFICE_ROLES } from "@/bo/lib/auth/roles";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 
 export const dynamic = "force-dynamic";
 
 export default async function PropertiesPage() {
+  const quiet = await testLabelsHidden();
   const { scope } = await requireAdminPage(OFFICE_ROLES);
   const today = todayUTC();
   const monthStart = startOfMonthUTC(today);
@@ -101,7 +103,7 @@ export default async function PropertiesPage() {
                     >
                       {property.status === "ACTIVE" ? "Live" : property.status === "DRAFT" ? "Not live" : "Archived"}
                     </Badge>
-                    {property.isSample && (
+                    {property.isSample && !quiet && (
                       <Badge variant="outline" className="text-muted-foreground">test data</Badge>
                     )}
                     {property.excludeFromBackOffice && (
