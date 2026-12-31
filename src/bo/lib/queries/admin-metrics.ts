@@ -134,7 +134,7 @@ export async function getPortfolioKpis(): Promise<PortfolioKpis> {
 export async function getRevenueSeries(monthsBack = 6) {
   await syncLedger();
   const today = todayUTC();
-  const from = startOfMonthUTC(addMonths(today, -(monthsBack - 1)));
+  const from = addMonths(startOfMonthUTC(today), -(monthsBack - 1));
 
   const txs = (await db.transaction.findMany({
     where: { date: { gte: from }, ...onOperatingProperty },
@@ -150,7 +150,9 @@ export async function getRevenueSeries(monthsBack = 6) {
 
 export async function getOccupancySeries(monthsBack = 6) {
   const today = todayUTC();
-  const rangeStart = startOfMonthUTC(addMonths(today, -(monthsBack - 1)));
+  // Counted from the 1st: stepping back from the 31st would overshoot short months and repeat them.
+  const thisMonth = startOfMonthUTC(today);
+  const rangeStart = addMonths(thisMonth, -(monthsBack - 1));
   const rangeEnd = endOfMonthUTC(today);
 
   const [unitCount, nights] = await Promise.all([
@@ -173,7 +175,7 @@ export async function getOccupancySeries(monthsBack = 6) {
 
   const points: { month: string; occupancy: number }[] = [];
   for (let i = monthsBack - 1; i >= 0; i--) {
-    const monthStart = startOfMonthUTC(addMonths(today, -i));
+    const monthStart = addMonths(thisMonth, -i);
     const monthEnd = endOfMonthUTC(monthStart);
     const key = monthStart.toISOString().slice(0, 7);
     const available = unitCount * monthEnd.getUTCDate();

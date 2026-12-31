@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { requireMembership } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { hasTestData } from "@/lib/onboarding/test-data";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
+import { TestLabelsButton } from "@/components/admin/test-labels-button";
 
 const STEPS = [
   { href: "/admin/properties", title: "Add your home", text: "Open Properties and fill in its name, city, how many it sleeps and the price for a night." },
@@ -30,7 +32,7 @@ const QUESTIONS = [
 export default async function HelpPage() {
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
-  const testing = await hasTestData(actor);
+  const [testing, hidden] = await Promise.all([hasTestData(actor), testLabelsHidden()]);
   const allowed = new Set(visibleNavFor(roleFor(m.role)).map((i) => i.href));
   return (
     <div className="flex flex-col gap-4">
@@ -41,7 +43,10 @@ export default async function HelpPage() {
             <h2>Practise first</h2>
             <p className="text-muted-foreground">{testing ? "Test data is loaded. Remove it when you are done." : "Load two made-up homes with bookings, try everything, then remove them."}</p>
           </div>
-          <TestDataButton loaded={testing} />
+          <span className="flex flex-wrap items-center gap-2">
+            {testing && <TestLabelsButton hidden={hidden} />}
+            <TestDataButton loaded={testing} />
+          </span>
         </section>
       )}
       <div className="grid items-start gap-4 xl:grid-cols-2">
