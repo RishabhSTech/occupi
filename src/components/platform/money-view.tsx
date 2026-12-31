@@ -28,7 +28,7 @@ export function MoneyView({ data }: { data: Snapshot }) {
         description={`Financial year ${year}`}
         actions={
           <>
-            {!data.sample && <a href="/api/platform/invoices/export" className={buttonVariants({ variant: "outline" })}><Download aria-hidden />Download CSV</a>}
+            {!data.sample && <a href="/api/platform/invoices/export" download className={buttonVariants({ variant: "outline" })}><Download aria-hidden />Download CSV</a>}
             {open.length > 0 && <RecordPayment targets={open.map(payTarget)} sample={data.sample} />}
           </>
         }
