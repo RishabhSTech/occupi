@@ -105,7 +105,7 @@ export function AdminSidebar({
         {platformAdmin && (
           <a href="/platform" className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-sidebar-foreground/60 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground">
             <ShieldCheck className="size-4 shrink-0" />
-            Platform admin
+            Super admin
           </a>
         )}
         <div className="flex items-center gap-2 rounded-md px-2 py-2">

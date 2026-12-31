@@ -52,7 +52,7 @@ export function needsYou(s: Snapshot, now: Date = new Date(s.takenAt)): Todo[] {
     if (b.request) add(b, { kind: "request", tone: "critical", title: `${b.name} asked to pay`, detail: b.request.note || `Asked on ${day(b.request.at)}`, action: "payment" });
     if (b.plan === "GRACE" && b.paidUntil) {
       const left = Math.max(0, GRACE_DAYS + daysUntil(b.paidUntil, now));
-      add(b, { kind: "grace", tone: "critical", title: `${b.name}'s paid time has ended`, detail: `Ended ${day(b.paidUntil)}. Homes are hidden in ${plural(left, "day")}.`, action: "payment" });
+      add(b, { kind: "grace", tone: "critical", title: `${b.name}: paid time has ended`, detail: `Ended ${day(b.paidUntil)}. Homes are hidden in ${plural(left, "day")}.`, action: "payment" });
     }
     if (b.plan === "PAYING" && b.paidUntil && daysUntil(b.paidUntil, now) <= ENDING_SOON_DAYS && !b.request) {
       add(b, { kind: "ending", tone: "warning", title: `${b.name} renews soon`, detail: `Paid until ${day(b.paidUntil)}, ${plural(b.live, "live home")}`, action: "payment" });

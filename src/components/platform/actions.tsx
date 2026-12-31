@@ -90,7 +90,7 @@ export function RecordPayment({ targets, sample, label = "Record payment", varia
               <label className="grid gap-2 text-sm font-medium" htmlFor={`${id}-b`}>Business
                 <select id={`${id}-b`} required value={businessId} onChange={(e) => pick(e.target.value)} className={field}>
                   <option value="">Choose a business</option>
-                  {targets.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  {[...targets].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               </label>
             )}

@@ -141,7 +141,7 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
               done="Saved"
               sample={sample}
             />
-            <ConfirmAction
+            {!paidNow && <ConfirmAction
               label="Give free access"
               title={`Give ${b.name} free access?`}
               text="Their homes can be live with no end date and no invoice, until you end it."
@@ -149,7 +149,7 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
               request={{ path, method: "PATCH", body: { plan: "PRO" } }}
               done="Free access given"
               sample={sample}
-            />
+            />}
             {paidNow && (
               <ConfirmAction label="End paid time" title={`End paid time for ${b.name}?`} text="Their live homes are hidden from the public site straight away. Nothing is deleted." request={{ path, method: "PATCH", body: { plan: "FREE" } }} done="Paid time ended" sample={sample} variant="destructive" />
             )}
