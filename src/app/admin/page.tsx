@@ -10,7 +10,6 @@ import { OFFICE_ROLES, SETTINGS_ROLES } from "@/bo/lib/auth/roles";
 import { currentActor } from "@/bo/lib/booking/actor";
 import { getChecklist } from "@/lib/onboarding/checklist";
 import { hasTestData } from "@/lib/onboarding/test-data";
-import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +46,7 @@ export default async function AdminOverviewPage() {
   const alerts = allAlerts.slice(0, 4);
   const canSetUp = SETTINGS_ROLES.includes(user.role);
   const actor = await currentActor();
-  const [checklist, testing, hidden] = await Promise.all([canSetUp ? getChecklist(actor) : null, hasTestData(actor), testLabelsHidden()]);
-  // While recording with made-up data, the set-up list and the test note stay off the screen.
-  const recording = testing && hidden;
+  const [checklist, testing] = await Promise.all([canSetUp ? getChecklist(actor) : null, hasTestData(actor)]);
 
   return (
     <HomeView
@@ -62,8 +59,8 @@ export default async function AdminOverviewPage() {
       operations={operations}
       channelHealth={channelHealth}
       alerts={alerts}
-      checklist={recording ? null : checklist}
-      showTestNote={testing && canSetUp && !recording}
+      checklist={checklist}
+      showTestNote={testing && canSetUp}
     />
   );
 }
