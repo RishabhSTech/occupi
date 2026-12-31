@@ -17,7 +17,7 @@ export function ShowMeAroundButton({ className, label = "Show me around" }: { cl
   );
 }
 
-type Step = { title: string; text: string; target?: string };
+export type Step = { title: string; text: string; target?: string };
 
 const ORDER: { target: string; title: string }[] = [
   { target: "/admin/properties", title: "Start by adding your home" },
@@ -30,13 +30,13 @@ const ORDER: { target: string; title: string }[] = [
 ];
 
 /** A first-visit walk through the menu, in the order a new host should do things. Remembered per person on this device. */
-export function GuidedTour({ storageKey, role }: { storageKey: string; role: RoleName }) {
+export function GuidedTour({ storageKey, role = "SUPER_ADMIN", walk }: { storageKey: string; role?: RoleName; walk?: Step[] }) {
   const items = visibleNavFor(role);
   const [index, setIndex] = useState<number | null>(null);
   const [box, setBox] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
 
-  const steps: Step[] = [
+  const steps: Step[] = walk ?? [
     { title: "Welcome to Occupi", text: "A one-minute walk through your screens, in the order you will need them." },
     ...ORDER.flatMap(({ target, title }) => {
       const item = items.find((i) => i.href === target);

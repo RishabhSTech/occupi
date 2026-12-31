@@ -29,7 +29,13 @@ export async function getEntitlements(organizationId: string, now: Date = new Da
 
 /** Same answer, read inside the caller transaction. */
 export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizationId: string, now: Date = new Date()): Promise<Entitlements> {
-  const sub = await tx.subscription.findUnique({ where: { organizationId } });
+  return entitlementsFrom(await tx.subscription.findUnique({ where: { organizationId } }), now);
+}
+
+export type SubscriptionRow = { plan: string; status: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd: Date | null; paidProperties: number; founding: boolean };
+
+/** The rule itself, for a subscription row already in hand. */
+export function entitlementsFrom(sub: SubscriptionRow | null, now: Date = new Date()): Entitlements {
   if (!sub) return { plan: "FREE", status: "FREE", limits: PLANS.FREE.limits, founding: false, periodEnd: null };
   const end = sub.currentPeriodEnd;
   let pro = false;
