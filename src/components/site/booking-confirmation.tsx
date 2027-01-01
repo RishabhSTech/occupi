@@ -28,7 +28,19 @@ function Detail({ label, value, sub }: { label: string; value: string; sub?: str
   );
 }
 
-export function BookingConfirmation({ stay, host, status }: { stay: EmailStay; host: EmailHost; status: ConfirmationStatus }) {
+function Block({ title, text }: { title: string; text: string }) {
+  return (
+    <div>
+      <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase">{title}</p>
+      <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-neutral-900">{text}</p>
+    </div>
+  );
+}
+
+/** What a guest who is about to stay, or is staying, needs. Left out once the stay has ended. */
+export type StayDetails = { wifiName: string; wifiPassword: string; arrivalNote: string; houseRules: string; checkinHref: string; idsDone: number };
+
+export function BookingConfirmation({ stay, host, status, details }: { stay: EmailStay; host: EmailHost; status: ConfirmationStatus; details?: StayDetails }) {
   const first = stay.guestName.trim().split(/\s+/)[0] || "there";
   const heading = HEADLINES[status];
   const balance = Math.max(0, stay.total - stay.advancePaid);
@@ -77,6 +89,28 @@ export function BookingConfirmation({ stay, host, status }: { stay: EmailStay; h
               {/* The exact address is only for a guest whose stay is confirmed. */}
               {booked && stay.address && <Detail label="Address" value={stay.address} />}
             </dl>
+
+            {details && (
+              <div className="mt-6 space-y-6 border-t border-neutral-200 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 p-4">
+                  <div>
+                    <p className="text-sm font-semibold">Web check-in</p>
+                    <p className="text-sm text-neutral-600">{details.idsDone >= stay.adults ? "All done. Your host has every ID." : `${details.idsDone} of ${count(stay.adults, "adult's ID", "adults' IDs")} received`}</p>
+                  </div>
+                  <a href={details.checkinHref} className="rounded-lg px-5 py-3 text-sm font-semibold" style={filled}>
+                    {details.idsDone >= stay.adults ? "View" : "Check in now"}
+                  </a>
+                </div>
+                {details.arrivalNote && <Block title="How to get in" text={details.arrivalNote} />}
+                {(details.wifiName || details.wifiPassword) && (
+                  <dl className="grid gap-5 sm:grid-cols-2">
+                    {details.wifiName && <Detail label="Wi-Fi" value={details.wifiName} />}
+                    {details.wifiPassword && <Detail label="Wi-Fi password" value={details.wifiPassword} />}
+                  </dl>
+                )}
+                {details.houseRules && <Block title="House rules" text={details.houseRules} />}
+              </div>
+            )}
 
             <p className="mt-6 rounded-lg bg-neutral-100 p-4 text-sm leading-relaxed text-neutral-600">
               Questions about your stay? Get in touch with {host.name}

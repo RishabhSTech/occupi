@@ -36,7 +36,9 @@ export async function createOrganization(input: {
         const [row] = await tx.$queryRaw<{ id: string | null }[]>`select referrer_for(${input.referralCode}, ${input.userId}) as id`;
         referredById = row?.id ?? null;
       }
-      await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name, referredById } });
+      // Guests need an address to reply to; the host can change it in Settings.
+      const user = await tx.user.findUnique({ where: { id: input.userId }, select: { email: true } });
+      await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name, referredById, contactEmail: user?.email ?? "" } });
       await tx.membership.create({ data: { organizationId, userId: input.userId, role: "OWNER" } });
     });
   } catch (error) {

@@ -14,6 +14,7 @@ import { getUnreadNotifications } from "@/bo/lib/queries/admin-metrics";
 import { getExpenseCategories } from "@/bo/lib/queries/finance";
 import { teamMembers } from "@/bo/lib/team";
 import { siteUrlFor } from "@/lib/growth/share";
+import { syncAfterResponse } from "@/lib/jobs/on-open";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
 import { currentOrganization } from "@/lib/tenancy/current-organization";
 
@@ -25,6 +26,7 @@ export const viewport: Viewport = { viewportFit: "cover" };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user } = await getCurrentAdminUser();
   const cleaner = user.role === "CLEANER";
+  syncAfterResponse(user.organizationId);
   const [org, adminEmail, notifications, properties, categories, team] = await Promise.all([
     currentOrganization(user.id, user.organizationId),
     platformAdminEmailFor(user.id),

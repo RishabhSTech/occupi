@@ -18,6 +18,7 @@ import { NativeSelect } from "@/bo/components/admin/form-fields";
 import { DateRangeFilter } from "@/bo/components/admin/date-range-filter";
 import { useNavigate } from "@/bo/components/admin/navigation-progress";
 import { useQuickAdd } from "@/bo/components/admin/quick-add";
+import { GuestCheckin } from "@/bo/components/admin/guest-checkin";
 import { GuestEmail } from "@/bo/components/admin/guest-email";
 import { GuestInvoice } from "@/bo/components/admin/guest-invoice";
 import type { BookingRecord } from "@/bo/components/admin/booking-sheet";
@@ -832,6 +833,12 @@ function ReservationDetailSheet({
             {r.guest.phone && <Row label="Phone" value={r.guest.phone} />}
             {r.guest.notes && <Row label="Guest notes" value={r.guest.notes} />}
           </Section>
+
+          {canWrite && r.status !== "CANCELLED" && (
+            <Section title="Check-in">
+              <GuestCheckin reservationId={r.id} phone={r.guest.phone} />
+            </Section>
+          )}
 
           <Link
             href={`/admin/operations`}

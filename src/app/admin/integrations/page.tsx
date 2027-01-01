@@ -10,6 +10,7 @@ import { getExportUrls } from "@/lib/ical/export";
 import { listFeeds, OTA_LABELS } from "@/lib/ical/feeds";
 import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
+import { anthropicKey } from "@/lib/platform/settings";
 import { marketingUrl } from "@/lib/marketing/url";
 import { DisconnectButton, ExportLinks, FeedActions, FeedForm, MailboxForm } from "./forms";
 import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
@@ -18,6 +19,7 @@ const when = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "sh
 
 export default async function IntegrationsPage() {
   const quiet = await testLabelsHidden();
+  const aiKey = !!(await anthropicKey());
   const membership = await requireMembership();
   const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
   const canEdit = can(membership.role, "property:write");
@@ -56,10 +58,10 @@ export default async function IntegrationsPage() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Booking email</CardTitle>
-          {connected && !process.env.ANTHROPIC_API_KEY && <Badge tone="warning">reading not switched on</Badge>}
+          {connected && !aiKey && <Badge tone="warning">reading not switched on</Badge>}
           {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
         </div>
-        {!process.env.ANTHROPIC_API_KEY && (
+        {!aiKey && (
           <p role="status" className="mt-4 rounded-xl bg-mist p-4 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
         )}
         {connected ? (

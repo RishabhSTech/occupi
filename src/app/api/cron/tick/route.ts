@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { runTick } from "@/lib/jobs/tick";
 import { anthropicExtractor } from "@/lib/mailbox/extract";
 import { imapFetcher } from "@/lib/mailbox/imap";
+import { anthropicKey } from "@/lib/platform/settings";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
@@ -14,7 +15,7 @@ async function handle(req: NextRequest) {
   if (!given || !timingSafeEqual(digest(given), digest(secret))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = await anthropicKey();
   const result = await runTick({ fetcher: imapFetcher, extractor: key ? anthropicExtractor(key) : null });
   return NextResponse.json(result);
 }

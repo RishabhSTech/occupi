@@ -33,6 +33,7 @@ const EXPECTED_TENANT_TABLES = [
   "review",
   "stakeholder",
   "stakeholder_property",
+  "stay_info",
   "subscription",
   "transaction_category",
   "unit",

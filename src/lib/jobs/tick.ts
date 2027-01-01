@@ -33,7 +33,7 @@ export async function runTick(deps: TickDeps): Promise<TickResult> {
   }
 
   if (!deps.extractor) {
-    if (due.mailboxes.length > 0) console.warn("[tick] mailboxes are due but no ANTHROPIC_API_KEY is configured; skipping them");
+    if (due.mailboxes.length > 0) console.warn("[tick] mailboxes are due but no AI key is set (platform panel, System); skipping them");
     return result;
   }
   for (const m of due.mailboxes) {
