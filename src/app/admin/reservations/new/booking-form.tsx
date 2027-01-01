@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Field, SelectField } from "@/components/ui/field";
 import { formatINR } from "@/lib/format";
 
@@ -51,7 +52,12 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
     if (res.ok) {
       // The host is the one saying yes, so a booking they type in starts confirmed.
       const made = (await res.json().catch(() => null))?.reservation?.id;
-      if (made) await fetch(`/api/reservations/${made}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "confirm" }) }).catch(() => null);
+      if (made) {
+        const confirmed = await fetch(`/api/reservations/${made}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "confirm", notifyGuest: Boolean(f.get("email")) && f.get("notify") === "on" }) }).catch(() => null);
+        const email = (await confirmed?.json().catch(() => null))?.email;
+        if (email?.sentTo) toast.success(`Confirmation emailed to ${email.sentTo}`);
+        else if (email?.notSent) toast.warning("Confirmation not emailed", { description: email.notSent });
+      }
       // The request is answered once the booking exists.
       if (defaults.enquiryId) await fetch(`/api/enquiries/${defaults.enquiryId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "HANDLED" }) }).catch(() => null);
       return router.push("/admin/calendar");
@@ -72,6 +78,10 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
       <Field id="adults" name="adults" label="Guests" type="number" min={1} defaultValue={defaults.adults ?? 2} required />
       <Field id="phone" name="phone" label="Phone (optional)" type="tel" defaultValue={defaults.phone} />
       <Field id="email" name="email" label="Email (optional)" type="email" defaultValue={defaults.email} />
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" name="notify" defaultChecked className="size-4" />
+        Email the booking confirmation to the guest, if there is an email above
+      </label>
       {quote && (
         <dl role="status" className="rounded-xl bg-mist p-4 sm:col-span-2">
           <div className="flex justify-between"><dt>{quote.nightCount} {quote.nightCount === 1 ? "night" : "nights"}</dt><dd className="tabular-nums">{formatINR(quote.subtotal)}</dd></div>

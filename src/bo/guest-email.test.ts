@@ -75,6 +75,34 @@ describe("guest email", () => {
     expect(saved.organizationId).toBe(a.organizationId);
   });
 
+  it("sends the confirmation by itself once, and tells the owner", async () => {
+    await signIn(a);
+    const { sendConfirmation } = await import("@/bo/lib/notifications/guest-email");
+    const sender = capturingSender();
+    await adminDb.reservation.update({ where: { id: booking.id }, data: { checkIn: new Date("2099-01-10"), checkOut: new Date("2099-01-12") } });
+    // the booking above already had its confirmation, so nothing goes out again
+    expect(await sendConfirmation(booking.id, user, sender)).toEqual({ notSent: "The guest already has this confirmation." });
+    await adminDb.message.deleteMany({ where: { reservationId: booking.id } });
+
+    expect(await sendConfirmation(booking.id, user, sender)).toEqual({ sentTo: "guest@guests.test" });
+    expect(sender.sent).toHaveLength(2);
+    expect(sender.sent[0].to).toBe("guest@guests.test");
+    expect(sender.extras[0].html).toContain("/b/");
+    expect(sender.sent[1].to).toMatch(/^owner-/);
+    expect(sender.sent[1].subject).toContain("Booking confirmed");
+    expect(sender.sent[1].text).toContain("guest@guests.test");
+  });
+
+  it("sends nothing by itself for a stay that is over", async () => {
+    await adminDb.message.deleteMany({ where: { reservationId: booking.id } });
+    await adminDb.reservation.update({ where: { id: booking.id }, data: { checkIn: new Date("2020-01-10"), checkOut: new Date("2020-01-12") } });
+    await signIn(a);
+    const { sendConfirmation } = await import("@/bo/lib/notifications/guest-email");
+    const sender = capturingSender();
+    expect(await sendConfirmation(booking.id, user, sender)).toEqual({ notSent: "The stay is over, so nothing is sent." });
+    expect(sender.sent).toHaveLength(0);
+  });
+
   it("cannot reach another business's booking", async () => {
     await signIn(b);
     const { previewGuestEmail, sendGuestEmail } = await import("@/bo/lib/notifications/guest-email");

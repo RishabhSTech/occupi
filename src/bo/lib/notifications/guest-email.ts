@@ -1,59 +1,33 @@
 import "server-only";
 import { currentMembership, db } from "@/bo/lib/db";
-import {
-  GUEST_TEMPLATES, renderGuestEmail, sampleStay, templatesFor, type EmailHost, type EmailStay, type GuestTemplateKey,
-} from "@/lib/email/guest";
+import { alertOwners } from "@/lib/alerts/owners";
+import { todayIST } from "@/lib/dates";
+import { bookingUrl } from "@/lib/email/booking-link";
+import { GUEST_TEMPLATES, renderGuestEmail, sampleStay, templatesFor, type EmailHost, type GuestTemplateKey } from "@/lib/email/guest";
 import { getEmailSender, type EmailSender } from "@/lib/email/send";
-import { appUrl } from "@/lib/email/site-url";
+import { hostFrom, hostSelect, joinPlace, stayFrom, stayPropertySelect } from "@/lib/email/stay";
 
 /** Guest emails leave from Occupi's own mailbox, so each business gets a ceiling. */
 export const DAILY_GUEST_EMAIL_LIMIT = 50;
 const SENT_ACTION = "GUEST_EMAIL_SENT";
 
-async function emailHost(): Promise<EmailHost> {
+async function business() {
   const membership = await currentMembership();
   if (!membership) throw new Error("No business is selected for this request.");
-  const org = await db.organization.findUniqueOrThrow({
-    where: { id: membership.organizationId },
-    select: { name: true, slug: true, brandColor: true, contactPhone: true, contactEmail: true, whatsapp: true },
-  });
-  return { name: org.name, color: org.brandColor, phone: org.contactPhone, whatsapp: org.whatsapp, email: org.contactEmail, siteUrl: appUrl(`/s/${org.slug}`) };
+  const org = await db.organization.findUniqueOrThrow({ where: { id: membership.organizationId }, select: hostSelect });
+  return { organizationId: membership.organizationId, host: hostFrom(org) };
 }
-
-const propertySelect = {
-  name: true, locationArea: true, city: true, state: true, addressLine: true, checkInFrom: true, checkOutBy: true, isSample: true,
-  photos: { orderBy: { position: "asc" as const }, take: 1, select: { url: true } },
-};
-
-const unique = (parts: string[]) => parts.filter((p, i) => p && !parts.slice(0, i).some((q) => q.includes(p))).join(", ");
 
 async function bookingForEmail(reservationId: string) {
   const booking = await db.reservation.findUnique({
     where: { id: reservationId },
-    include: { property: { select: propertySelect }, guest: { select: { id: true, name: true, email: true } } },
+    include: { property: { select: stayPropertySelect }, guest: { select: { id: true, name: true, email: true, phone: true } } },
   });
   if (!booking) return null;
-  const { property, guest } = booking;
-  const stay: EmailStay = {
-    guestName: guest.name,
-    propertyName: property.name,
-    place: unique([property.locationArea, property.city]),
-    address: unique([property.addressLine, property.city, property.state]),
-    photoUrl: property.photos[0] ? new URL(property.photos[0].url, appUrl("/")).toString() : "",
-    checkIn: booking.checkIn,
-    checkOut: booking.checkOut,
-    nights: booking.nights,
-    adults: booking.adults,
-    children: booking.children,
-    code: booking.code,
-    showMoney: booking.source === "DIRECT" || booking.source === "OTHER",
-    total: Number(booking.total),
-    advancePaid: Number(booking.advancePaid),
-    checkInFrom: property.checkInFrom ?? "",
-    checkOutBy: property.checkOutBy ?? "",
-  };
+  const { organizationId, host } = await business();
+  const stay = stayFrom(booking, bookingUrl(organizationId, booking.id));
   const templates = templatesFor({ status: booking.status, showMoney: stay.showMoney, advancePaid: stay.advancePaid });
-  return { booking, stay, templates, sample: property.isSample, to: guest.email?.trim() ?? "" };
+  return { booking, stay, templates, host, organizationId, sample: booking.property.isSample, to: booking.guest.email?.trim() ?? "" };
 }
 
 /** Why this booking's guest cannot be emailed, in words for the host. */
@@ -68,7 +42,7 @@ function blockedReason(found: { to: string; sample: boolean; templates: GuestTem
 export async function previewGuestEmail(reservationId: string, requested?: GuestTemplateKey) {
   const found = await bookingForEmail(reservationId);
   if (!found) return null;
-  const host = await emailHost();
+  const { host } = found;
   const template = requested && found.templates.includes(requested) ? requested : found.templates[0];
   const rendered = template ? renderGuestEmail(template, found.stay, host) : null;
   return {
@@ -91,7 +65,7 @@ export async function sendGuestEmail(
 ): Promise<SendGuestEmailResult> {
   const found = await bookingForEmail(args.reservationId);
   if (!found) return { ok: false, status: 404, error: "That booking no longer exists." };
-  const host = await emailHost();
+  const { host } = found;
   const blocked = blockedReason(found, host);
   if (blocked) return { ok: false, status: 409, error: blocked };
   if (!found.templates.includes(args.template)) return { ok: false, status: 409, error: "That email doesn't fit this booking any more. Close and open it again." };
@@ -127,15 +101,68 @@ export async function sendGuestEmail(
   return { ok: true, to: found.to, subject: email.subject };
 }
 
+export type Confirmation = { sentTo: string } | { notSent: string };
+
+const dates = (date: Date) => date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * What goes out by itself when a booking is confirmed: the confirmation to the guest (with a copy to
+ * the host) and a "booking confirmed" note to the owners. Nothing goes out for test data or a stay that
+ * is over, and a guest is never sent the confirmation twice from here. Never throws: the booking stands
+ * whatever happens to the email.
+ */
+export async function sendConfirmation(reservationId: string, user: { id: string; name: string }, sender?: EmailSender): Promise<Confirmation> {
+  try {
+    const found = await bookingForEmail(reservationId);
+    if (!found || found.booking.status !== "CONFIRMED") return { notSent: "The booking is not confirmed." };
+    if (found.sample || found.to.endsWith("@example.com")) return { notSent: "This is test data, so nothing is sent." };
+    const { booking, stay } = found;
+    if (booking.checkOut < todayIST(new Date())) return { notSent: "The stay is over, so nothing is sent." };
+    if (await db.message.count({ where: { reservationId, templateKey: "BOOKING_CONFIRMED", status: "SENT" } })) {
+      return { notSent: "The guest already has this confirmation." };
+    }
+
+    const sent = found.to ? await sendGuestEmail({ reservationId, template: "BOOKING_CONFIRMED", user }, sender) : null;
+
+    const guests = `${booking.adults} ${booking.adults === 1 ? "adult" : "adults"}${booking.children ? `, ${booking.children} ${booking.children === 1 ? "child" : "children"}` : ""}`;
+    await alertOwners(
+      found.organizationId,
+      `Booking confirmed · ${booking.code} · ${stay.propertyName}`,
+      [
+        `${booking.guest.name} booked ${stay.propertyName}.`,
+        "",
+        `Booking: ${booking.code}`,
+        `Dates: ${dates(booking.checkIn)} to ${dates(booking.checkOut)} (${booking.nights} ${booking.nights === 1 ? "night" : "nights"})`,
+        `Guests: ${guests}`,
+        ...(stay.total > 0 ? [`Total: ₹${Math.round(stay.total).toLocaleString("en-IN")}`] : []),
+        `Guest: ${booking.guest.name}`,
+        `Email: ${booking.guest.email || "-"}`,
+        `Phone: ${booking.guest.phone || "-"}`,
+      ].join("\n"),
+      sender,
+      { path: `/admin/reservations?id=${booking.id}` },
+    );
+
+    if (!sent) return { notSent: "This booking has no guest email." };
+    return sent.ok ? { sentTo: sent.to } : { notSent: sent.error };
+  } catch (error) {
+    console.error("[guest-email] confirmation failed", error instanceof Error ? error.message : "unknown error");
+    return { notSent: "The confirmation email could not be sent. Send it from the booking's Messages tab." };
+  }
+}
+
 /** Every template as this business's guests would see it, filled with a made-up stay. */
 export async function templatePreviews() {
-  const host = await emailHost();
-  const property = await db.property.findFirst({ select: propertySelect, orderBy: [{ isSample: "asc" }, { createdAt: "asc" }] });
-  const stay = sampleStay(
-    property
-      ? { name: property.name, place: unique([property.locationArea, property.city]), address: unique([property.addressLine, property.city, property.state]), checkInFrom: property.checkInFrom ?? "", checkOutBy: property.checkOutBy ?? "" }
-      : {},
-  );
+  const { host } = await business();
+  const property = await db.property.findFirst({ select: stayPropertySelect, orderBy: [{ isSample: "asc" }, { createdAt: "asc" }] });
+  const stay = {
+    ...sampleStay(
+      property
+        ? { name: property.name, place: joinPlace([property.locationArea, property.city]), address: joinPlace([property.addressLine, property.city, property.state]), checkInFrom: property.checkInFrom ?? "", checkOutBy: property.checkOutBy ?? "" }
+        : {},
+    ),
+    viewUrl: host.siteUrl,
+  };
   return {
     hasReplyAddress: Boolean(host.email),
     templates: (Object.keys(GUEST_TEMPLATES) as GuestTemplateKey[]).map((key) => {

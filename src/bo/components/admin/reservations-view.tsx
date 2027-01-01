@@ -540,7 +540,7 @@ function ReservationDetailSheet({
     setTab("details");
   }
 
-  async function call(label: string, url: string, init: RequestInit, confirmText?: string, after?: () => void) {
+  async function call(label: string, url: string, init: RequestInit, confirmText?: string, after?: (data: Record<string, unknown>) => void) {
     if (confirmText && !window.confirm(confirmText)) return;
     setPending(label);
     setError(null);
@@ -548,7 +548,7 @@ function ReservationDetailSheet({
       const res = await fetch(url, init);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "That didn't work.");
-      after?.();
+      after?.(data);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't work.");
@@ -611,8 +611,17 @@ function ReservationDetailSheet({
           icon: CalendarCheck,
           tone: "primary",
           run: () =>
-            call("confirm", `/api/admin/reservations/${r.id}/confirm`, { method: "POST" }, undefined, () =>
-              toast.success("Booking confirmed", { description: "It now counts in Finance." }),
+            call(
+              "confirm",
+              `/api/admin/reservations/${r.id}/confirm`,
+              { method: "POST" },
+              r.guest.email ? `Confirm this booking? The confirmation is emailed to ${r.guest.email}.` : undefined,
+              (data) => {
+                toast.success("Booking confirmed", { description: "It now counts in Finance." });
+                const email = data.email as { sentTo?: string; notSent?: string } | undefined;
+                if (email?.sentTo) toast.success(`Confirmation emailed to ${email.sentTo}`);
+                else if (email?.notSent) toast.warning("Confirmation not emailed", { description: email.notSent });
+              },
             ),
         },
         r.status !== "CANCELLED" && {
