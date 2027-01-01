@@ -51,7 +51,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     intro: "A home stays private as a draft until you make it live. Your first home is free for its first month.",
     steps: [
       { title: "Add the home", icon: House, body: "Open Properties and fill in the name, city, state, how many guests it sleeps and the nightly price." },
-      { title: "Add photos and details", icon: ImagePlus, body: "Press Photos and details. Paste up to 12 photo links (each starting with https), then write a tagline, one amenity per line, house rules and your cancellation policy." },
+      { title: "Add photos and details", icon: ImagePlus, body: "Open the home in Properties. On Overview, paste up to 12 photo links (each starting with https) and write a tagline. On Listing, choose amenities, house rules and your cancellation policy." },
       { title: "Set your branding", icon: Palette, body: "Open Booking site and set the business name, colour, phone, email and WhatsApp number." },
       { title: "Make it live", icon: Rocket, body: "Open the home in Properties and set its status to Live. It shows on your booking site. Your first home is free for a month. Another home is paid for first: ask from Billing." },
     ],

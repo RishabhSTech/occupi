@@ -26,7 +26,9 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  const organizations = await myOrganizations(session.userId);
+  const mine = await myOrganizations(session.userId);
+  // A paused business cannot be opened, so it is never a place to send anyone.
+  const organizations = mine.filter((o) => o.status === "ACTIVE");
   const wantsNew = another === "1";
   if (!wantsNew && !referralCode && isPlatformAdmin(user.email)) redirect("/platform");
   if (!wantsNew && organizations.length === 1) redirect(`/s/${organizations[0].slug}/admin`);
@@ -37,6 +39,17 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
       <SignOutButton className="link min-h-11" label="Use another email" />
     </p>
   );
+
+  if (!wantsNew && organizations.length === 0 && mine.length > 0) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <h1 className="text-3xl">{mine[0].name} is paused</h1>
+        <p className="text-muted-foreground">Its booking site and dashboard are closed for now. Nothing has been deleted.</p>
+        <Link href="/contact" className="btn btn-primary">Contact Occupi</Link>
+        {signedInAs}
+      </div>
+    );
+  }
 
   if (!wantsNew && organizations.length > 1) {
     return (

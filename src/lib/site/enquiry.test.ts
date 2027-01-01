@@ -65,6 +65,11 @@ describe("submitEnquiry", () => {
     ];
     for (const over of bad) expect(await submitEnquiry(a.organizationId, input({ phone: "+91 33333 44444", ...over }), { now: NOW })).toEqual({ ok: false, reason: "INVALID" });
   });
+  it("accepts a number written with brackets, and stores it without them", async () => {
+    const over = { phone: "(+91) 88888.77777", checkIn: "2027-08-01", checkOut: "2027-08-02" };
+    expect(await submitEnquiry(a.organizationId, input(over), { sender: capturingSender(), now: NOW })).toEqual({ ok: true });
+    expect(await adminDb.enquiry.count({ where: { organizationId: a.organizationId, guestPhone: "+91 8888877777" } })).toBe(1);
+  });
   it("stores the same phone, property and dates once within a day", async () => {
     const over = { phone: "+91 44444 55555", checkIn: "2027-05-01", checkOut: "2027-05-03" };
     expect(await submitEnquiry(a.organizationId, input(over), { now: NOW })).toEqual({ ok: true });

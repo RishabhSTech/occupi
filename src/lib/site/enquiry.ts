@@ -21,13 +21,14 @@ export async function submitEnquiry(
   if (String(raw.website ?? "").trim() !== "") return { ok: true }; // honeypot: say nothing, store nothing
   const now = deps.now ?? new Date();
   const name = oneLine(raw.name);
-  const phone = oneLine(raw.phone);
+  // Brackets and dots are how some phones autofill a number.
+  const phone = oneLine(raw.phone).replace(/[().]/g, "").replace(/ {2,}/g, " ").trim();
   const email = oneLine(raw.email);
   const message = String(raw.message ?? "").replace(/\u0000/g, "").trim();
   const checkIn = parseStrictISODate(raw.checkIn);
   const checkOut = parseStrictISODate(raw.checkOut);
   const guests = raw.guests;
-  if (name.length < 1 || name.length > 80 || !PHONE.test(phone) || (email && (email.length > 120 || !EMAIL.test(email))) || message.length > 1000) return { ok: false, reason: "INVALID" };
+  if (name.length < 1 || name.length > 80 || !PHONE.test(phone) || phone.replace(/\D/g, "").length < 7 || (email && (email.length > 120 || !EMAIL.test(email))) || message.length > 1000) return { ok: false, reason: "INVALID" };
   if (!checkIn || !checkOut || checkOut <= checkIn || checkIn < todayIST(now) || differenceInNights(checkIn, checkOut) > MAX_STAY_NIGHTS) return { ok: false, reason: "INVALID" };
   if (typeof guests !== "number" || !Number.isInteger(guests) || guests < 1) return { ok: false, reason: "INVALID" };
 

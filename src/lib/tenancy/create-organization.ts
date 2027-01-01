@@ -6,7 +6,7 @@ import { validateSlug } from "@/lib/tenancy/slug";
 
 export type CreateOrganizationResult =
   | { ok: true; organizationId: string; slug: string }
-  | { ok: false; reason: "SLUG_INVALID" | "SLUG_TAKEN" | "NAME_EMPTY" };
+  | { ok: false; reason: "SLUG_INVALID" | "SLUG_TAKEN" | "NAME_EMPTY" | "NAME_TOO_LONG" };
 
 /**
  * Creates a business and makes `userId` its OWNER, atomically. The id is chosen
@@ -22,6 +22,8 @@ export async function createOrganization(input: {
 }): Promise<CreateOrganizationResult> {
   const name = input.name.trim();
   if (!name) return { ok: false, reason: "NAME_EMPTY" };
+  // The same limit the branding form holds the name to, or that form could not be saved later.
+  if (name.length > 80) return { ok: false, reason: "NAME_TOO_LONG" };
 
   const checked = validateSlug(input.slug);
   if (!checked.ok) return { ok: false, reason: "SLUG_INVALID" };

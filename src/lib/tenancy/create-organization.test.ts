@@ -59,6 +59,9 @@ describe("createOrganization", () => {
     expect(await createOrganization({ userId: userA, name: "X", slug: "ab" })).toEqual({ ok: false, reason: "SLUG_INVALID" });
   });
 
+  it("refuses a name too long for the branding form", async () => {
+    expect(await createOrganization({ userId: userA, name: "x".repeat(81), slug: freshSlug("long") })).toEqual({ ok: false, reason: "NAME_TOO_LONG" });
+  });
   it("rejects a blank name", async () => {
     expect(await createOrganization({ userId: userA, name: "   ", slug: freshSlug("blank") })).toEqual({ ok: false, reason: "NAME_EMPTY" });
   });

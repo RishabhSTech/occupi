@@ -69,8 +69,15 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
           propertySlug, checkIn, checkOut, guests,
           name: form.get("name"), phone: form.get("phone"), email: form.get("email"), message: form.get("message"), website: form.get("website"),
         }),
-      });
-      if (!res.ok) throw new Error(res.status === 429 ? "Too many requests. Please try again later." : "Please check your details and try again.");
+      }).catch(() => null);
+      if (!res) throw new Error("No connection. Check your internet and send again.");
+      if (!res.ok) {
+        throw new Error(
+          res.status === 429 ? "Too many requests. Please try again later."
+            : res.status === 404 ? "This home is not taking requests right now."
+              : "Check your name, phone number and email, then send again.",
+        );
+      }
       setSent(true);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong.");
@@ -157,11 +164,12 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
           {asking && canAsk ? (
             <form onSubmit={submit} className="mt-4 space-y-2">
               <input name="name" required maxLength={80} placeholder="Your name" autoComplete="name" className={field} />
-              <input name="phone" required type="tel" maxLength={20} placeholder="Phone (WhatsApp)" autoComplete="tel" className={field} />
+              <input name="phone" required type="tel" maxLength={20} pattern="[0-9+\(\)\.\- ]{7,20}" title="At least 7 digits. Spaces, + and - are fine." placeholder="Phone (WhatsApp)" autoComplete="tel" className={field} />
               <input name="email" type="email" maxLength={120} placeholder="Email (optional)" autoComplete="email" className={field} />
               <textarea name="message" maxLength={1000} rows={3} placeholder={`Anything the host should know about your stay at ${propertyName}?`} className={field} />
               {/* Honeypot: people never see or fill this; bots do. */}
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+              <p className="text-xs text-muted-foreground">Your details are sent to the host so they can answer you.</p>
               {formError && <Alert>{formError}</Alert>}
               <Button size="lg" className="w-full" type="submit" disabled={sending}>
                 {sending && <Loader2 className="animate-spin" />}

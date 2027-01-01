@@ -53,12 +53,25 @@ export function ListingEditor({ propertyId, status, basics, photos, tagline }: {
     for (const k of NUMBERS) body[k] = Number(body[k]);
     await patch(body, "Saved.", "Could not save. Check the name, city, state and numbers.");
   }
+  async function putLive() {
+    setBusy(true);
+    const res = await fetch(`/api/properties/${propertyId}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "ACTIVE" }) }).catch(() => null);
+    setBusy(false);
+    setMessage(res?.ok ? "Your home is live. Guests can see it now." : res?.status === 402 ? "This home needs to be paid for before it can go live. See Billing." : "Could not put it live. Try again.");
+    if (res?.ok) router.refresh();
+  }
   async function takeOffSite() {
     if (!confirm("Take this home off your booking site? Guests will not see it, and you cannot add bookings until it is live again.")) return;
     await patch({ status: "DRAFT" }, "Taken off your site.", "Could not do that. Try again.");
   }
   return (
     <div className="grid items-start gap-6">
+      {status === "DRAFT" && (
+        <div className="panel flex flex-wrap items-center justify-between gap-4 p-4">
+          <p className="max-w-md"><strong>Guests cannot see this home yet.</strong> Check the price and add photos, then put it live.</p>
+          <button type="button" disabled={busy} onClick={() => void putLive()} className="btn btn-primary">{busy ? "Saving..." : "Put live"}</button>
+        </div>
+      )}
       <section className="panel p-4" aria-labelledby="photos-title">
         <h2 id="photos-title">Photos ({photos.length} of 12)</h2>
         <p className="mt-1 text-muted-foreground">The first photo is the cover. Paste links that start with https.</p>

@@ -9,6 +9,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [limit, setLimit] = useState(false);
+  const [homeId, setHomeId] = useState<string | null>(null);
 
   async function add(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,10 +19,19 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
     const res = await fetch("/api/properties", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: f.get("name"), city: f.get("city"), state: f.get("state"), basePrice: Number(f.get("basePrice")), maxGuests: 4, bedrooms: 2, bathrooms: 1, beds: 2 }),
-    });
+    }).catch(() => null);
     setBusy(false);
+    if (!res) return setError("No connection. Check your internet and try again.");
     if (res.status === 402) return setLimit(true);
-    if (!res.ok) return setError("Check the details and try again.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return setError(
+        data.error === "SLUG_INVALID" ? "Give the home a name with at least 3 English letters or numbers."
+          : data.error === "SLUG_TAKEN" ? "You already have a home with that name."
+            : "Check the name, city, state and price, then try again.",
+      );
+    }
+    setHomeId(data.property?.id ?? null);
     setStep("done");
   }
 
@@ -40,7 +50,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
         <h1 className="text-3xl">{businessName} is set up</h1>
         <p className="text-muted-foreground">Your home is saved as a draft. Add photos and set it to Live, and it appears on your booking site. Your first home is free for a month:</p>
         <p className="rounded-xl bg-mist px-4 py-2 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
-        <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos</Link>
+        <Link href={homeId ? `/admin/properties/${homeId}/listing` : "/admin/properties"} className="btn btn-primary btn-lg">Add photos</Link>
         <Link href="/admin" className="link self-center">Go to Today</Link>
       </div>
     );
