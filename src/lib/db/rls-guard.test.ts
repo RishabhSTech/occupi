@@ -23,6 +23,7 @@ const EXPECTED_TENANT_TABLES = [
   "maintenance_task",
   "membership",
   "message",
+  "price_choice",
   "pricing_rule",
   "processed_email",
   "property",
