@@ -44,7 +44,7 @@ describe("createReservation", () => {
     expect(r.status).toBe("PENDING");
     expect(r.nights).toBe(3);
     expect(Number(r.subtotal)).toBe(30_000);
-    expect(Number(r.total)).toBe(33_600);
+    expect(Number(r.total)).toBe(30_000);
     expect(r.code).toMatch(/^OC-\d{4}[0-9A-Z]{6}$/);
     expect(await nightCount(r.id)).toBe(3);
   });

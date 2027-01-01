@@ -123,7 +123,7 @@ describe("public site rendering", () => {
     const search = (checkIn: string, checkOut: string, guests = "2") => SiteHome({ searchParams: Promise.resolve({ checkIn, checkOut, guests }) });
     const priced = await html(search(day(30), day(33)));
     expect(priced).toContain("total for 3 nights");
-    expect(priced).toContain("₹10,080"); // three nights with GST
+    expect(priced).toContain("₹9,000"); // three nights, no GST without the add-on
     expect(priced).toContain(`/p/alpha-villa?checkIn=${day(30)}&amp;checkOut=${day(33)}&amp;guests=2`);
     expect(await html(search(day(30), day(33), "9"))).toContain("Sleeps up to 4");
     expect(await html(search("2020-01-01", "2020-01-04"))).not.toContain("total for");

@@ -27,7 +27,7 @@ describe("GET /api/quote", () => {
   it("prices a stay for any member", async () => {
     const res = await get(a, "OWNER_PORTAL", `propertyId=${propertyId}&checkIn=2027-01-10&checkOut=2027-01-12`);
     expect(res.status).toBe(200);
-    expect((await res.json()).quote).toMatchObject({ nightCount: 2, subtotal: 20_000, total: 22_400 });
+    expect((await res.json()).quote).toMatchObject({ nightCount: 2, subtotal: 20_000, total: 20_000 });
   });
 
   it("rejects bad dates (400) and hides other organizations' properties (404)", async () => {
