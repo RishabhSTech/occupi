@@ -12,7 +12,7 @@ import { TestLabelsButton } from "@/components/admin/test-labels-button";
 
 const STEPS = [
   { href: "/admin/properties", title: "Add your home", text: "Open Properties and fill in its name, city, how many it sleeps and the price for a night." },
-  { href: "/admin/properties", title: "Add photos and details", text: "On the home, choose Photos and details. The first photo is the one guests see first." },
+  { href: "/admin/properties", title: "Add photos and details", text: "On the home, add photo links on Overview and amenities and rules on Listing. The first photo is the one guests see first." },
   { href: "/admin/pricing", title: "Set weekend and festival prices", text: "Open Pricing. Add a weekend percentage, or a fixed price for chosen nights." },
   { href: "/admin/properties", title: "Put the home live", text: "Set its status to Live. Your first home is free for a month, then ask to pay on Billing." },
   { href: "/admin/integrations", title: "Connect Airbnb, Booking.com and Agoda", text: "Paste each site's calendar link, and give yours back to them, so a night is never sold twice." },

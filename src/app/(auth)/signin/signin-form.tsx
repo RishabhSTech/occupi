@@ -11,30 +11,49 @@ export function SignInForm({ referralCode }: { referralCode?: string }) {
   const [step, setStep] = useState<"email" | "code">("email");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
+  /** Never throws: a dropped connection reads as a failed request, so no button stays stuck. */
   async function post(url: string, body: unknown) {
-    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    return { ok: res.ok, data: await res.json().catch(() => ({})) };
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return { ok: res.ok, data: await res.json().catch(() => ({})) };
+    } catch {
+      return { ok: false, data: { error: "OFFLINE" } };
+    }
+  }
+
+  async function requestCode() {
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    const res = await post("/api/auth/otp/request", { email });
+    setBusy(false);
+    if (res.ok) {
+      setCode("");
+      setStep("code");
+    } else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : res.data.error === "INVALID_EMAIL" ? "Enter a valid email address." : res.data.error === "OFFLINE" ? "No connection. Check your internet and try again." : "We could not send the code. Try again in a few minutes.");
+    return res.ok;
   }
 
   async function sendCode(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
-    setBusy(true);
-    const res = await post("/api/auth/otp/request", { email });
-    setBusy(false);
-    if (res.ok) setStep("code");
-    else setError(res.data.error === "RATE_LIMITED" ? "Too many codes requested. Try again in an hour." : res.data.error ? "Enter a valid email address." : "We could not send the code. Try again in a few minutes.");
+    await requestCode();
+  }
+
+  async function resend() {
+    if (await requestCode()) setNotice("A new code is on its way. Only the newest one works.");
   }
 
   async function verify(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    setNotice(null);
     setBusy(true);
     const res = await post("/api/auth/otp/verify", { email, code });
     if (!res.ok) {
       setBusy(false);
-      setError(res.data.error === "EXPIRED" ? "That code has expired. Request a new one." : "That code is not right.");
+      setError(res.data.error === "EXPIRED" ? "That code has expired. Send a new one." : res.data.error === "TOO_MANY_ATTEMPTS" ? "Too many wrong tries. Send a new code." : res.data.error === "INVALID" ? "That code is not right." : res.data.error === "OFFLINE" ? "No connection. Check your internet and try again." : "We could not check the code. Try again in a few minutes.");
       return;
     }
     const slug: string | null = res.data.organizationSlug;
@@ -56,11 +75,13 @@ export function SignInForm({ referralCode }: { referralCode?: string }) {
         </form>
       ) : (
         <form onSubmit={verify} className="flex flex-col gap-4">
-          <Field id="code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} />
+          <Field id="code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
           <button type="submit" disabled={busy} className={primary}>{busy ? "Checking..." : "Continue"}</button>
-          <button type="button" className="link min-h-11 self-center" onClick={() => { setStep("email"); setCode(""); }}>Use a different email</button>
+          <button type="button" disabled={busy} className="link min-h-11 self-center" onClick={() => void resend()}>Send a new code</button>
+          <button type="button" className="link min-h-11 self-center" onClick={() => { setStep("email"); setCode(""); setError(null); setNotice(null); }}>Use a different email</button>
         </form>
       )}
+      {notice && <p role="status" className="font-medium text-primary">{notice}</p>}
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </div>
   );

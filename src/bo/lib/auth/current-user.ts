@@ -18,7 +18,8 @@ export type BackOfficeUser = {
 /** The signed-in team member of the business this request is about, or a redirect. */
 export const getCurrentAdminUser = cache(async (): Promise<{ user: BackOfficeUser }> => {
   const membership = await currentMembership();
-  if (!membership) redirect("/signin");
+  // /start sends a signed-out visitor to /signin, and everyone else to a place they can open.
+  if (!membership) redirect("/start");
   // app_user has no row-level security; the id comes from the verified session.
   const person = await appDb.user.findUniqueOrThrow({
     where: { id: membership.userId },

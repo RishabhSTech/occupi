@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Field } from "@/components/ui/field";
+import { normaliseSlug } from "@/lib/tenancy/slug";
 
 type Check = { status: "AVAILABLE" | "TAKEN" | "RESERVED" | "INVALID"; slug: string } | null;
 const MESSAGE = { AVAILABLE: null, TAKEN: "That address is taken.", RESERVED: "That address is reserved.", INVALID: "Use 3 or more letters or numbers." } as const;
@@ -20,8 +21,8 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
   useEffect(() => {
     if (!slug.trim()) return;
     const t = setTimeout(async () => {
-      const res = await fetch(`/api/organizations/slug-check?slug=${encodeURIComponent(slug)}`);
-      setCheck(res.ok ? await res.json() : null);
+      const res = await fetch(`/api/organizations/slug-check?slug=${encodeURIComponent(slug)}`).catch(() => null);
+      setCheck(res?.ok ? await res.json() : null);
     }, 350);
     return () => clearTimeout(t);
   }, [slug]);
@@ -35,19 +36,26 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
     event.preventDefault();
     setError(null);
     setBusy(true);
-    const res = await fetch("/api/organizations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, slug, referralCode }) });
+    const res = await fetch("/api/organizations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, slug, referralCode }) }).catch(() => null);
+    if (!res) {
+      setBusy(false);
+      setError("No connection. Check your internet and try again.");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401) return router.push("/signin");
     if (!res.ok) {
       setBusy(false);
-      setError(data.error === "SLUG_TAKEN" ? "That address is taken." : data.error === "NAME_EMPTY" ? "Enter your business name." : "Choose a different address (3+ letters or numbers).");
+      setError(data.error === "SLUG_TAKEN" ? "That address is taken." : data.error === "NAME_EMPTY" ? "Enter your business name." : data.error === "NAME_TOO_LONG" ? "Use 80 characters or fewer for the name." : "Choose a different address (3+ letters or numbers).");
       return;
     }
     // The response has chosen the new business for the dashboard.
     window.location.href = "/admin/welcome";
   }
 
-  const problem = check && check.slug === slug.trim().toLowerCase() ? MESSAGE[check.status] : null;
+  // What the address will really be: spaces become hyphens, other marks are dropped.
+  const address = normaliseSlug(slug);
+  const problem = check && check.slug === address ? MESSAGE[check.status] : null;
   return (
     <form onSubmit={create} className="flex flex-col gap-5">
       <div>
@@ -60,9 +68,9 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
         <h1 className="mt-5 text-3xl">Name your business</h1>
         <p className="mt-1.5 text-muted-foreground">Guests see this on your booking site.</p>
       </div>
-      <Field id="name" label="Business name" required value={name} onChange={(e) => onName(e.target.value)} placeholder="Palm Court Stays" />
-      <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={slug ? `Guests will visit ${root}/s/${slug.trim().toLowerCase()}` : "Letters, numbers and hyphens."} placeholder="palm-court" />
-      {check?.status === "AVAILABLE" && check.slug === slug.trim().toLowerCase() && <p role="status" className="-mt-3 font-semibold text-primary">That address is free.</p>}
+      <Field id="name" label="Business name" required maxLength={80} value={name} onChange={(e) => onName(e.target.value)} placeholder="Palm Court Stays" />
+      <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={address ? `Guests will visit ${root}/s/${address}` : "English letters, numbers and hyphens."} placeholder="palm-court" />
+      {check?.status === "AVAILABLE" && check.slug === address && <p role="status" className="-mt-3 font-semibold text-primary">That address is free.</p>}
       <button type="submit" disabled={busy || !name.trim() || !slug.trim() || !!problem} className="btn btn-primary btn-lg">{busy ? "Creating..." : "Create my site"}</button>
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </form>

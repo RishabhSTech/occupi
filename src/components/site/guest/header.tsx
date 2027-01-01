@@ -8,7 +8,7 @@ const NAV = [
 ];
 
 /** A pane of glass floating over the page, so it reads on a photograph and on white alike. */
-export function GuestHeader({ name, whatsapp, home }: { name: string; whatsapp: string; home: string }) {
+export function GuestHeader({ name, whatsapp, home, hasHomes }: { name: string; whatsapp: string; home: string; hasHomes: boolean }) {
   const wa = waLink(whatsapp);
   return (
     <header className="sticky top-0 z-40 p-2">
@@ -17,7 +17,7 @@ export function GuestHeader({ name, whatsapp, home }: { name: string; whatsapp: 
           {name}
         </Link>
         <nav aria-label="On this page" className="hidden gap-8 text-sm font-medium lg:flex">
-          {NAV.map((item) => (
+          {NAV.filter((item) => hasHomes || item.anchor !== "homes").map((item) => (
             <Link key={item.anchor} href={`${home}#${item.anchor}`} className="text-foreground underline-offset-8 hover:underline">
               {item.label}
             </Link>
@@ -28,9 +28,11 @@ export function GuestHeader({ name, whatsapp, home }: { name: string; whatsapp: 
             <span>WhatsApp<span className="hidden sm:inline"> the host</span></span>
           </a>
         ) : (
-          <Link href={`${home}#homes`} className="btn btn-primary shrink-0">
-            See homes
-          </Link>
+          hasHomes && (
+            <Link href={`${home}#homes`} className="btn btn-primary shrink-0">
+              See homes
+            </Link>
+          )
         )}
       </div>
     </header>

@@ -1,7 +1,9 @@
 import type { PublicBranding } from "@/lib/site/public";
 
 export const waLink = (whatsapp: string) => {
-  const digits = whatsapp.replace(/\D/g, "");
+  let digits = whatsapp.replace(/\D/g, "");
+  // wa.me needs the country code. A bare Indian mobile number (with or without its leading 0) gets 91.
+  if (!whatsapp.trim().startsWith("+") && /^0?[6-9]\d{9}$/.test(digits)) digits = `91${digits.slice(-10)}`;
   return digits ? `https://wa.me/${digits}` : null;
 };
 
