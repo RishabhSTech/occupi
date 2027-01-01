@@ -113,7 +113,7 @@ export function GuestHomeView({ branding, base, homes, offers, stay, reviews, ta
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
             <h2 id="homes-title" className="text-xl text-foreground">
               {stay
-                ? `${freeCount === 0 ? "No home is free" : `${freeCount} of ${homes.length} ${single ? "home is" : "homes are"} free`} from ${formatDateShort(stay.checkIn)} to ${formatDateShort(stay.checkOut)}`
+                ? `${freeCount === 0 ? "No home is free" : `${freeCount} of ${homes.length} ${single ? "home" : "homes"} ${freeCount === 1 ? "is" : "are"} free`} from ${formatDateShort(stay.checkIn)} to ${formatDateShort(stay.checkOut)}`
                 : single ? "Where you will stay" : "Choose your home"}
             </h2>
             {stay && (
