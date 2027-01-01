@@ -12,10 +12,12 @@ import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
 import { marketingUrl } from "@/lib/marketing/url";
 import { DisconnectButton, ExportLinks, FeedActions, FeedForm, MailboxForm } from "./forms";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 
 const when = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export default async function IntegrationsPage() {
+  const quiet = await testLabelsHidden();
   const membership = await requireMembership();
   const actor = { userId: membership.userId, organizationId: membership.organizationId, role: membership.role };
   const canEdit = can(membership.role, "property:write");
@@ -96,7 +98,7 @@ export default async function IntegrationsPage() {
             ))}
           </ul>
         )}
-        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-4">Add a home of your own first, then link its calendars. Test homes cannot be linked.</p>)}
+        {canEdit && (choices.length > 0 ? <FeedForm units={choices} /> : <p className="mt-4">{quiet ? "Add a home of your own first, then link its calendars." : "Add a home of your own first, then link its calendars. Test homes cannot be linked."}</p>)}
       </Card>
 
       {canEdit && choices.length > 0 && (

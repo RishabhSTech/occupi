@@ -100,7 +100,7 @@ export function Gallery({ images, propertyName }: { images: GalleryImage[]; prop
       <div className="mt-3 hidden lg:block">
         <Button variant="outline" size="sm" onClick={() => setLightboxIndex(0)}>
           <Expand />
-          View all {images.length} photos
+          {images.length === 1 ? "View photo" : `View all ${images.length} photos`}
         </Button>
       </div>
 

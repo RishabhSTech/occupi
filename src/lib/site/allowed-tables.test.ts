@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Public code must never reach guest, reservation, mailbox, feed or secret tables.
-const ALLOWED = new Set(["organization", "property", "unit", "inventoryNight", "pricingRule", "dailyRate", "dynamicPricing", "propertyPhoto", "enquiry"]);
+const ALLOWED = new Set(["organization", "property", "unit", "inventoryNight", "pricingRule", "dailyRate", "dynamicPricing", "propertyPhoto", "enquiry",
+  // Published reviews are shown on the property page; the query filters on status and reads no guest record.
+  "review"]);
 
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];

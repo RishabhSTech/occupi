@@ -5,6 +5,7 @@ import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { assertCanGoLive, assertWithinLimit } from "@/lib/billing/limits";
 import { validateSlug } from "@/lib/tenancy/slug";
+import { highlightRows, thingRows } from "@/lib/listing/data";
 
 const capacity = {
   maxGuests: z.number().int().min(1),
@@ -22,10 +23,21 @@ const propertyFields = {
   basePrice: z.number().min(0),
   cleaningFee: z.number().min(0),
   tagline: z.string().trim().max(120),
-  amenities: z.array(z.string().trim().min(1).max(40)).max(40),
+  amenities: z.array(z.string().trim().min(1).max(60)).max(120),
   houseRules: z.string().max(2000),
   cancellationPolicy: z.string().max(2000),
   ...capacity,
+};
+
+// What the guest page shows beyond the basics. All optional: the database fills in the blanks.
+const listingFields = {
+  unavailableAmenities: z.array(z.string().trim().min(1).max(60)).max(120),
+  highlights: highlightRows,
+  thingsToKnow: thingRows,
+  isGuestFavourite: z.boolean(),
+  checkInFrom: z.string().trim().max(20),
+  checkInTo: z.string().trim().max(20),
+  checkOutBy: z.string().trim().max(20),
 };
 
 // Defaults apply on create only; a partial update must never reset fields it does not mention.
@@ -39,8 +51,8 @@ const createSchema = z.object({
   houseRules: propertyFields.houseRules.default(""),
   cancellationPolicy: propertyFields.cancellationPolicy.default(""),
   slug: z.string().optional(),
-});
-const patchSchema = z.object(propertyFields).partial();
+}).extend(z.object(listingFields).partial().shape);
+const patchSchema = z.object({ ...propertyFields, ...listingFields }).partial();
 const unitSchema = z.object({ name: z.string().trim().min(1), ...capacity });
 
 export type CreatePropertyInput = z.input<typeof createSchema>;

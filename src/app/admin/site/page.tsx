@@ -11,11 +11,14 @@ import { formatDateShort } from "@/lib/format";
 import { siteUrlFor } from "@/lib/growth/share";
 import { listProperties } from "@/lib/property/properties";
 import { listEnquiries } from "@/lib/site/enquiry";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 import { getBranding } from "@/lib/tenancy/branding";
 import { BrandingForm } from "./branding-form";
 import { HandledButton } from "./handled-button";
+import { shownEmail } from "@/lib/onboarding/demo-email";
 
 export default async function SitePage() {
+  const quiet = await testLabelsHidden();
   const m = await requireMembership();
   const actor = { userId: m.userId, organizationId: m.organizationId, role: m.role };
   const org = await currentOrganization(m.userId, m.organizationId);
@@ -39,7 +42,7 @@ export default async function SitePage() {
                 <p>{e.propertyName}, {formatDateShort(e.checkIn)} to {formatDateShort(e.checkOut)}, {e.guests} guest{e.guests === 1 ? "" : "s"}</p>
                 <p className="text-muted-foreground">
                   <a className="link" href={`tel:${e.guestPhone}`}>{e.guestPhone}</a>
-                  {e.guestEmail && <>, {e.guestEmail}</>}
+                  {shownEmail(e.guestEmail, quiet) && <>, {e.guestEmail}</>}
                 </p>
                 {e.message && <p className="mt-2 rounded-xl bg-mist p-4 whitespace-pre-line">{e.message}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -57,7 +60,7 @@ export default async function SitePage() {
           <ul className="mt-4 divide-y divide-border">
             {properties.map((p) => (
               <li key={p.id} className="flex min-h-13 flex-wrap items-center justify-between gap-4 py-2">
-                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && !p.isSample ? "success" : "warning"}>{p.isSample ? "Test" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
+                <span className="flex items-center gap-2 font-medium">{p.name} <Badge tone={p.status === "ACTIVE" && (!p.isSample || quiet) ? "success" : "warning"}>{p.isSample && !quiet ? "Test" : p.status === "ACTIVE" ? "Live" : p.status.toLowerCase()}</Badge></span>
                 {canEdit && <Link className="link" href={`/admin/properties/${p.id}/listing`}>Edit photos and details</Link>}
               </li>
             ))}

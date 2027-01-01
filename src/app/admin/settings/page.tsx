@@ -3,6 +3,7 @@ import { ChevronRight, CircleHelp, CreditCard, Globe, Plug, Share2, UserCog } fr
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { requireAdminRole } from "@/bo/lib/auth/current-user";
 import { SETTINGS_ROLES } from "@/bo/lib/auth/roles";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ const SETTINGS = [
 
 export default async function SettingsPage() {
   const { user } = await requireAdminRole(SETTINGS_ROLES);
+  const quiet = await testLabelsHidden();
   return (
     <AdminPage>
       <PageHeader title="Settings" description="Your business and everything it is connected to." />
@@ -29,7 +31,7 @@ export default async function SettingsPage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-foreground">{s.title}</span>
-                <span className="block text-xs text-muted-foreground">{s.text}</span>
+                <span className="block text-xs text-muted-foreground">{quiet && s.href === "/admin/help" ? "Step by step, from your first home." : s.text}</span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
             </Link>

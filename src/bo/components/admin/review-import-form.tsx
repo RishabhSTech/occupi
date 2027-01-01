@@ -124,7 +124,7 @@ export function ReviewImportForm({
         <DialogHeader className="border-b border-border px-6 pt-6 pb-4">
           <DialogTitle className="font-heading text-xl">Add a review</DialogTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            Copy in what a guest wrote. Only your team sees it.
+            Copy in what a guest wrote. Published reviews show on the home&apos;s page.
           </p>
         </DialogHeader>
 

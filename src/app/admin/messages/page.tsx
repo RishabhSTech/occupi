@@ -10,11 +10,14 @@ import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
 import { OFFICE_ROLES } from "@/bo/lib/auth/roles";
 import { db } from "@/bo/lib/db";
 import { formatDateLong, formatDateRange } from "@/bo/lib/format";
+import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
+import { shownEmail } from "@/lib/onboarding/demo-email";
 
 export const dynamic = "force-dynamic";
 
 export default async function MessagesPage() {
   await requirePortfolioAccess(OFFICE_ROLES);
+  const quiet = await testLabelsHidden();
   const [requests, emails, messages] = await Promise.all([
     db.enquiry.findMany({ include: { property: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 80 }),
     db.processedEmail.findMany({ include: { reservation: { select: { id: true, code: true } } }, orderBy: { receivedAt: "desc" }, take: 80 }),
@@ -51,7 +54,7 @@ export default async function MessagesPage() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         <a href={`tel:${r.guestPhone}`} className="underline">{r.guestPhone}</a>
-                        {r.guestEmail && ` · ${r.guestEmail}`}
+                        {shownEmail(r.guestEmail, quiet) && ` · ${r.guestEmail}`}
                       </p>
                     </div>
                     <Badge className={r.status === "NEW" ? "border-chart-4/25 bg-chart-4/10 text-chart-4" : "border-border bg-muted text-muted-foreground"}>
