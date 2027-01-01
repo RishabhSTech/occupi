@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Switch } from "@/bo/components/ui/switch";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/bo/components/ui/button";
@@ -146,6 +147,7 @@ function BookingFields({
   );
   const [advance, setAdvance] = useState(booking?.advancePaid ? String(booking.advancePaid) : "");
   const [notes, setNotes] = useState("");
+  const [notifyChoice, setNotifyChoice] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const property = properties.find((p) => p.id === propertyId);
@@ -154,6 +156,10 @@ function BookingFields({
   const gross = parseAmount(amount) || 0;
   const deductions =
     (parseAmount(platformFee) || 0) + (parseAmount(hostTax) || 0) + (parseAmount(otherCharges) || 0);
+
+  // Past stays are usually records being filled in, so those guests are not emailed unless asked.
+  const notifyGuest = notifyChoice ?? checkIn >= todayISO();
+  const canNotify = !booking && status === "CONFIRMED" && email.trim().length > 0;
 
   const nightsLabel = useMemo(() => {
     if (nights <= 0) return "Check-out must be after check-in";
@@ -204,7 +210,7 @@ function BookingFields({
           advancePaid,
           ...(booking
             ? {}
-            : { status, internalNotes: notes, notifyGuest: false }),
+            : { status, internalNotes: notes, notifyGuest: canNotify && notifyGuest }),
         }),
       });
       const data = await res.json();
@@ -216,6 +222,8 @@ function BookingFields({
         toast.success(`Booking ${data.code} added`, {
           action: { label: "Open", onClick: () => router.push(`/admin/reservations?id=${id}`) },
         });
+        if (data.email?.sentTo) toast.success(`Confirmation emailed to ${data.email.sentTo}`);
+        else if (data.email?.notSent) toast.warning("Confirmation not emailed", { description: data.email.notSent });
       }
       router.refresh();
       onSaved(id);
@@ -380,6 +388,15 @@ function BookingFields({
               className="text-base lg:text-sm"
             />
           </Field>
+          {canNotify && (
+            <label className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card px-4 py-2">
+              <span>
+                <span className="block text-sm font-medium text-foreground">Email confirmation to guest</span>
+                <span className="block text-xs text-muted-foreground">Sent when you save, with a copy to you.</span>
+              </span>
+              <Switch checked={notifyGuest} onCheckedChange={(value) => setNotifyChoice(Boolean(value))} />
+            </label>
+          )}
         </FormSection>
       )}
 

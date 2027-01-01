@@ -5,6 +5,7 @@ import { guardApi, inScope, outOfScope } from "@/bo/lib/auth/guards";
 import { BOOKING_WRITE_ROLES } from "@/bo/lib/auth/roles";
 import { GuestConflictError, InventoryConflictError } from "@/bo/lib/booking/create-reservation";
 import { addManualBooking } from "@/bo/lib/booking/manual-booking";
+import { sendConfirmation } from "@/bo/lib/notifications/guest-email";
 
 const schema = z.object({
   propertyId: z.string().min(1),
@@ -24,7 +25,7 @@ const schema = z.object({
   otherCharges: z.number().nonnegative().default(0),
   advancePaid: z.number().nonnegative().default(0),
   internalNotes: z.string().max(2000).optional(),
-  notifyGuest: z.boolean().default(true),
+  notifyGuest: z.boolean().default(false),
 });
 
 export async function POST(request: Request) {
@@ -89,7 +90,8 @@ export async function POST(request: Request) {
       { userId: user.id, userName: user.name },
     );
 
-    return NextResponse.json({ id: result.id, code: result.code });
+    const email = data.status === "CONFIRMED" && data.notifyGuest ? await sendConfirmation(result.id, user) : null;
+    return NextResponse.json({ id: result.id, code: result.code, email });
   } catch (error) {
     if (error instanceof InventoryConflictError) {
       return NextResponse.json({ error: "Those dates are already booked for this unit." }, { status: 409 });

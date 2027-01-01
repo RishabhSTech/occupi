@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bookingToken, readBookingToken } from "./booking-link";
 import { GUEST_TEMPLATES, renderGuestEmail, sampleStay, templatesFor, type EmailHost, type GuestTemplateKey } from "./guest";
 import { renderEmail, textOn } from "./layout";
 import { alertEmail, signInCodeEmail } from "./platform";
@@ -68,5 +69,25 @@ describe("shell", () => {
   it("reads the address out of a configured sender", () => {
     expect(senderAddress("Occupi <no-reply@occupi.test>")).toBe("no-reply@occupi.test");
     expect(senderAddress("no-reply@occupi.test")).toBe("no-reply@occupi.test");
+  });
+});
+
+describe("booking confirmation", () => {
+  it("has everything on the booking and a way to view it", () => {
+    const stay = { ...sampleStay({ name: "Lake House", address: "12 Lake Road" }), children: 1, viewUrl: "https://occupi.test/b/abc.def" };
+    const email = renderGuestEmail("BOOKING_CONFIRMED", stay, host);
+    for (const fact of ["SAMPLE-1234", "Lake House", "2 nights", "2 adults, 1 child", "Booked by: Sample Guest", "Payment: ₹12,000", "₹8,000 to pay", "From 2:00 pm on", "Checkout by 11:00 am", "12 Lake Road", "View my booking: https://occupi.test/b/abc.def"]) {
+      expect(email.text).toContain(fact);
+    }
+    expect(email.html).toContain("https://occupi.test/b/abc.def");
+  });
+
+  it("signs the guest's link so it cannot be changed", () => {
+    process.env.AUTH_SECRET ||= "test-secret-test-secret-test-secret";
+    const token = bookingToken("org1", "res1");
+    expect(readBookingToken(token)).toEqual({ organizationId: "org1", reservationId: "res1" });
+    const [, signature] = token.split(".");
+    expect(readBookingToken(`${Buffer.from("org1:res2").toString("base64url")}.${signature}`)).toBeNull();
+    expect(readBookingToken("nonsense")).toBeNull();
   });
 });

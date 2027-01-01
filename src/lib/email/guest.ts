@@ -44,6 +44,8 @@ export type EmailStay = {
   advancePaid: number;
   checkInFrom: string;
   checkOutBy: string;
+  /** The guest's own page for this booking. Empty for none. */
+  viewUrl: string;
 };
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -95,6 +97,7 @@ function parts(key: GuestTemplateKey, s: EmailStay, host: EmailHost): Parts {
     ? [{ label: "Total", value: money(s.total), sub: s.advancePaid > 0 ? (balance > 0 ? `${money(s.advancePaid)} received, ${money(balance)} to pay` : "Paid in full") : undefined }]
     : [];
   const call = host.phone || host.whatsapp;
+  const view = s.viewUrl ? { label: "View my booking", url: s.viewUrl } : undefined;
 
   switch (key) {
     case "BOOKING_REQUESTED":
@@ -104,6 +107,7 @@ function parts(key: GuestTemplateKey, s: EmailStay, host: EmailHost): Parts {
         headline: "We've got your request.",
         subhead: `Thanks, ${first}. We'll get in touch to confirm your stay.`,
         cells: [dates, guests, ...total, arrive],
+        button: s.viewUrl ? { label: "View my request", url: s.viewUrl } : undefined,
         note: s.showMoney && s.advancePaid === 0 ? "Your booking is not confirmed yet. We'll share payment details when we confirm your dates." : "Your booking is not confirmed yet. We'll write to you when it is.",
         property: true,
       };
@@ -113,7 +117,15 @@ function parts(key: GuestTemplateKey, s: EmailStay, host: EmailHost): Parts {
         icon: "&#10003;",
         headline: "Your stay is confirmed.",
         subhead: `Thanks, ${first}. Here are the details.`,
-        cells: [dates, guests, ...total, { ...arrive, sub: s.checkOutBy ? `Checkout by ${s.checkOutBy}` : arrive.sub }, ...address],
+        cells: [
+          dates,
+          guests,
+          { label: "Booked by", value: s.guestName },
+          ...total.map((cell) => ({ ...cell, label: "Payment" })),
+          { label: "Check-in", value: s.checkInFrom ? `From ${s.checkInFrom} on ${day(s.checkIn)}` : day(s.checkIn), sub: s.checkOutBy ? `Checkout by ${s.checkOutBy}` : undefined },
+          ...address,
+        ],
+        button: view,
         note: "If you need anything before then, just reply to this email.",
         photo: true,
         property: true,
@@ -135,6 +147,7 @@ function parts(key: GuestTemplateKey, s: EmailStay, host: EmailHost): Parts {
         headline: "Your stay is coming up.",
         subhead: `Hi ${first}, here's what you need before you travel.`,
         cells: [arrive, dates, ...address],
+        button: view,
         note: "Arriving early or late? Reply and tell us roughly when.",
         property: true,
       };
@@ -145,6 +158,7 @@ function parts(key: GuestTemplateKey, s: EmailStay, host: EmailHost): Parts {
         headline: "Ready for your arrival.",
         subhead: `Welcome, ${first}. We're expecting you on ${day(s.checkIn)}.`,
         cells: [arrive, ...address],
+        button: view,
         note: call ? `Call or message us on ${call} if you need help finding the place.` : "Reply to this email if you need help finding the place.",
         property: true,
       };
@@ -248,5 +262,6 @@ export function sampleStay(property: { name?: string; place?: string; address?: 
     advancePaid: 4000,
     checkInFrom: property.checkInFrom ?? "2:00 pm",
     checkOutBy: property.checkOutBy ?? "11:00 am",
+    viewUrl: "",
   };
 }

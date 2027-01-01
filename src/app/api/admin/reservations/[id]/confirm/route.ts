@@ -3,13 +3,13 @@ import { db } from "@/bo/lib/db";
 import { guardApi, inScope, outOfScope } from "@/bo/lib/auth/guards";
 import { BOOKING_WRITE_ROLES } from "@/bo/lib/auth/roles";
 import { confirmReservation } from "@/bo/lib/booking/create-reservation";
+import { sendConfirmation } from "@/bo/lib/notifications/guest-email";
 
 /**
  * There's no payment gateway wired up right now - bookings come in as
  * requests (PENDING) and someone on the team has to actually reach the
  * guest and arrange payment before a stay is confirmed. This is that step:
- * it flips the reservation to CONFIRMED and posts its revenue. No email goes
- * out on its own; the host sends the confirmation from the booking's Messages tab.
+ * it flips the reservation to CONFIRMED and emails the guest their confirmation.
  */
 export async function POST(
   _request: Request,
@@ -52,5 +52,6 @@ export async function POST(
     },
   });
 
-  return NextResponse.json({ status: "CONFIRMED" });
+  const email = await sendConfirmation(reservation.id, user);
+  return NextResponse.json({ status: "CONFIRMED", email });
 }
