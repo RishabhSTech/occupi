@@ -116,6 +116,9 @@ describe("public site rendering", () => {
   });
   it("answers chosen dates with the price for the stay, and ignores dates that have passed", async () => {
     currentSlug = a.slug;
+    // A home is only free if it has a unit to book, as every home made in the app does.
+    const villa = await adminDb.property.findFirstOrThrow({ where: { organizationId: a.organizationId, slug: "alpha-villa" } });
+    await adminDb.unit.create({ data: { organizationId: a.organizationId, propertyId: villa.id, name: "Entire home" } });
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
     const search = (checkIn: string, checkOut: string, guests = "2") => SiteHome({ searchParams: Promise.resolve({ checkIn, checkOut, guests }) });
     const priced = await html(search(day(30), day(33)));
