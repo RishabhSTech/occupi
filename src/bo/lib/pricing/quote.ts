@@ -13,6 +13,6 @@ export async function loadDynamicContext(propertyId: string, from: Date, to: Dat
   return db.$transaction((tx) => contextFor(tx, membership.organizationId, propertyId, from, to));
 }
 
-export async function quoteProperty(property: { id: string }, checkIn: Date, checkOut: Date, opts: { taxRate?: number; cleaningFee?: number } = {}) {
+export async function quoteProperty(property: { id: string }, checkIn: Date, checkOut: Date, opts: { cleaningFee?: number } = {}) {
   return db.$transaction((tx) => quoteStay(tx, property.id, checkIn, checkOut, opts));
 }

@@ -28,6 +28,7 @@ const QUESTIONS: Question[] = [
   ["Is the first month really free?", "Yes, for your first property, counted from the day it goes live. It is one free month per host. A second property is paid for from the start, and removing a property and adding it again does not restart the month."],
   ["What happens when the free month ends?", "Ask to pay from your billing page. Nothing is charged by itself. With no payment 7 days after the month ends, the property is hidden from your public site until you pay."],
   ["Is GST included?", `No. 18% GST is added: ${rupees(PRO_PRICE_PAISE)} comes to ${rupees(withGst(PRO_PRICE_PAISE))}, and the founding ${rupees(FOUNDING_PRICE_PAISE)} comes to ${rupees(withGst(FOUNDING_PRICE_PAISE))}, for each live property a month. Every payment comes with a GST invoice.`],
+  ["Do I need GST to use Occupi?", "No. No GST is added to your guest prices. If your business is registered for GST, ask for the GST add-on from your billing page: it adds GST to your prices and makes GST invoices for your guests."],
   ["What is the founding price?", `The first 100 hosts get 50% off: ${rupees(FOUNDING_PRICE_PAISE)} plus GST for each live property a month, locked for as long as they stay.`],
   ["What counts as a live property?", "One that is showing on your booking site. Drafts and archived properties cost nothing."],
   ["How do I pay?", "Ask from your billing page. Our team confirms your payment and you get a GST invoice. There is no online checkout yet."],

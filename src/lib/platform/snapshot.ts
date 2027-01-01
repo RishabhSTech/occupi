@@ -6,7 +6,7 @@ import { assertPlatformAdmin } from "./guard";
 import type { Business, PlanState, Snapshot, SystemCheck } from "./types";
 
 /** The only audit entries the panel reads. Host entries can name guests, so they are never loaded. */
-export const PLATFORM_ACTIONS = ["upgrade.requested", "free_month.started", "payment.recorded", "plan.set", "founding.set", "status.set", "referral.granted"];
+export const PLATFORM_ACTIONS = ["upgrade.requested", "free_month.started", "payment.recorded", "plan.set", "founding.set", "gst.set", "status.set", "referral.granted"];
 
 export function planState(sub: SubscriptionRow | null, now: Date): PlanState {
   const e = entitlementsFrom(sub, now);
@@ -81,7 +81,7 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
     // A request is answered by any payment or grant made after it.
     const history = logsOf.get(o.id) ?? [];
     const asked = history.find((l) => l.action === "upgrade.requested");
-    const answered = asked && history.some((l) => (l.action === "payment.recorded" || l.action === "plan.set") && l.createdAt > asked.createdAt);
+    const answered = asked && history.some((l) => (l.action === "payment.recorded" || l.action === "plan.set" || (l.action === "gst.set" && String(detailOf(asked.detail).note ?? "").startsWith("GST add-on"))) && l.createdAt > asked.createdAt);
     const live = own.filter((h) => h.status === "ACTIVE").length;
     return {
       id: o.id,
@@ -93,6 +93,7 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
       ownerEmail: owner?.email ?? "",
       phone: o.contactPhone || o.whatsapp,
       founding: sub?.founding ?? false,
+      gstAddon: sub?.gstAddon ?? false,
       plan: planState(sub, now),
       paidUntil: sub?.currentPeriodEnd?.toISOString() ?? null,
       paidProperties: entitlementsFrom(sub, now).limits.properties,

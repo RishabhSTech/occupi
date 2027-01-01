@@ -35,6 +35,8 @@ model Organization {
   whatsapp     String @default("")
   gstin        String @default("")
   billingState String @default("") @map("billing_state")
+  legalName    String @default("") @map("legal_name")
+  gstAddress   String @default("") @map("gst_address")
   referralCode String @unique @default(dbgenerated("upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8))")) @map("referral_code")
   referredById String? @map("referred_by_id")
 
@@ -63,6 +65,7 @@ model Organization {
   subscription      Subscription?
   billingEvents     BillingEvent[]
   invoices          Invoice[]
+  guestInvoices     GuestInvoice[]
   auditLogs         AuditLog[]
   mailbox           MailboxConnection?
   processedEmails   ProcessedEmail[]
@@ -615,6 +618,7 @@ model Subscription {
   /// How many properties may be live at once.
   paidProperties         Int                @default(0) @map("paid_properties")
   founding               Boolean            @default(false)
+  gstAddon               Boolean            @default(false) @map("gst_addon")
   /// Set once, when the first property goes live free. Never cleared, so the month cannot restart.
   freeMonthEndsAt        DateTime?          @map("free_month_ends_at")
   canceledAt             DateTime?          @map("canceled_at")
@@ -1063,4 +1067,22 @@ model RecurringExpense {
 
   @@unique([organizationId, id])
   @@map("recurring_expense")
+}
+
+/// A host's GST invoice to a guest. `data` is the invoice as issued and is never edited.
+model GuestInvoice {
+  id             String   @id @default(cuid())
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  reservationId  String   @map("reservation_id")
+  number         String
+  financialYear  String   @map("financial_year")
+  sequence       Int
+  data           Json
+  issuedAt       DateTime @map("issued_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, reservationId])
+  @@unique([organizationId, financialYear, sequence])
+  @@map("guest_invoice")
 }

@@ -142,6 +142,14 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
               done="Saved"
               sample={sample}
             />
+            <ConfirmAction
+              label={b.gstAddon ? "Switch off GST add-on" : "Switch on GST add-on"}
+              title={b.gstAddon ? `Switch off GST for ${b.name}?` : `Switch on GST for ${b.name}?`}
+              text={b.gstAddon ? "No GST is added to new prices. Invoices already made stay." : "Switch it on once they have paid for it. They then add their GSTIN under Settings, GST."}
+              request={{ path, method: "PATCH", body: { gstAddon: !b.gstAddon } }}
+              done="Saved"
+              sample={sample}
+            />
             {!paidNow && <ConfirmAction
               label="Give free access"
               title={`Give ${b.name} free access?`}

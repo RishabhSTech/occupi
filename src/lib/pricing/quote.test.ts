@@ -52,9 +52,23 @@ describe("quoteForActor", () => {
     const q = await quoteForActor(a.actor("STAFF"), p, d("2027-01-01"), d("2027-01-04")); // Fri, Sat, Sun
     expect(q.nights.map((n) => n.price)).toEqual([11_000, 7_000, 10_000]);
     expect(q.subtotal).toBe(28_000);
-    expect(q.taxes).toBe(3_360);
+    expect(q.taxes).toBe(0);
     await clearDailyRate(owner(), p, d("2027-01-02"));
     expect((await quoteForActor(owner(), p, d("2027-01-01"), d("2027-01-04"))).subtotal).toBe(32_000);
+  });
+
+  it("adds GST only with the add-on and a GSTIN, at the rate for each night", async () => {
+    const org = await makeOrg();
+    const p = await newProperty(org, "GST Home");
+    const quote = () => quoteForActor(org.actor("OWNER"), p, d("2027-01-04"), d("2027-01-06"));
+    await adminDb.organization.update({ where: { id: org.organizationId }, data: { gstin: "23ABCDE1234F1Z5" } });
+    expect((await quote()).taxes).toBe(0);
+    await adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { gstAddon: true } });
+    expect(await quote()).toMatchObject({ subtotal: 20_000, taxes: 3_600, total: 23_600 }); // Rs 10,000 a night: 18%
+    await adminDb.property.update({ where: { id: p }, data: { basePrice: 7_500 } });
+    expect((await quote()).taxes).toBe(750); // up to Rs 7,500 a night: 5%
+    await adminDb.organization.update({ where: { id: org.organizationId }, data: { gstin: "" } });
+    expect((await quote()).taxes).toBe(0);
   });
 
   it("stops applying a deleted rule", async () => {

@@ -5,7 +5,7 @@ import { Panel } from "@/bo/components/admin/panel";
 import { day, describeActivity, istDay } from "@/lib/platform/insights";
 import type { Activity, Snapshot } from "@/lib/platform/types";
 
-const ICONS: Record<string, typeof Ban> = { "payment.recorded": IndianRupee, "plan.set": KeyRound, "founding.set": Star, "status.set": Ban, "referral.granted": Gift, "free_month.started": Gift, "upgrade.requested": MessageCircle };
+const ICONS: Record<string, typeof Ban> = { "payment.recorded": IndianRupee, "plan.set": KeyRound, "founding.set": Star, "gst.set": IndianRupee, "status.set": Ban, "referral.granted": Gift, "free_month.started": Gift, "upgrade.requested": MessageCircle };
 
 export function ActivityView({ data }: { data: Snapshot }) {
   const days = new Map<string, Activity[]>();

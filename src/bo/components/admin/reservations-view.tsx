@@ -19,6 +19,7 @@ import { DateRangeFilter } from "@/bo/components/admin/date-range-filter";
 import { useNavigate } from "@/bo/components/admin/navigation-progress";
 import { useQuickAdd } from "@/bo/components/admin/quick-add";
 import { GuestEmail } from "@/bo/components/admin/guest-email";
+import { GuestInvoice } from "@/bo/components/admin/guest-invoice";
 import type { BookingRecord } from "@/bo/components/admin/booking-sheet";
 import {
   SOURCE_LABELS, STATUS_LABELS, sourceBadgeClass, statusBadgeClass,
@@ -845,7 +846,7 @@ function ReservationDetailSheet({
             <Row label="Subtotal" value={formatINR(r.subtotal)} />
             {r.discount > 0 && <Row label="Discount" value={`− ${formatINR(r.discount)}`} />}
             <Row label="Cleaning fee" value={formatINR(r.cleaningFee)} />
-            <Row label="Taxes" value={formatINR(r.taxes)} />
+            {r.taxes > 0 && <Row label="Taxes" value={formatINR(r.taxes)} />}
             <Row label="Total" value={formatINR(r.total)} strong />
             <Row label="Platform fee" value={`− ${formatINR(r.platformFee)}`} />
             <Row label="Host tax" value={`− ${formatINR(r.hostTax)}`} />
@@ -859,6 +860,8 @@ function ReservationDetailSheet({
               <Row label="To collect at check-in" value={formatINR(Math.max(0, r.total - r.advancePaid))} strong />
             </Section>
           )}
+
+          {canWrite && <GuestInvoice key={r.id} reservationId={r.id} />}
 
         </TabsContent>
 

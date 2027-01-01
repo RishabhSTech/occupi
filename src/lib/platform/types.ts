@@ -14,6 +14,7 @@ export type Business = {
   ownerEmail: string;
   phone: string;
   founding: boolean;
+  gstAddon: boolean;
   plan: PlanState;
   paidUntil: string | null;
   paidProperties: number;

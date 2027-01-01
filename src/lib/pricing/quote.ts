@@ -1,6 +1,7 @@
 import "server-only";
 import type { DynamicPricing, Prisma } from "@prisma/client";
 import { assertCan, NotFoundError, type Actor } from "@/lib/auth/permissions";
+import { gstChargedTx } from "@/lib/billing/gst-addon";
 import { addDays, differenceInNights, MAX_STAY_NIGHTS, toISODate } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 import {
@@ -101,14 +102,15 @@ export async function quoteStay(
   propertyId: string,
   checkIn: Date,
   checkOut: Date,
-  opts: { taxRate?: number; cleaningFee?: number } = {},
+  opts: { cleaningFee?: number } = {},
 ): Promise<Quote> {
   if (differenceInNights(checkIn, checkOut) > MAX_STAY_NIGHTS) {
     throw new Error(`A stay can be at most ${MAX_STAY_NIGHTS} nights.`);
   }
   const property = await tx.property.findUnique({ where: { id: propertyId } });
   if (!property) throw new NotFoundError("Property");
-  const [rules, overrides, dynamic] = await Promise.all([
+  const [gst, rules, overrides, dynamic] = await Promise.all([
+    gstChargedTx(tx, property.organizationId),
     tx.pricingRule.findMany({ where: { propertyId, isActive: true } }),
     tx.dailyRate.findMany({ where: { propertyId, date: { gte: checkIn, lt: checkOut } } }),
     loadDynamicContext(tx, property.organizationId, propertyId, checkIn, checkOut),
@@ -132,7 +134,7 @@ export async function quoteStay(
     rules: ruleInputs,
     dailyRateOverrides: Object.fromEntries(overrides.map((o) => [toISODate(o.date), Number(o.price)])),
     dynamic,
-    taxRate: opts.taxRate,
+    gst,
   });
 }
 

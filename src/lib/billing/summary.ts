@@ -46,7 +46,7 @@ export async function requestUpgrade(actor: Actor, note: string, sender: EmailSe
     return tx.organization.findUniqueOrThrow({ where: { id: actor.organizationId }, select: { name: true, slug: true } });
   });
   const admins = (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const email = teamEmail({ title: `Payment request: ${org.name}`, body: `${org.name} (${org.slug}) asked to pay for live properties.\n\n${message || "(no note)"}` });
+  const email = teamEmail({ title: `Payment request: ${org.name}`, body: `${org.name} (${org.slug}) asked to pay.\n\n${message || "(no note)"}` });
   for (const to of admins) {
     try {
       await sender.send(to, email.subject, email.text, { html: email.html });

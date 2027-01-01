@@ -80,3 +80,13 @@ export async function setFounding(adminEmail: string, organizationId: string, fo
     await tx.auditLog.create({ data: { organizationId, actor, action: "founding.set", detail: { founding } } });
   });
 }
+
+/** The GST add-on, switched on once it is paid for. Switching it off stops GST on new prices; issued invoices stay. */
+export async function setGstAddon(adminEmail: string, organizationId: string, on: boolean): Promise<void> {
+  const actor = assertPlatformAdmin(adminEmail);
+  await adminDb.$transaction(async (tx) => {
+    if (!(await tx.organization.findUnique({ where: { id: organizationId }, select: { id: true } }))) throw new NotFoundError("Organization");
+    await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, plan: "FREE", status: "ACTIVE", gstAddon: on }, update: { gstAddon: on } });
+    await tx.auditLog.create({ data: { organizationId, actor, action: "gst.set", detail: { on } } });
+  });
+}

@@ -165,6 +165,8 @@ export function describeActivity(a: Activity): string {
       return d.plan === "FREE" ? "Paid time ended" : "Free access given";
     case "founding.set":
       return d.founding ? "Marked as a founding host" : "Removed from founding hosts";
+    case "gst.set":
+      return d.on ? "GST add-on switched on" : "GST add-on switched off";
     case "status.set":
       return d.to === "SUSPENDED" ? `Suspended${text(d.reason) ? `: ${text(d.reason)}` : ""}` : "Reinstated";
     case "referral.granted":

@@ -1,4 +1,5 @@
 import { addDays, eachNight, isWeekendNight, parseISODate, toISODate, todayUTC } from "@/lib/dates";
+import { gstOnNights } from "./gst";
 
 export type PricingRuleInput = {
   name: string;
@@ -29,7 +30,8 @@ export type QuoteInput = {
   dailyRateOverrides?: Record<string, number>;
   /** Automatic demand/gap adjustments, applied after rules. */
   dynamic?: DynamicPricingContext | null;
-  taxRate?: number;
+  /** True only for a host with the GST add-on. Left out, no tax is added. */
+  gst?: boolean;
   /** Injectable "today" so tests are deterministic. */
   today?: Date;
 };
@@ -73,7 +75,6 @@ export type Quote = {
   total: number;
 };
 
-const GST_RATE = 0.12;
 const DAY_MS = 86_400_000;
 
 /**
@@ -213,7 +214,7 @@ export function buildQuote({
   rules,
   dailyRateOverrides = {},
   dynamic = null,
-  taxRate = GST_RATE,
+  gst = false,
   today = todayUTC(),
 }: QuoteInput): Quote {
   const nightDates = eachNight(checkIn, checkOut);
@@ -266,7 +267,7 @@ export function buildQuote({
   );
   const discount = Math.max(0, undiscounted - grossSubtotal);
 
-  const taxes = Math.round((grossSubtotal + cleaningFee) * taxRate);
+  const taxes = gst ? gstOnNights(nights.map((n) => n.price), cleaningFee) : 0;
   const total = grossSubtotal + cleaningFee + taxes;
 
   return {

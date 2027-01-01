@@ -15,6 +15,7 @@ const EXPECTED_TENANT_TABLES = [
   "enquiry",
   "export_token",
   "guest",
+  "guest_invoice",
   "inventory_night",
   "invoice",
   "ledger_entry",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, CircleHelp, CreditCard, Globe, Plug, Share2, UserCog } from "lucide-react";
+import { ChevronRight, CircleHelp, CreditCard, Globe, Plug, ReceiptText, Share2, UserCog } from "lucide-react";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { requireAdminRole } from "@/bo/lib/auth/current-user";
 import { SETTINGS_ROLES } from "@/bo/lib/auth/roles";
@@ -8,7 +8,8 @@ import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 export const dynamic = "force-dynamic";
 
 const SETTINGS = [
-  { href: "/admin/site", icon: Globe, title: "Business and website", text: "Name, colour, phone, WhatsApp, GSTIN and guest requests." },
+  { href: "/admin/site", icon: Globe, title: "Business and website", text: "Name, colour, phone, WhatsApp and guest requests." },
+  { href: "/admin/gst", icon: ReceiptText, title: "GST (add-on)", text: "GST on your prices and GST invoices for guests.", ownerOnly: true },
   { href: "/admin/integrations", icon: Plug, title: "Booking sites and inbox", text: "Calendar links for Airbnb and others, and the mailbox that receives booking emails." },
   { href: "/admin/users", icon: UserCog, title: "Team", text: "Who can sign in, and what they can do.", ownerOnly: true },
   { href: "/admin/share", icon: Share2, title: "Share your website", text: "Your booking link and QR code." },

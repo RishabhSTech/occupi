@@ -19,6 +19,7 @@ export function PlanBadges({ b }: { b: Business }) {
       {b.suspended && <Badge tone="danger">Suspended</Badge>}
       <Badge tone={PLAN[b.plan].tone} className="normal-case">{PLAN[b.plan].label}</Badge>
       {b.founding && <Badge tone="warning">Founding</Badge>}
+      {b.gstAddon && <Badge tone="info">GST add-on</Badge>}
     </span>
   );
 }

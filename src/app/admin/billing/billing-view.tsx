@@ -68,6 +68,13 @@ export function BillingView({ s, canUpgrade }: { s: BillingSummary; canUpgrade: 
           <UpgradeRequestForm />
         </Card>
       )}
+      {canUpgrade && (
+        <Card>
+          <CardTitle>GST add-on</CardTitle>
+          <p className="mt-1 text-muted-foreground">Only for businesses registered for GST: GST on your prices and GST invoices for your guests.</p>
+          <Link className="link" href="/admin/gst">See the GST add-on</Link>
+        </Card>
+      )}
       <Card>
         <CardTitle>Invoices</CardTitle>
         {s.invoices.length === 0 ? <p className="mt-2 text-muted-foreground">No invoices yet.</p> : (

@@ -86,7 +86,7 @@ export function BookingForm({ properties, defaults = {} }: { properties: { id: s
         <dl role="status" className="rounded-xl bg-mist p-4 sm:col-span-2">
           <div className="flex justify-between"><dt>{quote.nightCount} {quote.nightCount === 1 ? "night" : "nights"}</dt><dd className="tabular-nums">{formatINR(quote.subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Cleaning fee</dt><dd className="tabular-nums">{formatINR(quote.cleaningFee)}</dd></div>
-          <div className="flex justify-between"><dt>Tax</dt><dd className="tabular-nums">{formatINR(quote.taxes)}</dd></div>
+          {quote.taxes > 0 && <div className="flex justify-between"><dt>GST</dt><dd className="tabular-nums">{formatINR(quote.taxes)}</dd></div>}
           <div className="mt-2 flex justify-between border-t border-border pt-2 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatINR(quote.total)}</dd></div>
         </dl>
       )}

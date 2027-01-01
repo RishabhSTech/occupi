@@ -71,6 +71,7 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
       ownerEmail: `${s.owner.toLowerCase()}@example.com`,
       phone: `+91 00000 ${String(10000 + i)}`,
       founding,
+      gstAddon: i % 3 === 0,
       plan: s.plan,
       paidUntil: s.until === undefined ? null : new Date(now.getTime() + s.until * DAY).toISOString(),
       paidProperties: s.plan === "NOT_PAYING" || s.plan === "LAPSED" ? 0 : Math.max(1, s.live),
