@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { withTenant } from "@/lib/db/tenant";
-import { type Limits, type PlanId, PLANS } from "./plans";
+import { type Limits, limitsFor, type PlanId, type Tier, tierOf } from "./plans";
 
 /** Thrown when an action would go over the organization's plan. Routes turn it into HTTP 402. */
 export class LimitError extends Error {
@@ -14,8 +14,8 @@ export class LimitError extends Error {
 export type Entitlements = {
   plan: PlanId;
   status: "FREE" | "ACTIVE" | "PAST_DUE" | "CANCELED";
+  tier: Tier;
   limits: Limits;
-  founding: boolean;
   periodEnd: Date | null;
 };
 
@@ -32,7 +32,7 @@ export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizati
   return entitlementsFrom(await tx.subscription.findUnique({ where: { organizationId } }), now);
 }
 
-export type SubscriptionRow = { plan: string; status: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd: Date | null; paidProperties: number; founding: boolean; freeMonthEndsAt?: Date | null };
+export type SubscriptionRow = { plan: string; status: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd: Date | null; paidProperties: number; tier?: string; freeMonthEndsAt?: Date | null };
 
 /** "running" or "ended" while the free first month is all the business has had; null once it pays or is given more time. */
 export function freeMonthState(sub: SubscriptionRow | null, now: Date = new Date()): "running" | "ended" | null {
@@ -43,7 +43,7 @@ export function freeMonthState(sub: SubscriptionRow | null, now: Date = new Date
 
 /** The rule itself, for a subscription row already in hand. */
 export function entitlementsFrom(sub: SubscriptionRow | null, now: Date = new Date()): Entitlements {
-  if (!sub) return { plan: "FREE", status: "FREE", limits: PLANS.FREE.limits, founding: false, periodEnd: null };
+  if (!sub) return { plan: "FREE", status: "FREE", tier: "PRO", limits: limitsFor("PRO", null), periodEnd: null };
   const end = sub.currentPeriodEnd;
   let pro = false;
   if (sub.plan === "PRO") {
@@ -52,6 +52,7 @@ export function entitlementsFrom(sub: SubscriptionRow | null, now: Date = new Da
     else if (sub.status === "CANCELED") pro = !!end && end.getTime() > now.getTime(); // cancelled at period end: paid time stays
   }
   const plan: PlanId = pro ? "PRO" : "FREE";
-  const limits = pro ? { ...PLANS.PRO.limits, properties: sub.paidProperties } : PLANS.FREE.limits;
-  return { plan, status: sub.status, limits, founding: sub.founding, periodEnd: end };
+  const tier = tierOf(sub.tier);
+  const limits = limitsFor(tier, pro ? sub.paidProperties : null);
+  return { plan, status: sub.status, tier, limits, periodEnd: end };
 }

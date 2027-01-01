@@ -5,7 +5,7 @@ const BY_HAND = ["Copying each booking into a notebook or sheet", "Logging in to
 
 const FACTS = [
   { big: "1", title: "calendar", sub: "For every home and every source" },
-  { big: "3", title: "sites read by email", sub: "Airbnb, Booking.com, Agoda" },
+  { big: "3", title: "sites read by email", sub: "Airbnb, Booking.com, Agoda, on Pro" },
   { big: "2-way", title: "calendar links", sub: "Booked here, closed there" },
   { big: "₹0", title: "first month", sub: "For your first home, once it is live" },
 ];

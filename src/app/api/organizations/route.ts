@@ -5,7 +5,7 @@ import { createSession, readSession, SESSION_COOKIE, sessionCookieOptions } from
 import { createOrganization } from "@/lib/tenancy/create-organization";
 import { ACTIVE_ORG_COOKIE, activeOrgCookieOptions } from "@/lib/tenancy/paths";
 
-const Body = z.object({ name: z.string(), slug: z.string(), referralCode: z.string().optional() });
+const Body = z.object({ name: z.string(), slug: z.string(), referralCode: z.string().optional(), plan: z.enum(["DIRECT", "PRO"]).optional() });
 
 export async function POST(request: NextRequest) {
   const session = await readSession(request.cookies.get(SESSION_COOKIE)?.value);
@@ -14,7 +14,8 @@ export async function POST(request: NextRequest) {
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return NextResponse.json({ error: "INVALID_BODY" }, { status: 400 });
 
-  const result = await createOrganization({ userId: session.userId, ...body.data });
+  const { plan, ...details } = body.data;
+  const result = await createOrganization({ userId: session.userId, ...details, tier: plan });
   if (!result.ok) {
     return NextResponse.json({ error: result.reason }, { status: result.reason === "SLUG_TAKEN" ? 409 : 400 });
   }

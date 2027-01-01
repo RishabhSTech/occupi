@@ -3,7 +3,7 @@ import Link from "next/link";
 
 const STEPS = [
   { title: "Add your homes", body: "Give each home or room a name, a city and a nightly price.", href: "/help/publish-your-property" },
-  { title: "Connect your booking inbox", body: "Use an app password for the mailbox that gets your Airbnb, Booking.com and Agoda mail.", href: "/help/connect-booking-email" },
+  { title: "Connect your booking inbox", body: "On Pro: use an app password for the mailbox that gets your Airbnb, Booking.com and Agoda mail.", href: "/help/connect-booking-email" },
   { title: "Swap calendar links", body: "Paste each site's calendar link into Occupi, and Occupi's link into each site.", href: "/help/sync-calendars" },
 ];
 
@@ -30,7 +30,7 @@ export function Support() {
         <div className="self-center rounded-[1.75rem] bg-tint p-7 sm:p-10">
           <p className="text-xs font-bold tracking-widest text-direct uppercase">Where to get help</p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {["Step-by-step guides", "Founding members: help moving in", "Note from your billing screen"].map((t) => (
+            {["Step-by-step guides", "Note from your billing screen"].map((t) => (
               <li key={t} className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold">{t}</li>
             ))}
           </ul>

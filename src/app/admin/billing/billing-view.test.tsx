@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BillingView } from "./billing-view";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+
 const base = {
-  plan: "FREE" as const, founding: false, periodEnd: null, lockedProperties: 0,
-  limits: { properties: 1, aiEmailsPerMonth: 100, teamMembers: 2, ownerPortal: false, removeBadge: false },
+  plan: "FREE" as const, tier: "PRO" as const, periodEnd: null, lockedProperties: 0,
+  limits: { properties: 1, aiEmailsPerMonth: 100, teamMembers: 2, ownerPortal: false, removeBadge: false, bookingInbox: true, priceSuggestions: true },
   usage: { properties: 1, teamMembers: 1, emailsThisMonth: 4 }, invoices: [],
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,5 +34,14 @@ describe("BillingView", () => {
     expect(running).not.toContain(">Paid<");
     expect(view({ plan: "PRO", freeMonth: { state: "ended", endsAt, hiddenFrom } }, true)).toContain("until 8 Feb 2027");
     expect(view({ lockedProperties: 1, freeMonth: { state: "ended", endsAt, hiddenFrom } }, true)).toContain("hidden from your public site until you pay");
+  });
+  it("names the plan and lets an unpaid owner switch, while a paid one asks", () => {
+    expect(view({}, true)).toContain("Switch to Direct");
+    expect(view({ plan: "PRO" }, true)).toContain("Ask to move to Direct");
+    expect(view({}, false)).not.toContain("Switch to Direct");
+    const direct = view({ tier: "DIRECT", limits: { ...base.limits, bookingInbox: false, priceSuggestions: false } }, true);
+    expect(direct).toContain("Switch to Pro");
+    expect(direct).toContain("Each live home on Direct is ₹499");
+    expect(direct).not.toContain("Booking emails read this month");
   });
 });

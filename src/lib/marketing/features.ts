@@ -33,7 +33,7 @@ export const FEATURES: Feature[] = [
     summary: "One row per home or room, plus a Today screen for arrivals and departures.",
     headline: ["One calendar for", "every booking"],
     problem: { title: "Many calendars means missed bookings", points: [["Too many apps", "Each travel site has its own calendar."], ["Bookings on paper", "Walk-ins and calls never reach the other sites."], ["Who arrives today?", "The answer is somewhere in your chats."]], cards: ["Airbnb: new booking", "Booking.com: 16 to 18 Jan", "Walk-in: same room?", "Is the villa free on the 20th?"] },
-    start: [["Add your homes", "A name, a city and a nightly price for each."], ["Fill the calendar", "Add bookings by hand, or connect your inbox and links."]],
+    start: [["Add your homes", "A name, a city and a nightly price for each."], ["Fill the calendar", "Add bookings by hand or connect calendar links. Pro also reads your inbox."]],
     icon: CalendarDays,
     flow: [{ label: "Every source", icon: Inbox, tone: "airbnb" }, { label: "One calendar", icon: CalendarDays, tone: "direct" }, { label: "Today's list", icon: Sun, tone: "sun" }],
     details: [
@@ -57,7 +57,7 @@ export const FEATURES: Feature[] = [
     name: "Booking emails",
     title: "The confirmation email is the booking",
     intro: "Airbnb, Booking.com and Agoda already email you every reservation. Occupi reads those emails and keeps your calendar current, including changes and cancellations.",
-    summary: "Confirmations, changes and cancellations read from your inbox.",
+    summary: "Pro: confirmations, changes and cancellations read from your inbox.",
     headline: ["The confirmation email", "is the booking"],
     problem: { title: "Copying emails by hand goes wrong", points: [["Typing every stay", "Each confirmation gets copied into a sheet or notebook."], ["Missed cancellations", "The nights stay blocked and unsold."], ["Changed dates", "The old dates stay on your calendar."]], cards: ["Reservation confirmed", "Booking changed: +1 night", "Reservation cancelled", "Did you block Agoda?"] },
     start: [["Connect your inbox", "Use an app password for the mailbox that gets booking mail."], ["Watch stays arrive", "Clear bookings land on the calendar. Others wait for you."]],
@@ -70,9 +70,10 @@ export const FEATURES: Feature[] = [
       { title: "Flags clashes", body: "Nothing is overwritten.", icon: TriangleAlert },
     ],
     limits: [
+      { text: "Part of the Pro plan", icon: Tag },
       { text: "Needs IMAP and an app password", icon: Lock },
       { text: "An AI model (Claude, by Anthropic) reads those three senders' emails", icon: Bot },
-      { text: "100 emails a month before a home is live, 1,500 after", icon: Mail },
+      { text: "100 emails a month before a home is paid for, 1,500 after", icon: Mail },
     ],
     questions: [
       ["Will it read my other email?", "No. It searches the inbox for mail sent by Airbnb, Booking.com and Agoda."],
@@ -102,7 +103,7 @@ export const FEATURES: Feature[] = [
       { text: "Dates only, no prices or guest names", icon: CalendarX },
     ],
     questions: [
-      ["Is this a channel manager?", "No. A channel manager connects to each site directly and costs much more. Occupi uses the calendar links every site already offers, together with your booking emails."],
+      ["Is this a channel manager?", "No. A channel manager connects to each site directly and costs much more. Occupi uses the calendar links every site already offers, and on Pro your booking emails too."],
       ["Can someone else see my link?", "Each link is long and unguessable, and it shows only which nights are taken. You can replace or switch off a link at any time."],
     ],
     help: { slug: "sync-calendars", label: "How to link calendars" },

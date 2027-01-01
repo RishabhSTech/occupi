@@ -22,7 +22,7 @@ export function PictureCards() {
   const cards = [
     {
       title: "Stop copying bookings",
-      body: "Emails from Airbnb, Booking.com and Agoda land on your calendar, and your calendar links pass the dates on.",
+      body: "Your calendar links pass booked dates on. On Pro, Airbnb, Booking.com and Agoda emails also land on your calendar.",
       art: (
         <>
           <HomeScene kind="beach" className="h-full w-full" />

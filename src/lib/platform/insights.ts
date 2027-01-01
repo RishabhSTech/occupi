@@ -1,5 +1,5 @@
 /** Everything the panel works out from a snapshot. Pure, so sample data and real data behave the same. */
-import { FOUNDING_PRICE_PAISE, PRO_PRICE_PAISE } from "@/lib/billing/plans";
+import { TIERS } from "@/lib/billing/plans";
 import type { Activity, Business, PlatformInvoice, SetupStep, Snapshot } from "./types";
 
 const DAY = 86_400_000;
@@ -18,10 +18,12 @@ export const SETUP_STEPS: { id: SetupStep; label: string }[] = [
   { id: "calendar", label: "Added a calendar link" },
 ];
 
-export const setupDone = (b: Business) => SETUP_STEPS.filter((s) => b.setup[s.id]).length;
+/** Direct has no booking inbox, so connecting one is not a step for them. */
+export const setupSteps = (b: Pick<Business, "tier">) => SETUP_STEPS.filter((s) => s.id !== "inbox" || b.tier === "PRO");
+export const setupDone = (b: Business) => setupSteps(b).filter((s) => b.setup[s.id]).length;
 export const isPaying = (b: Business) => b.plan === "PAYING" || b.plan === "GRACE";
 export const onFreeMonth = (b: Business) => b.plan === "FREE_MONTH" || b.plan === "FREE_ENDED";
-export const pricePerHomePaise = (b: Pick<Business, "founding">) => (b.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE);
+export const pricePerHomePaise = (b: Pick<Business, "tier">) => TIERS[b.tier].pricePaise;
 export const daysUntil = (iso: string, now: Date) => Math.ceil((new Date(iso).getTime() - now.getTime()) / DAY);
 
 /** "YYYY-MM" in India time. */
@@ -66,8 +68,9 @@ export function needsYou(s: Snapshot, now: Date = new Date(s.takenAt)): Todo[] {
     if (b.plan === "PAYING" && b.paidUntil && daysUntil(b.paidUntil, now) <= ENDING_SOON_DAYS && !b.request) {
       add(b, { kind: "ending", tone: "warning", title: `${b.name} renews soon`, detail: `Paid until ${day(b.paidUntil)}, ${plural(b.live, "live home")}`, action: "payment" });
     }
-    if (b.inbox === "error" || b.calendarsFailing > 0) {
-      const what = [b.inbox === "error" ? "booking inbox" : null, b.calendarsFailing > 0 ? plural(b.calendarsFailing, "calendar link") : null].filter(Boolean).join(" and ");
+    const inboxFailing = b.inbox === "error" && b.tier === "PRO";
+    if (inboxFailing || b.calendarsFailing > 0) {
+      const what = [inboxFailing ? "booking inbox" : null, b.calendarsFailing > 0 ? plural(b.calendarsFailing, "calendar link") : null].filter(Boolean).join(" and ");
       add(b, { kind: "connection", tone: "warning", title: `${b.name} has stopped syncing`, detail: `Failing: ${what}`, action: "open" });
     }
     if (b.referredBy && !b.referralCredited && paidOnce.has(b.id)) {
@@ -135,7 +138,8 @@ export const FILTERS = [
   { id: "needs", label: "Needs you" },
   { id: "paying", label: "Paying" },
   { id: "unpaid", label: "Not paying" },
-  { id: "founding", label: "Founding" },
+  { id: "direct", label: "Direct" },
+  { id: "pro", label: "Pro" },
   { id: "suspended", label: "Suspended" },
 ] as const;
 export type FilterId = (typeof FILTERS)[number]["id"];
@@ -147,7 +151,8 @@ export function filterBusinesses(businesses: Business[], filter: FilterId, query
     needs: (b) => needing.has(b.id),
     paying: isPaying,
     unpaid: (b) => !isPaying(b) && b.plan !== "FREE_ACCESS",
-    founding: (b) => b.founding,
+    direct: (b) => b.tier === "DIRECT",
+    pro: (b) => b.tier === "PRO",
     suspended: (b) => b.suspended,
   };
   return businesses.filter((b) => match[filter](b) && (!q || [b.name, b.slug, b.ownerName, b.ownerEmail, b.phone].some((v) => v.toLowerCase().includes(q))));
@@ -163,8 +168,8 @@ export function describeActivity(a: Activity): string {
       return `Payment of ${rupees(Number(d.baseAmountPaise) || 0)} recorded, ${plural(Number(d.properties) || 0, "home")} for ${plural(Number(d.months) || 0, "month")}`;
     case "plan.set":
       return d.plan === "FREE" ? "Paid time ended" : "Free access given";
-    case "founding.set":
-      return d.founding ? "Marked as a founding host" : "Removed from founding hosts";
+    case "tier.set":
+      return `Moved to ${d.tier === "DIRECT" ? "Direct" : "Pro"}`;
     case "gst.set":
       return d.on ? "GST add-on switched on" : "GST add-on switched off";
     case "status.set":

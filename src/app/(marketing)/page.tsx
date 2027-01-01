@@ -11,22 +11,18 @@ import { SavingsCalculator } from "@/components/marketing/savings-calculator";
 import { Story } from "@/components/marketing/story";
 import { Support } from "@/components/marketing/support";
 import { BookingSiteDemo } from "@/components/marketing/booking-site-demo";
-import { FOUNDING_PRICE_PAISE, PRO_PRICE_PAISE, rupees } from "@/lib/billing/plans";
-import { foundingSeatsLeft } from "@/lib/platform/founding";
+import { DIRECT_PRICE_PAISE, rupees } from "@/lib/billing/plans";
 
-export const revalidate = 60;
 export const metadata: Metadata = {
   title: { absolute: "Occupi: booking calendar and website for homestays and villas" },
-  description: `Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. First property free for a month, then ${rupees(PRO_PRICE_PAISE)} plus GST per live property a month.`,
+  description: `One calendar and a booking site with 0% commission for your homestay; Pro also reads your Airbnb, Booking.com and Agoda emails. First property free for a month, then from ${rupees(DIRECT_PRICE_PAISE)} plus GST per live property a month.`,
   alternates: { canonical: "/" },
 };
 
-export default async function HomePage() {
-  const seats = await foundingSeatsLeft().then((s) => s.left).catch(() => null);
-  const founding = seats ? { price: rupees(FOUNDING_PRICE_PAISE), left: seats } : null;
+export default function HomePage() {
   return (
     <>
-      <Hero founding={founding} />
+      <Hero />
       <CalendarShowcase />
       <Compare />
       <Designed />
@@ -35,7 +31,7 @@ export default async function HomePage() {
         <BookingSiteDemo />
       </section>
       <SavingsCalculator />
-      <Plans seatsLeft={seats} />
+      <Plans />
       <Support />
       <Story />
       <Faq questions={GENERAL_QUESTIONS.slice(0, 6)} />

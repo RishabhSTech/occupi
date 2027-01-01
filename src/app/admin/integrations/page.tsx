@@ -8,6 +8,8 @@ import { can } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { getExportUrls } from "@/lib/ical/export";
 import { listFeeds, OTA_LABELS } from "@/lib/ical/feeds";
+import { ProOnly } from "@/components/billing/pro-only";
+import { limitsOf } from "@/lib/billing/tier";
 import { getMailboxStatus } from "@/lib/mailbox/connection";
 import { listNeedsReview } from "@/lib/mailbox/review";
 import { anthropicKey } from "@/lib/platform/settings";
@@ -39,6 +41,7 @@ export default async function IntegrationsPage() {
   const links = canEdit ? (await Promise.all([...new Set(units.map((u) => u.property.id))].map((id) => getExportUrls(actor, id)))).flat() : [];
   const base = marketingUrl();
   const connected = mailbox?.connected;
+  const { bookingInbox } = await limitsOf(membership.organizationId);
 
   return (
     <div className="columns">
@@ -48,39 +51,56 @@ export default async function IntegrationsPage() {
         <FlowStrip
           label="How your bookings are connected"
           nodes={[
-            { label: "Booking email", sub: connected && mailbox.status === "CONNECTED" ? "Connected" : "Not connected", icon: Mail, tone: connected && mailbox.status === "CONNECTED" ? "direct" : "sun" },
+            { label: "Booking email", sub: !bookingInbox ? "On the Pro plan" : connected && mailbox.status === "CONNECTED" ? "Connected" : "Not connected", icon: Mail, tone: bookingInbox && connected && mailbox.status === "CONNECTED" ? "direct" : "sun" },
             { label: "Calendars coming in", sub: `${feeds.length} linked`, icon: ArrowDownToLine, tone: feeds.length > 0 ? "direct" : "sun" },
             { label: "Links going out", sub: `${links.length} made`, icon: ArrowUpFromLine, tone: links.length > 0 ? "direct" : "sun" },
           ]}
         />
       </div>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {bookingInbox ? (
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>Booking email</CardTitle>
+            {connected && !aiKey && <Badge tone="warning">reading not switched on</Badge>}
+            {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
+          </div>
+          {!aiKey && (
+            <p role="status" className="mt-4 rounded-xl bg-mist p-4 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
+          )}
+          {connected ? (
+            <>
+              <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+                <div><dt className="text-sm text-muted-foreground">Inbox</dt><dd className="font-semibold break-all">{mailbox.email}</dd></div>
+                <div><dt className="text-sm text-muted-foreground">Last checked</dt><dd className="font-semibold">{mailbox.lastSyncAt ? when(mailbox.lastSyncAt) : "Not yet"}</dd></div>
+                <div><dt className="text-sm text-muted-foreground">Emails read this month</dt><dd className="font-semibold tabular-nums">{mailbox.emailsThisMonth} of {mailbox.limit}</dd></div>
+              </dl>
+              {mailbox.lastError && <p role="alert" className="mt-4 rounded-xl bg-[#fbdcd8] p-4 font-medium text-[#8c1d16]">Problem: {mailbox.lastError}</p>}
+              {canEdit && <DisconnectButton />}
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-muted-foreground">No inbox connected, so bookings from Airbnb, Booking.com and Agoda are not being imported. <a className="link" href={new URL("/help/connect-booking-email", base).toString()}>How to get an app password</a></p>
+              {canEdit && <MailboxForm />}
+            </>
+          )}
+        </Card>
+      ) : (
+        <Card>
           <CardTitle>Booking email</CardTitle>
-          {connected && !aiKey && <Badge tone="warning">reading not switched on</Badge>}
-          {connected && <Badge tone={mailbox.status === "CONNECTED" ? "success" : "warning"}>{mailbox.status === "CONNECTED" ? "connected" : mailbox.status === "ERROR" ? "needs attention" : "disconnected"}</Badge>}
-        </div>
-        {!aiKey && (
-          <p role="status" className="mt-4 rounded-xl bg-mist p-4 font-medium">Reading booking emails is not switched on for Occupi yet, so no bookings are imported from your inbox. Add them by hand or link the calendars below.</p>
-        )}
-        {connected ? (
-          <>
-            <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">
-              <div><dt className="text-sm text-muted-foreground">Inbox</dt><dd className="font-semibold break-all">{mailbox.email}</dd></div>
-              <div><dt className="text-sm text-muted-foreground">Last checked</dt><dd className="font-semibold">{mailbox.lastSyncAt ? when(mailbox.lastSyncAt) : "Not yet"}</dd></div>
-              <div><dt className="text-sm text-muted-foreground">Emails read this month</dt><dd className="font-semibold tabular-nums">{mailbox.emailsThisMonth} of {mailbox.limit}</dd></div>
-            </dl>
-            {mailbox.lastError && <p role="alert" className="mt-4 rounded-xl bg-[#fbdcd8] p-4 font-medium text-[#8c1d16]">Problem: {mailbox.lastError}</p>}
-            {canEdit && <DisconnectButton />}
-          </>
-        ) : (
-          <>
-            <p className="mt-1 text-muted-foreground">No inbox connected, so bookings from Airbnb, Booking.com and Agoda are not being imported. <a className="link" href={new URL("/help/connect-booking-email", base).toString()}>How to get an app password</a></p>
-            {canEdit && <MailboxForm />}
-          </>
-        )}
-      </Card>
+          <div className="mt-3">
+            <ProOnly title="Booking inbox">
+              Pro reads the confirmation emails from Airbnb, Booking.com and Agoda and puts those bookings on your calendar. Your calendar links below keep working on Direct.
+            </ProOnly>
+          </div>
+          {connected && (
+            <>
+              <p className="mt-3 text-sm text-muted-foreground">{mailbox.email} is saved but not being read.</p>
+              {canEdit && <DisconnectButton />}
+            </>
+          )}
+        </Card>
+      )}
 
       <Card>
         <CardTitle>Calendars from travel sites</CardTitle>
@@ -111,20 +131,22 @@ export default async function IntegrationsPage() {
         </Card>
       )}
 
-      <Card>
-        <CardTitle>Emails that need a look</CardTitle>
-        {review.length === 0 ? <p className="mt-2 text-muted-foreground">Nothing waiting.</p> : (
-          <ul className="mt-4 divide-y divide-border">
-            {review.map((e) => (
-              <li key={e.id} className="py-2">
-                <p className="font-semibold">{e.subject || "(no subject)"}</p>
-                <p className="text-sm text-[#8a5a00]">{e.error ?? e.status}</p>
-                <p className="text-sm text-muted-foreground">Received {when(e.receivedAt)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {(bookingInbox || review.length > 0) && (
+        <Card>
+          <CardTitle>Emails that need a look</CardTitle>
+          {review.length === 0 ? <p className="mt-2 text-muted-foreground">Nothing waiting.</p> : (
+            <ul className="mt-4 divide-y divide-border">
+              {review.map((e) => (
+                <li key={e.id} className="py-2">
+                  <p className="font-semibold">{e.subject || "(no subject)"}</p>
+                  <p className="text-sm text-[#8a5a00]">{e.error ?? e.status}</p>
+                  <p className="text-sm text-muted-foreground">Received {when(e.receivedAt)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

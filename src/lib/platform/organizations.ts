@@ -20,7 +20,7 @@ export async function listOrganizations(adminEmail: string, now = new Date()) {
       ]);
       const referrerName = o.referredById ? (await adminDb.organization.findUnique({ where: { id: o.referredById }, select: { name: true } }))?.name ?? null : null;
       const credited = o.referredById ? (await adminDb.referralCredit.count({ where: { referredId: o.id } })) > 0 : false;
-      return { referredBy: referrerName, referralCredited: credited, id: o.id, slug: o.slug, name: o.name, status: o.status, createdAt: o.createdAt, plan: e.plan, planStatus: e.status, founding: e.founding, members, properties, live, paidProperties: e.limits.properties, emailsThisMonth: usage?.emailsParsed ?? 0 };
+      return { referredBy: referrerName, referralCredited: credited, id: o.id, slug: o.slug, name: o.name, status: o.status, createdAt: o.createdAt, plan: e.plan, planStatus: e.status, tier: e.tier, members, properties, live, paidProperties: e.limits.properties, emailsThisMonth: usage?.emailsParsed ?? 0 };
     }),
   );
 }

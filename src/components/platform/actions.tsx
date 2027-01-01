@@ -5,11 +5,11 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/bo/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/bo/components/ui/dialog";
-import { FOUNDING_PRICE_PAISE, GST_RATE_PERCENT, MAX_SAVED_PROPERTIES, PRO_PRICE_PAISE } from "@/lib/billing/plans";
+import { GST_RATE_PERCENT, MAX_SAVED_PROPERTIES, type Tier, TIERS } from "@/lib/billing/plans";
 
 type ButtonLook = { variant?: "default" | "outline" | "destructive" | "ghost"; size?: "default" | "sm" };
 
-export type PayTarget = { id: string; name: string; founding: boolean; homes: number; freeUntil?: string | null };
+export type PayTarget = { id: string; name: string; tier: Tier; homes: number; freeUntil?: string | null };
 
 const field = "h-10 w-full rounded-lg border border-input px-4 text-sm";
 
@@ -35,15 +35,17 @@ export function RecordPayment({ targets, sample, label = "Record payment", varia
   const [typedAmount, setTypedAmount] = useState<string | null>(null);
   const [reference, setReference] = useState("");
   const [paidOn, setPaidOn] = useState("");
+  const [tier, setTier] = useState<Tier>("PRO");
 
   const target = targets.find((t) => t.id === businessId);
-  const price = (target?.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE) / 100;
+  const price = TIERS[tier].pricePaise / 100;
   const amount = typedAmount ?? String(price * (Number(homes) || 0) * (Number(months) || 0));
   const gst = Math.round(Number(amount) * GST_RATE_PERCENT) / 100;
 
   function pick(next: string) {
     setBusinessId(next);
     setHomes(String(Math.max(1, targets.find((t) => t.id === next)?.homes ?? 1)));
+    setTier(targets.find((t) => t.id === next)?.tier ?? "PRO");
     setTypedAmount(null);
   }
   function start() {
@@ -68,6 +70,7 @@ export function RecordPayment({ targets, sample, label = "Record payment", varia
       paidOn: paidOn === todayIST() ? new Date().toISOString() : `${paidOn}T12:00:00+05:30`,
       months: Number(months),
       properties: Number(homes),
+      tier,
     });
     setBusy(false);
     if (!res.ok) return void toast.error(res.message);
@@ -94,6 +97,11 @@ export function RecordPayment({ targets, sample, label = "Record payment", varia
                 </select>
               </label>
             )}
+            <label className="grid gap-2 text-sm font-medium" htmlFor={`${id}-t`}>Plan paid for
+              <select id={`${id}-t`} value={tier} onChange={(e) => { setTier(e.target.value as Tier); setTypedAmount(null); }} className={field}>
+                {(["DIRECT", "PRO"] as const).map((t) => <option key={t} value={t}>{TIERS[t].name}, ₹{(TIERS[t].pricePaise / 100).toLocaleString("en-IN")} a home a month</option>)}
+              </select>
+            </label>
             <div className="grid grid-cols-2 gap-4">
               <label className="grid gap-2 text-sm font-medium" htmlFor={`${id}-h`}>Live homes
                 <input id={`${id}-h`} required type="number" min={1} max={MAX_SAVED_PROPERTIES} value={homes} onChange={(e) => { setHomes(e.target.value); setTypedAmount(null); }} className={field} />

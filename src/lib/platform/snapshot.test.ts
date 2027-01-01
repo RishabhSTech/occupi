@@ -49,10 +49,10 @@ describe("getSnapshot", () => {
 
 describe("planState", () => {
   const now = new Date("2026-06-20T00:00:00Z");
-  const sub = (days: number | null, status: "ACTIVE" | "CANCELED" = "ACTIVE") => ({ plan: "PRO", status, currentPeriodEnd: days === null ? null : new Date(now.getTime() + days * DAY), paidProperties: 1, founding: false });
+  const sub = (days: number | null, status: "ACTIVE" | "CANCELED" = "ACTIVE") => ({ plan: "PRO", status, currentPeriodEnd: days === null ? null : new Date(now.getTime() + days * DAY), paidProperties: 1 });
   it("names each stage of paid time", () => {
     expect(planState(null, now)).toBe("NOT_PAYING");
-    const free = (end: Date) => planState({ plan: "PRO", status: "ACTIVE", currentPeriodEnd: end, freeMonthEndsAt: end, paidProperties: 1, founding: false }, now);
+    const free = (end: Date) => planState({ plan: "PRO", status: "ACTIVE", currentPeriodEnd: end, freeMonthEndsAt: end, paidProperties: 1 }, now);
     expect(free(new Date(now.getTime() + 86_400_000))).toBe("FREE_MONTH");
     expect(free(new Date(now.getTime() - 86_400_000))).toBe("FREE_ENDED");
     expect(free(new Date(now.getTime() - 8 * 86_400_000))).toBe("LAPSED");

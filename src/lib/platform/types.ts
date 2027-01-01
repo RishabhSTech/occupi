@@ -13,7 +13,7 @@ export type Business = {
   ownerName: string;
   ownerEmail: string;
   phone: string;
-  founding: boolean;
+  tier: "DIRECT" | "PRO";
   gstAddon: boolean;
   plan: PlanState;
   paidUntil: string | null;
@@ -71,5 +71,4 @@ export type Snapshot = {
   activity: Activity[];
   checks: SystemCheck[];
   admins: string[];
-  foundingTaken: number;
 };

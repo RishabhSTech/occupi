@@ -1,5 +1,6 @@
 import "server-only";
 import { entitlementsFrom, freeMonthState, type SubscriptionRow } from "@/lib/billing/entitlements";
+import { tierOf } from "@/lib/billing/plans";
 import { adminDb } from "@/lib/db/client";
 import { periodOf } from "@/lib/mailbox/limits";
 import { assertPlatformAdmin } from "./guard";
@@ -7,7 +8,7 @@ import { readSettings } from "./settings";
 import type { Business, PlanState, Snapshot, SystemCheck } from "./types";
 
 /** The only audit entries the panel reads. Host entries can name guests, so they are never loaded. */
-export const PLATFORM_ACTIONS = ["upgrade.requested", "free_month.started", "payment.recorded", "plan.set", "founding.set", "gst.set", "status.set", "referral.granted"];
+export const PLATFORM_ACTIONS = ["upgrade.requested", "free_month.started", "payment.recorded", "plan.set", "tier.set", "gst.set", "status.set", "referral.granted"];
 
 export function planState(sub: SubscriptionRow | null, now: Date): PlanState {
   const e = entitlementsFrom(sub, now);
@@ -53,7 +54,7 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
     select: { id: true, slug: true, name: true, status: true, createdAt: true, referredById: true, contactPhone: true, whatsapp: true },
   });
   const inOrgs = { organizationId: { in: orgs.map((o) => o.id) } };
-  const [subs, members, homes, usage, inboxes, feeds, toCheck, credits, invoices, logs, foundingTaken] = await Promise.all([
+  const [subs, members, homes, usage, inboxes, feeds, toCheck, credits, invoices, logs] = await Promise.all([
     adminDb.subscription.findMany({ where: inOrgs }),
     adminDb.membership.findMany({ where: inOrgs, orderBy: { createdAt: "asc" }, select: { organizationId: true, role: true, user: { select: { name: true, email: true } } } }),
     adminDb.property.findMany({ where: { ...inOrgs, isSample: false, status: { not: "ARCHIVED" } }, select: { organizationId: true, status: true, basePrice: true, _count: { select: { photos: true } } } }),
@@ -64,7 +65,6 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
     adminDb.referralCredit.findMany({ select: { referredId: true } }),
     adminDb.invoice.findMany({ where: inOrgs, orderBy: { issuedAt: "desc" }, take: 2000 }),
     adminDb.auditLog.findMany({ where: { ...inOrgs, action: { in: PLATFORM_ACTIONS } }, orderBy: { createdAt: "desc" }, take: 500, select: { id: true, organizationId: true, actor: true, action: true, detail: true, createdAt: true } }),
-    adminDb.subscription.count({ where: { founding: true } }),
   ]);
 
   const names = new Map(orgs.map((o) => [o.id, o.name]));
@@ -100,7 +100,7 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
       ownerName: owner?.name ?? "",
       ownerEmail: owner?.email ?? "",
       phone: o.contactPhone || o.whatsapp,
-      founding: sub?.founding ?? false,
+      tier: tierOf(sub?.tier),
       gstAddon: sub?.gstAddon ?? false,
       plan: planState(sub, now),
       paidUntil: sub?.currentPeriodEnd?.toISOString() ?? null,
@@ -159,6 +159,5 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
     })),
     checks: systemChecks(await settingsAsEnv()),
     admins: adminList(),
-    foundingTaken,
   };
 }

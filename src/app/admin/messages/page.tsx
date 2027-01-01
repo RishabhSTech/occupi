@@ -7,6 +7,8 @@ import { EmptyState } from "@/bo/components/site/empty-state";
 import { Badge } from "@/bo/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/bo/components/ui/tabs";
 import { SOURCE_LABELS } from "@/bo/lib/admin/sources";
+import { ProOnly } from "@/components/billing/pro-only";
+import { limitsOf } from "@/lib/billing/tier";
 import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
 import { OFFICE_ROLES } from "@/bo/lib/auth/roles";
 import { db } from "@/bo/lib/db";
@@ -18,7 +20,8 @@ import { shownEmail } from "@/lib/onboarding/demo-email";
 export const dynamic = "force-dynamic";
 
 export default async function MessagesPage() {
-  await requirePortfolioAccess(OFFICE_ROLES);
+  const { user } = await requirePortfolioAccess(OFFICE_ROLES);
+  const { bookingInbox } = await limitsOf(user.organizationId);
   const quiet = await testLabelsHidden();
   const [requests, emails, messages, previews] = await Promise.all([
     db.enquiry.findMany({ include: { property: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 80 }),
@@ -79,8 +82,13 @@ export default async function MessagesPage() {
         </TabsContent>
 
         <TabsContent value="emails" className="mt-4">
+          {!bookingInbox && (
+            <div className="mb-4">
+              <ProOnly title="Booking emails">Pro reads the confirmation emails from Airbnb, Booking.com and Agoda and puts those bookings on your calendar.</ProOnly>
+            </div>
+          )}
           {emails.length === 0 ? (
-            <EmptyState title="No booking emails yet" description="Connect your inbox on Booking sites and emails from Airbnb and others show here." />
+            bookingInbox && <EmptyState title="No booking emails yet" description="Connect your inbox on Booking sites and emails from Airbnb and others show here." />
           ) : (
             <ul className="space-y-2">
               {emails.map((e) => (

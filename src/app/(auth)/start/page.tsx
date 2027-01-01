@@ -10,10 +10,10 @@ import { cookies } from "next/headers";
 import { StartWizard } from "./wizard";
 
 /** Where a signed-in person lands: their platform screen, their business, a choice of businesses, or setting one up. */
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ ref?: string; new?: string }> }) {
-  const { ref, new: another } = await searchParams;
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ ref?: string; new?: string; plan?: string }> }) {
+  const { ref, new: another, plan } = await searchParams;
   const referralCode = typeof ref === "string" && /^[A-Za-z0-9]{6,12}$/.test(ref) ? ref : undefined;
-  if (referralCode && !(await readSession((await cookies()).get(SESSION_COOKIE)?.value))) redirect(`/signin?ref=${referralCode}`);
+  if (referralCode && !(await readSession((await cookies()).get(SESSION_COOKIE)?.value))) redirect(`/signin?ref=${referralCode}${plan === "direct" || plan === "pro" ? `&plan=${plan}` : ""}`);
   const session = await requireSession();
   const user = await db.user.findUnique({ where: { id: session.userId }, select: { email: true } });
   if (!user?.email) {
@@ -70,7 +70,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <StartWizard referralCode={referralCode} />
+      <StartWizard referralCode={referralCode} picked={plan === "direct" ? "DIRECT" : "PRO"} />
       {signedInAs}
     </div>
   );

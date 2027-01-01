@@ -1,5 +1,6 @@
 import "server-only";
 import { alertOwners } from "@/lib/alerts/owners";
+import { getEntitlements } from "@/lib/billing/entitlements";
 import { addDays } from "@/lib/dates";
 import { withTenant } from "@/lib/db/tenant";
 import type { EmailSender } from "@/lib/email/send";
@@ -15,7 +16,7 @@ const FIRST_POLL_DAYS = 30;
 const FAILURES_BEFORE_ALERT = 3;
 
 export type PollSummary = { processed: number; needsReview: number; failed: number; skipped: number };
-export type PollResult = PollSummary | { skipped: "NOT_DUE" | "LEASED" | "NOT_CONNECTED" };
+export type PollResult = PollSummary | { skipped: "NOT_DUE" | "LEASED" | "NOT_CONNECTED" | "NOT_IN_PLAN" };
 
 /**
  * One check of one organization's mailbox: take the lease, fetch the OTA emails since the last good
@@ -27,6 +28,9 @@ export async function pollMailbox(
 ): Promise<PollResult> {
   const ctx = { organizationId };
   const now = deps.now ?? new Date();
+
+  // A host who moves to Direct keeps the saved inbox, unread. Moving back to Pro carries on from the last check.
+  if (!(await getEntitlements(organizationId, now)).limits.bookingInbox) return { skipped: "NOT_IN_PLAN" };
 
   const claimed = await withTenant(ctx, async (tx) => {
     const res = await tx.mailboxConnection.updateMany({

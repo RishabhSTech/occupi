@@ -5,7 +5,8 @@ import { Field } from "@/components/ui/field";
 
 const primary = "btn btn-primary btn-lg w-full";
 
-export function SignInForm({ referralCode }: { referralCode?: string }) {
+/** `next` is where a person with no business yet goes after signing in. */
+export function SignInForm({ next = "/start" }: { next?: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
@@ -59,7 +60,7 @@ export function SignInForm({ referralCode }: { referralCode?: string }) {
     const slug: string | null = res.data.organizationSlug;
     if (res.data.platformAdmin) window.location.href = "/platform";
     else if (slug) window.location.href = "/admin";
-    else window.location.href = referralCode ? `/start?ref=${referralCode}` : "/start";
+    else window.location.href = next;
   }
 
   return (

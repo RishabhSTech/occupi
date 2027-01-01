@@ -629,7 +629,10 @@ model Subscription {
   currentPeriodEnd       DateTime?          @map("current_period_end")
   /// How many properties may be live at once.
   paidProperties         Int                @default(0) @map("paid_properties")
+  /// No longer read: the founding offer ended. Kept so nothing stored is lost.
   founding               Boolean            @default(false)
+  /// "DIRECT" or "PRO": which of the two plans.
+  tier                   String             @default("PRO")
   gstAddon               Boolean            @default(false) @map("gst_addon")
   /// Set once, when the first property goes live free. Never cleared, so the month cannot restart.
   freeMonthEndsAt        DateTime?          @map("free_month_ends_at")

@@ -13,6 +13,8 @@ const paymentSchema = z.object({
   months: z.number().int().min(1).max(24),
   /** How many properties may be live once this is paid. */
   properties: z.number().int().min(1).max(MAX_SAVED_PROPERTIES),
+  /** The plan paid for; left as it is when not given. */
+  tier: z.enum(["DIRECT", "PRO"]).optional(),
 });
 
 const addMonths = (d: Date, n: number) => {
@@ -40,10 +42,10 @@ export async function recordPayment(adminEmail: string, organizationId: string, 
     const currentPeriodEnd = addMonths(paid, p.months);
     await tx.subscription.upsert({
       where: { organizationId },
-      create: { organizationId, plan: "PRO", status: "ACTIVE", currentPeriodEnd, paidProperties: p.properties },
-      update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null, paidProperties: p.properties },
+      create: { organizationId, plan: "PRO", status: "ACTIVE", currentPeriodEnd, paidProperties: p.properties, tier: p.tier },
+      update: { plan: "PRO", status: "ACTIVE", currentPeriodEnd, canceledAt: null, paidProperties: p.properties, tier: p.tier },
     });
-    await tx.auditLog.create({ data: { organizationId, actor, action: "payment.recorded", detail: { reference: p.reference, baseAmountPaise: p.baseAmountPaise, months: p.months, properties: p.properties, invoice: invoice.number } } });
+    await tx.auditLog.create({ data: { organizationId, actor, action: "payment.recorded", detail: { reference: p.reference, baseAmountPaise: p.baseAmountPaise, months: p.months, properties: p.properties, invoice: invoice.number, ...(p.tier ? { tier: p.tier } : {}) } } });
     return { invoiceNumber: invoice.number, duplicate: false };
   });
 }
@@ -67,17 +69,14 @@ export async function setPlan(
   });
 }
 
-export async function setFounding(adminEmail: string, organizationId: string, founding: boolean): Promise<void> {
+/** Moves a business between Direct and Pro, paid or not. What they have paid is not changed. */
+export async function setTier(adminEmail: string, organizationId: string, tier: "DIRECT" | "PRO"): Promise<void> {
   const actor = assertPlatformAdmin(adminEmail);
+  if (tier !== "DIRECT" && tier !== "PRO") throw new Error("Plan must be Direct or Pro.");
   await adminDb.$transaction(async (tx) => {
     if (!(await tx.organization.findUnique({ where: { id: organizationId }, select: { id: true } }))) throw new NotFoundError("Organization");
-    if (founding) {
-      // One lock for all, so two admins cannot both take the last seat.
-      await tx.$queryRaw`select pg_advisory_xact_lock(hashtext('founding-seats'))::text`;
-      if ((await tx.subscription.count({ where: { founding: true, organizationId: { not: organizationId } } })) >= 100) throw new Error("All 100 founding places are taken.");
-    }
-    await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, plan: "FREE", status: "ACTIVE", founding }, update: { founding } });
-    await tx.auditLog.create({ data: { organizationId, actor, action: "founding.set", detail: { founding } } });
+    await tx.subscription.upsert({ where: { organizationId }, create: { organizationId, plan: "FREE", status: "ACTIVE", tier }, update: { tier } });
+    await tx.auditLog.create({ data: { organizationId, actor, action: "tier.set", detail: { tier } } });
   });
 }
 

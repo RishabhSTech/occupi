@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { Panel } from "@/bo/components/admin/panel";
 import { buttonVariants } from "@/bo/components/ui/button";
-import { day, describeActivity, pricePerHomePaise, rupees, rupeesExact, SETUP_STEPS, setupDone, onFreeMonth } from "@/lib/platform/insights";
+import { day, describeActivity, pricePerHomePaise, rupees, rupeesExact, setupDone, setupSteps, onFreeMonth } from "@/lib/platform/insights";
 import type { Business, Snapshot } from "@/lib/platform/types";
 import { ConfirmAction, RecordPayment } from "./actions";
 import { payTarget, PlanBadges } from "./parts";
@@ -56,6 +56,7 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
             <Fact label={b.plan === "FREE_MONTH" ? "Free until" : b.plan === "FREE_ENDED" ? "Free month ended" : "Paid until"}>{b.paidUntil ? day(b.paidUntil) : b.plan === "FREE_ACCESS" ? "No end date" : "Never paid"}</Fact>
             <Fact label={freeMonth ? "Homes free" : "Homes paid for"}>{b.paidProperties}</Fact>
             <Fact label="Homes live">{b.live} of {b.homes} added</Fact>
+            <Fact label="Plan">{b.tier === "DIRECT" ? "Direct" : "Pro"}</Fact>
             <Fact label="Price per home">{rupees(pricePerHomePaise(b))} + GST</Fact>
           </dl>
         </Panel>
@@ -72,9 +73,9 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
           </dl>
         </Panel>
 
-        <Panel title="Setup" description={`${setupDone(b)} of ${SETUP_STEPS.length} done`}>
+        <Panel title="Setup" description={`${setupDone(b)} of ${setupSteps(b).length} done`}>
           <ul className="space-y-2">
-            {SETUP_STEPS.map((s) => (
+            {setupSteps(b).map((s) => (
               <li key={s.id} className={`flex items-center gap-2 text-sm ${b.setup[s.id] ? "" : "text-muted-foreground"}`}>
                 <span aria-hidden className={`grid size-6 shrink-0 place-items-center rounded-full ${b.setup[s.id] ? "bg-primary text-white" : "border-2 border-input"}`}>{b.setup[s.id] && <Check className="size-4" />}</span>
                 {s.label}
@@ -86,7 +87,7 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
 
         <Panel title="Syncing">
           <dl className="divide-y divide-border">
-            <Fact label="Booking inbox">{INBOX[b.inbox]}</Fact>
+            <Fact label="Booking inbox">{b.tier === "DIRECT" ? "Not in Direct" : INBOX[b.inbox]}</Fact>
             <Fact label="Calendar links">{b.calendars === 0 ? "None" : b.calendarsFailing ? `${b.calendarsFailing} of ${b.calendars} failing` : `${b.calendars} working`}</Fact>
             <Fact label="Emails read this month">{b.emailsThisMonth}</Fact>
             <Fact label="Emails the host must check">{b.emailsToCheck}</Fact>
@@ -135,10 +136,10 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
               <ConfirmAction label="Give referral month" title={`Give ${b.referredBy} a free month?`} text={`Because they referred ${b.name}. This can be done once.`} request={{ path: `${path}/referral`, method: "POST", body: {} }} done="Free month given" sample={sample} />
             )}
             <ConfirmAction
-              label={b.founding ? "Remove founding price" : "Give founding price"}
-              title={b.founding ? `Remove ${b.name} from founding hosts?` : `Make ${b.name} a founding host?`}
-              text={b.founding ? "Their next payment is at the full price." : "They pay half price for as long as they stay. Only 100 places exist."}
-              request={{ path, method: "PATCH", body: { founding: !b.founding } }}
+              label={b.tier === "DIRECT" ? "Move to Pro" : "Move to Direct"}
+              title={b.tier === "DIRECT" ? `Move ${b.name} to Pro?` : `Move ${b.name} to Direct?`}
+              text={b.tier === "DIRECT" ? "They get the booking inbox and suggested prices straight away. Their next payment is at the Pro price." : "Their booking inbox stops being read and suggested prices are hidden. Their next payment is at the Direct price."}
+              request={{ path, method: "PATCH", body: { tier: b.tier === "DIRECT" ? "PRO" : "DIRECT" } }}
               done="Saved"
               sample={sample}
             />

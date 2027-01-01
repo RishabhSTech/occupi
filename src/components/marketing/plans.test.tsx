@@ -3,25 +3,19 @@ import { describe, expect, it } from "vitest";
 import { Plans } from "./plans";
 
 describe("Plans", () => {
-  it("shows the founding price per live property, the regular price and the total with GST", () => {
-    const html = renderToStaticMarkup(<Plans seatsLeft={97} />);
-    expect(html).toContain("Each live property, a month");
-    expect(html).toContain("₹499");
-    expect(html).toContain("₹999");
-    expect(html).toContain("₹588.82");
-    expect(html).toContain("GST");
-    expect(html).toContain("97 of 100");
+  it("shows both plans with their price per live property and the total with GST", () => {
+    const html = renderToStaticMarkup(<Plans />);
+    for (const text of ["Direct", "Pro", "₹499", "₹1,499", "₹588.82", "₹1,768.82", "GST"]) expect(html).toContain(text);
+    expect(html).toContain('href="/signin?plan=direct"');
+    expect(html).toContain('href="/signin?plan=pro"');
   });
-  it("shows the regular price once the founding places are gone", () => {
-    const html = renderToStaticMarkup(<Plans seatsLeft={0} />);
-    expect(html).toContain("₹1,178.82");
-    expect(html).not.toContain("<s ");
+  it("offers no founding price", () => {
+    expect(renderToStaticMarkup(<Plans />)).not.toMatch(/founding|places left|50% off/i);
   });
-  it("falls back to wording without a number when seats are unknown", () => {
-    expect(renderToStaticMarkup(<Plans seatsLeft={null} />)).toContain("Limited places");
+  it("makes no claim of a direct connection to the travel sites", () => {
+    expect(renderToStaticMarkup(<Plans />)).not.toMatch(/channel (sync|manager)|connects? (directly )?to (Airbnb|Booking)/i);
   });
   it("makes no claims about customers, ratings or revenue growth", () => {
-    const html = renderToStaticMarkup(<Plans seatsLeft={null} />);
-    expect(html).not.toMatch(/\d+\+? (hosts|properties) (trust|use)|\d\.\d out of 5|% (more|growth)/i);
+    expect(renderToStaticMarkup(<Plans />)).not.toMatch(/\d+\+? (hosts|properties) (trust|use)|\d\.\d out of 5|% (more|growth)/i);
   });
 });

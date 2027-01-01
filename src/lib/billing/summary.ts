@@ -7,6 +7,7 @@ import { periodOf } from "@/lib/mailbox/limits";
 import { freeMonthState, getEntitlementsTx, PAST_DUE_GRACE_DAYS } from "./entitlements";
 import { freeMonthAvailable } from "./free-month";
 import { lockedPropertyIds } from "./limits";
+import { TIERS } from "./plans";
 
 /** Where the host stands with the free first month. Null once it is behind them. */
 export type FreeMonth = { state: "available" } | { state: "running" | "ended"; endsAt: Date; hiddenFrom: Date };
@@ -30,7 +31,7 @@ export async function getBillingSummary(actor: Actor, now = new Date()) {
     else if (properties === 0 && (await freeMonthAvailable(tx, actor.organizationId, sub))) freeMonth = { state: "available" };
     return {
       freeMonth,
-      plan: e.plan, status: e.status, founding: e.founding, periodEnd: e.periodEnd, limits: e.limits,
+      plan: e.plan, status: e.status, tier: e.tier, periodEnd: e.periodEnd, limits: e.limits,
       usage: { properties, teamMembers, emailsThisMonth: usage?.emailsParsed ?? 0 },
       lockedProperties: locked.size, invoices,
     };
@@ -43,10 +44,12 @@ export async function requestUpgrade(actor: Actor, note: string, sender: EmailSe
   const message = note.trim().slice(0, 1000);
   const org = await withTenant(actor, async (tx) => {
     await tx.auditLog.create({ data: { organizationId: actor.organizationId, actor: actor.userId, action: "upgrade.requested", detail: { note: message } } });
-    return tx.organization.findUniqueOrThrow({ where: { id: actor.organizationId }, select: { name: true, slug: true } });
+    const { tier } = await getEntitlementsTx(tx, actor.organizationId);
+    const found = await tx.organization.findUniqueOrThrow({ where: { id: actor.organizationId }, select: { name: true, slug: true } });
+    return { ...found, plan: TIERS[tier].name };
   });
   const admins = (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const email = teamEmail({ title: `Payment request: ${org.name}`, body: `${org.name} (${org.slug}) asked to pay.\n\n${message || "(no note)"}` });
+  const email = teamEmail({ title: `Payment request: ${org.name}`, body: `${org.name} (${org.slug}) asked to pay. Plan now: ${org.plan}.\n\n${message || "(no note)"}` });
   for (const to of admins) {
     try {
       await sender.send(to, email.subject, email.text, { html: email.html });

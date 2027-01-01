@@ -53,7 +53,8 @@ describe("lists", () => {
     const needing = new Set(needsYou(data).map((t) => t.businessId));
     expect(filterBusinesses(data.businesses, "all", "  palm ", needing).map((b) => b.name)).toContain("Palm Court Villas");
     expect(filterBusinesses(data.businesses, "needs", "", needing)).toHaveLength(needing.size);
-    expect(filterBusinesses(data.businesses, "founding", "", needing).every((b) => b.founding)).toBe(true);
+    expect(filterBusinesses(data.businesses, "direct", "", needing).every((b) => b.tier === "DIRECT")).toBe(true);
+    expect(filterBusinesses(data.businesses, "pro", "", needing).every((b) => b.tier === "PRO")).toBe(true);
   });
   it("never shows more at a step than signed up", () => {
     const steps = funnel(data);

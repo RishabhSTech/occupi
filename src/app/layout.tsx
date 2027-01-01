@@ -9,7 +9,7 @@ const accent = DM_Serif_Display({ variable: "--font-accent-serif", subsets: ["la
 // such as the date picker, which renders outside the page wrapper, uses the same fonts.
 const display = Newsreader({ variable: "--font-display-serif", subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], display: "swap", preload: false });
 
-export const metadata: Metadata = { title: "Occupi", description: "Bookings from your email, one calendar, and your own booking site. Made for homestay and villa hosts in India." };
+export const metadata: Metadata = { title: "Occupi", description: "One calendar and your own booking site, with bookings read from your email on Pro. Made for homestay and villa hosts in India." };
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

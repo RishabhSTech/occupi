@@ -6,7 +6,7 @@ import { getEntitlements } from "@/lib/billing/entitlements";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { isPlatformAdmin } from "./guard";
 import { listOrganizations, setOrganizationStatus } from "./organizations";
-import { recordPayment, setFounding, setPlan } from "./actions";
+import { recordPayment, setPlan, setTier } from "./actions";
 
 const ADMIN = "boss@occupi.test";
 const DAY = 86_400_000;
@@ -72,7 +72,7 @@ describe("recordPayment", () => {
   });
 });
 
-describe("setPlan and setFounding", () => {
+describe("setPlan and setTier", () => {
   it("ends paid time without deleting anything and can be paid again", async () => {
     await setPlan(ADMIN, free.organizationId, "FREE");
     expect((await getEntitlements(free.organizationId)).plan).toBe("FREE");
@@ -80,15 +80,17 @@ describe("setPlan and setFounding", () => {
     await pay("UTR-102");
     expect((await getEntitlements(free.organizationId)).plan).toBe("PRO");
   });
-  it("marks and unmarks a founding host", async () => {
-    await setFounding(ADMIN, free.organizationId, true);
-    expect((await getEntitlements(free.organizationId)).founding).toBe(true);
-    await setFounding(ADMIN, free.organizationId, false);
-    expect((await getEntitlements(free.organizationId)).founding).toBe(false);
+  it("moves a business between Direct and Pro", async () => {
+    await setTier(ADMIN, free.organizationId, "DIRECT");
+    expect((await getEntitlements(free.organizationId)).tier).toBe("DIRECT");
+    await pay("UTR-103");
+    expect((await getEntitlements(free.organizationId)).tier).toBe("DIRECT");
+    await setTier(ADMIN, free.organizationId, "PRO");
+    expect((await getEntitlements(free.organizationId)).tier).toBe("PRO");
   });
   it("audit-logs every change with the admin's email", async () => {
     const actions = (await audits(free.organizationId)).map((a) => a.action);
-    expect(actions).toEqual(expect.arrayContaining(["payment.recorded", "plan.set", "founding.set"]));
+    expect(actions).toEqual(expect.arrayContaining(["payment.recorded", "plan.set", "tier.set"]));
     expect((await audits(free.organizationId)).every((a) => a.actor === ADMIN)).toBe(true);
   });
 });
@@ -116,7 +118,7 @@ describe("listOrganizations", () => {
   it("returns counts and plan only, never guest or reservation data", async () => {
     const rows = await listOrganizations(ADMIN);
     const mine = rows.find((r) => r.id === free.organizationId)!;
-    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "founding", "id", "live", "members", "name", "paidProperties", "plan", "planStatus", "properties", "referralCredited", "referredBy", "slug", "status"]);
+    expect(Object.keys(mine).sort()).toEqual(["createdAt", "emailsThisMonth", "id", "live", "members", "name", "paidProperties", "plan", "planStatus", "properties", "referralCredited", "referredBy", "slug", "status", "tier"]);
     expect(mine).toMatchObject({ plan: "PRO", members: 1, properties: 0 });
     await expect(listOrganizations("owner@host.test")).rejects.toThrow(/platform admin/i);
   });

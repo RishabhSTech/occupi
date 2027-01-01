@@ -3,6 +3,7 @@ import { z } from "zod";
 import { guardApi, inScope, outOfScope } from "@/bo/lib/auth/guards";
 import { INVENTORY_ROLES } from "@/bo/lib/auth/roles";
 import { db } from "@/bo/lib/db";
+import { limitsOf } from "@/lib/billing/tier";
 import { chooseSuggestions, StaleSuggestionError } from "@/lib/pricing/suggestions";
 import { todayIn } from "@/lib/statement/build";
 
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Pick at least one night." }, { status: 400 });
   const auth = await guardApi(INVENTORY_ROLES);
   if ("error" in auth) return auth.error;
+  if (!(await limitsOf(auth.user.organizationId)).priceSuggestions) return NextResponse.json({ error: "Suggested prices are part of the Pro plan. See Billing." }, { status: 402 });
   if (!inScope(auth.scope, parsed.data.propertyId)) return outOfScope();
   try {
     const count = await db.$transaction(

@@ -4,7 +4,7 @@ import { assertCan, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { assertSafeHost } from "@/lib/net/safe-fetch";
 import { decryptForOrg, encryptForOrg } from "@/lib/secrets/crypto";
-import { getEntitlementsTx } from "@/lib/billing/entitlements";
+import { getEntitlements, getEntitlementsTx, LimitError } from "@/lib/billing/entitlements";
 import { periodOf } from "./limits";
 import type { ImapCredentials, LoginResult } from "./types";
 
@@ -25,6 +25,7 @@ export async function connectMailbox(
   deps: { testLogin: (creds: ImapCredentials) => Promise<LoginResult> },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   assertCan(actor, "property:write");
+  if (!(await getEntitlements(actor.organizationId)).limits.bookingInbox) throw new LimitError("bookingInbox");
   const data = inputSchema.parse(input);
   const host = assertSafeHost(data.imapHost);
   const login = await deps.testLogin({ host, port: data.imapPort, secure: data.imapSecure, user: data.email, pass: data.password });

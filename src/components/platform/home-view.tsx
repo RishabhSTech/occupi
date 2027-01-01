@@ -112,10 +112,13 @@ export function HomeView({ data }: { data: Snapshot }) {
         <Panel title="Collected, last six months" description="Before GST" className="lg:col-span-2" action={{ href: "/platform/money", label: "Money" }}>
           <MonthBars months={collectedByMonth(data.invoices, now)} />
         </Panel>
-        <Panel title="Founding 100" description="Places at half price">
+        <Panel title="Plans" description="Businesses on each">
           <div className="flex items-center gap-4">
-            <Ring used={data.foundingTaken} limit={100} />
-            <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{100 - data.foundingTaken}</span> places left</p>
+            <Ring used={data.businesses.filter((b) => b.tier === "PRO").length} limit={data.businesses.length} />
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{data.businesses.filter((b) => b.tier === "PRO").length}</span> on Pro,{" "}
+              <span className="font-semibold text-foreground">{data.businesses.filter((b) => b.tier === "DIRECT").length}</span> on Direct
+            </p>
           </div>
         </Panel>
       </div>

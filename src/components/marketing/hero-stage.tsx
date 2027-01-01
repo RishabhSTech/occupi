@@ -10,7 +10,7 @@ import { CHANNEL_NAME, ChannelMark, type Channel } from "./kit";
 type SceneId = "email" | "links" | "walkin" | "site" | "today" | "money";
 
 const CHIPS: { id: SceneId; title: string; sub: string; icon: LucideIcon }[] = [
-  { id: "email", title: "Email bookings", sub: "Read from your inbox", icon: Mail },
+  { id: "email", title: "Email bookings", sub: "On Pro, from your inbox", icon: Mail },
   { id: "links", title: "Calendar links", sub: "Close dates both ways", icon: CalendarSync },
   { id: "walkin", title: "Walk-ins", sub: "Phone and WhatsApp", icon: Phone },
   { id: "site", title: "Booking website", sub: "Guests ask to book", icon: Globe },

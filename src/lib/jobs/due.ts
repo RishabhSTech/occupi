@@ -30,7 +30,11 @@ export async function listDue(now: Date, limit: number): Promise<DueWork> {
       select: { id: true, organizationId: true },
     }),
     adminDb.mailboxConnection.findMany({
-      where: { status: "CONNECTED", nextRunAt: { lte: now }, OR: free },
+      // Direct has no booking inbox: left out here so a saved one never takes a place in the batch.
+      where: {
+        status: "CONNECTED", nextRunAt: { lte: now }, OR: free,
+        organization: { OR: [{ subscription: { is: null } }, { subscription: { is: { tier: "PRO" } } }] },
+      },
       orderBy: { nextRunAt: "asc" },
       take: limit,
       select: { organizationId: true },

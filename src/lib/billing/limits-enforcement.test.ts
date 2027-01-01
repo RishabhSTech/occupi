@@ -10,7 +10,7 @@ import { publicBlockedDates, publicQuote } from "@/lib/site/availability";
 import { submitEnquiry } from "@/lib/site/enquiry";
 import { lockedPropertyIds, MAX_SAVED_PROPERTIES } from "./limits";
 import { LimitError } from "./entitlements";
-import { PLANS } from "./plans";
+import { limitsFor } from "./plans";
 
 let free: TestOrg;
 let pro: TestOrg;
@@ -136,15 +136,15 @@ describe("badge and AI metering follow the plan", () => {
   });
   it("uses the plan's monthly AI limit", async () => {
     await adminDb.mailboxConnection.create({ data: { organizationId: free.organizationId, email: "h@example.com", imapHost: "imap.example.com", imapPort: 993, imapSecure: true, passwordEncrypted: "x" } }).catch(() => {});
-    expect((await getMailboxStatus(free.actor("OWNER")))?.limit).toBe(PLANS.FREE.limits.aiEmailsPerMonth);
-    expect((await getMailboxStatus(pro.actor("OWNER")))?.limit ?? PLANS.PRO.limits.aiEmailsPerMonth).toBe(PLANS.PRO.limits.aiEmailsPerMonth);
+    expect((await getMailboxStatus(free.actor("OWNER")))?.limit).toBe(limitsFor("PRO", null).aiEmailsPerMonth);
+    expect((await getMailboxStatus(pro.actor("OWNER")))?.limit ?? limitsFor("PRO", 10).aiEmailsPerMonth).toBe(limitsFor("PRO", 10).aiEmailsPerMonth);
   });
   it("stops counting at the FREE limit", async () => {
     const org = await makeOrg(["OWNER"], { plan: "FREE" });
-    await adminDb.aiUsage.create({ data: { organizationId: org.organizationId, period: new Date().toISOString().slice(0, 7), emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
+    await adminDb.aiUsage.create({ data: { organizationId: org.organizationId, period: new Date().toISOString().slice(0, 7), emailsParsed: limitsFor("PRO", null).aiEmailsPerMonth } });
     expect(await withTenant({ organizationId: org.organizationId }, (tx) => reserveParse(tx, org.organizationId, new Date()))).toEqual({ ok: false, reason: "LIMIT_REACHED" });
     const pro2 = await makeOrg(["OWNER"]);
-    await adminDb.aiUsage.create({ data: { organizationId: pro2.organizationId, period: new Date().toISOString().slice(0, 7), emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
+    await adminDb.aiUsage.create({ data: { organizationId: pro2.organizationId, period: new Date().toISOString().slice(0, 7), emailsParsed: limitsFor("PRO", null).aiEmailsPerMonth } });
     expect((await withTenant({ organizationId: pro2.organizationId }, (tx) => reserveParse(tx, pro2.organizationId, new Date()))).ok).toBe(true);
   });
 });
@@ -186,11 +186,11 @@ describe("the free first month", () => {
     await expect(goLive(two, await make(two, "Home Two"))).rejects.toMatchObject({ limit: "unpaid" });
     expect(await subOf(two)).toBeNull();
   });
-  it("keeps a founding host's half price", async () => {
+  it("keeps the plan a host picked", async () => {
     const org = await newOrg();
-    await adminDb.subscription.create({ data: { organizationId: org.organizationId, plan: "FREE", status: "ACTIVE", founding: true } });
+    await adminDb.subscription.create({ data: { organizationId: org.organizationId, plan: "FREE", status: "ACTIVE", tier: "DIRECT" } });
     await goLive(org, await make(org, "Home First"));
-    expect(await subOf(org)).toMatchObject({ founding: true, plan: "PRO", paidProperties: 1 });
+    expect(await subOf(org)).toMatchObject({ tier: "DIRECT", plan: "PRO", paidProperties: 1 });
   });
   it("is not given to a business whose paid time the team ended", async () => {
     const org = await newOrg();

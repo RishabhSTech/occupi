@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PlanPicker } from "@/components/billing/plan-picker";
+import type { Tier } from "@/lib/billing/plans";
 import { Field } from "@/components/ui/field";
 import { normaliseSlug } from "@/lib/tenancy/slug";
 
 type Check = { status: "AVAILABLE" | "TAKEN" | "RESERVED" | "INVALID"; slug: string } | null;
 const MESSAGE = { AVAILABLE: null, TAKEN: "That address is taken.", RESERVED: "That address is reserved.", INVALID: "Use 3 or more letters or numbers." } as const;
 
-export function StartWizard({ referralCode }: { referralCode?: string }) {
+export function StartWizard({ referralCode, picked = "PRO" }: { referralCode?: string; picked?: Tier }) {
   const router = useRouter();
+  const [tier, setTier] = useState<Tier>(picked);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [touched, setTouched] = useState(false);
@@ -36,7 +39,7 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
     event.preventDefault();
     setError(null);
     setBusy(true);
-    const res = await fetch("/api/organizations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, slug, referralCode }) }).catch(() => null);
+    const res = await fetch("/api/organizations", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, slug, referralCode, plan: tier }) }).catch(() => null);
     if (!res) {
       setBusy(false);
       setError("No connection. Check your internet and try again.");
@@ -71,6 +74,7 @@ export function StartWizard({ referralCode }: { referralCode?: string }) {
       <Field id="name" label="Business name" required maxLength={80} value={name} onChange={(e) => onName(e.target.value)} placeholder="Palm Court Stays" />
       <Field id="slug" label="Your booking site address" required value={slug} onChange={(e) => { setTouched(true); setSlug(e.target.value); }} error={problem} hint={address ? `Guests will visit ${root}/s/${address}` : "English letters, numbers and hyphens."} placeholder="palm-court" />
       {check?.status === "AVAILABLE" && check.slug === address && <p role="status" className="-mt-3 font-semibold text-primary">That address is free.</p>}
+      <PlanPicker value={tier} onChange={setTier} />
       <button type="submit" disabled={busy || !name.trim() || !slug.trim() || !!problem} className="btn btn-primary btn-lg">{busy ? "Creating..." : "Create my site"}</button>
       {error && <p role="alert" className="font-medium text-destructive">{error}</p>}
     </form>

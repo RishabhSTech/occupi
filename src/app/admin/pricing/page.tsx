@@ -7,6 +7,8 @@ import { addDays, addMonths, toISODate, todayUTC } from "@/bo/lib/dates";
 import { formatINR } from "@/bo/lib/format";
 import { PriceSuggestions } from "@/bo/components/admin/price-suggestions";
 import { StatementTabs } from "@/bo/components/admin/statement-tabs";
+import { ProOnly } from "@/components/billing/pro-only";
+import { limitsOf } from "@/lib/billing/tier";
 import { HOLIDAYS } from "@/lib/pricing/holidays";
 import { loadSuggestions } from "@/lib/pricing/suggestions";
 import { todayIn } from "@/lib/statement/build";
@@ -21,14 +23,19 @@ import { INVENTORY_ROLES } from "@/bo/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
+const inPlanOrder = <T,>(pro: boolean, tabs: T[]): T[] => (pro ? tabs : [...tabs].reverse());
+
 export default async function PricingPage() {
   const { user } = await requirePortfolioAccess(INVENTORY_ROLES);
   const today = todayUTC();
   const localToday = todayIn("Asia/Kolkata");
-  const { homes, offHolidays } = await db.$transaction(
-    (tx) => loadSuggestions(tx, { organizationId: user.organizationId, today: localToday }),
-    { timeout: 20_000 },
-  );
+  const { priceSuggestions } = await limitsOf(user.organizationId);
+  const { homes, offHolidays } = priceSuggestions
+    ? await db.$transaction(
+        (tx) => loadSuggestions(tx, { organizationId: user.organizationId, today: localToday }),
+        { timeout: 20_000 },
+      )
+    : { homes: [], offHolidays: [] };
   const holidays = HOLIDAYS.filter((h) => h.to >= localToday).map((h) => ({ ...h, on: !offHolidays.includes(h.id) }));
   const horizon = addMonths(today, 3);
 
@@ -50,14 +57,27 @@ export default async function PricingPage() {
     <AdminPage>
       <PageHeader
         title="Pricing"
-        description="Suggested prices with their reasons, and the rates and rules you set yourself."
+        description={priceSuggestions ? "Suggested prices with their reasons, and the rates and rules you set yourself." : "The rates and rules you set yourself."}
       />
 
       <div className="mt-6">
         <StatementTabs
           label="Pricing"
-          tabs={[
-            { id: "suggested", label: "Suggested prices", content: <PriceSuggestions homes={homes} holidays={holidays} /> },
+          // Direct opens on its own prices, with the Pro tab after them.
+          tabs={inPlanOrder(priceSuggestions, [
+            {
+              id: "suggested",
+              label: "Suggested prices",
+              content: priceSuggestions ? (
+                <PriceSuggestions homes={homes} holidays={holidays} />
+              ) : (
+                <div className="pt-4">
+                  <ProOnly title="Suggested prices">
+                    A price for each free night with its reason: weekends, holidays, gaps and last-minute dates. Nothing changes until you tap Use.
+                  </ProOnly>
+                </div>
+              ),
+            },
             {
               id: "yours",
               label: "Your prices",
@@ -148,7 +168,7 @@ export default async function PricingPage() {
               </div>
               ),
             },
-          ]}
+          ])}
         />
       </div>
     </AdminPage>

@@ -19,6 +19,8 @@ export async function createOrganization(input: {
   name: string;
   slug: string;
   referralCode?: string;
+  /** The plan picked at sign-up; Pro when nothing was picked. */
+  tier?: "DIRECT" | "PRO";
 }): Promise<CreateOrganizationResult> {
   const name = input.name.trim();
   if (!name) return { ok: false, reason: "NAME_EMPTY" };
@@ -40,6 +42,8 @@ export async function createOrganization(input: {
       const user = await tx.user.findUnique({ where: { id: input.userId }, select: { email: true } });
       await tx.organization.create({ data: { id: organizationId, slug: checked.slug, name, referredById, contactEmail: user?.email ?? "" } });
       await tx.membership.create({ data: { organizationId, userId: input.userId, role: "OWNER" } });
+      // No row means Pro, so only Direct needs writing down.
+      if (input.tier === "DIRECT") await tx.subscription.create({ data: { organizationId, plan: "FREE", status: "ACTIVE", tier: "DIRECT" } });
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

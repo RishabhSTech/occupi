@@ -3,7 +3,7 @@ import { adminDb, db } from "@/lib/db/client";
 import { withTenant } from "@/lib/db/tenant";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { getEntitlements, LimitError } from "./entitlements";
-import { PLANS } from "./plans";
+import { limitsFor } from "./plans";
 
 let org: TestOrg;
 beforeAll(async () => {
@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 const DAY = 86_400_000;
-const setSub = (data: { plan?: "FREE" | "PRO"; status?: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd?: Date | null; founding?: boolean }) =>
+const setSub = (data: { plan?: "FREE" | "PRO"; status?: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd?: Date | null; tier?: "DIRECT" | "PRO" }) =>
   adminDb.subscription.upsert({
     where: { organizationId: org.organizationId },
     create: { organizationId: org.organizationId, plan: "PRO", status: "ACTIVE", paidProperties: 3, ...data },
@@ -24,22 +24,23 @@ const setSub = (data: { plan?: "FREE" | "PRO"; status?: "ACTIVE" | "PAST_DUE" | 
 
 describe("getEntitlements", () => {
   it("is FREE without a subscription row", async () => {
-    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "FREE", limits: PLANS.FREE.limits, founding: false, periodEnd: null });
+    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "FREE", tier: "PRO", limits: limitsFor("PRO", null), periodEnd: null });
   });
   it("is PRO for an ACTIVE subscription", async () => {
     const end = new Date(Date.now() + 20 * DAY);
     await setSub({ plan: "PRO", status: "ACTIVE", currentPeriodEnd: end });
-    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "PRO", status: "ACTIVE", limits: { ...PLANS.PRO.limits, properties: 3 }, periodEnd: end });
+    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "PRO", status: "ACTIVE", tier: "PRO", limits: limitsFor("PRO", 3), periodEnd: end });
   });
   it("keeps PRO for 7 days of PAST_DUE and then falls back to FREE limits", async () => {
     await setSub({ status: "PAST_DUE", currentPeriodEnd: new Date(Date.now() - 3 * DAY) });
     expect((await getEntitlements(org.organizationId)).plan).toBe("PRO");
     await setSub({ status: "PAST_DUE", currentPeriodEnd: new Date(Date.now() - 8 * DAY) });
-    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "PAST_DUE", limits: PLANS.FREE.limits });
+    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "PAST_DUE", limits: limitsFor("PRO", null) });
   });
-  it("is FREE once CANCELED and reports founding", async () => {
-    await setSub({ status: "CANCELED", founding: true });
-    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "CANCELED", founding: true });
+  it("is FREE once CANCELED and keeps the chosen plan", async () => {
+    await setSub({ status: "CANCELED", tier: "DIRECT" });
+    expect(await getEntitlements(org.organizationId)).toMatchObject({ plan: "FREE", status: "CANCELED", tier: "DIRECT", limits: limitsFor("DIRECT", null) });
+    await setSub({ tier: "PRO" });
   });
   it("keeps a canceled-at-period-end subscription PRO until the period ends", async () => {
     await setSub({ status: "CANCELED", currentPeriodEnd: new Date(Date.now() + 5 * DAY) });
