@@ -22,7 +22,7 @@ export function StatementTabs({ tabs }: { tabs: StatementTab[] }) {
 
   return (
     <>
-      <div role="tablist" aria-label="Parts of the statement" className="flex gap-2 overflow-x-auto border-b border-border px-4 print:hidden">
+      <div role="tablist" aria-label="Parts of the statement" className="flex gap-2 border-b border-border px-4 print:hidden">
         {tabs.map((tab, i) => (
           <button
             key={tab.id}
@@ -38,7 +38,7 @@ export function StatementTabs({ tabs }: { tabs: StatementTab[] }) {
             onClick={() => setActive(tab.id)}
             onKeyDown={(e) => move(e, i)}
             className={cn(
-              "-mb-px min-h-12 flex-1 border-b-2 px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:flex-none",
+              "-mb-px min-h-12 flex-1 border-b-2 px-2 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:flex-none",
               tab.id === current ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
