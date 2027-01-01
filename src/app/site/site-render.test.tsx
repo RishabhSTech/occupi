@@ -128,4 +128,12 @@ describe("public site rendering", () => {
     expect(await html(search(day(30), day(33), "9"))).toContain("Sleeps up to 4");
     expect(await html(search("2020-01-01", "2020-01-04"))).not.toContain("total for");
   });
+  it("offers no link to homes, and no way to message, on a site that has neither", async () => {
+    currentSlug = (await makeOrg(["OWNER"])).slug;
+    const layout = await html(SiteLayout({ children: null }));
+    expect(layout).not.toContain("#homes");
+    const home = await html(SiteHome());
+    expect(home).toContain("Please check back soon.");
+    expect(home).not.toContain("Message the host");
+  });
 });

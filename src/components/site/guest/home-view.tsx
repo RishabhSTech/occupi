@@ -53,7 +53,9 @@ export function GuestHomeView({ branding, base, homes, offers, stay, reviews, ta
     ? `${homes[0].name}${where ? ` in ${where}` : ""}, booked directly with the host.`
     : homes.length > 1
       ? `${homes.length} homes${where ? ` in ${where}` : ""}, booked directly with the host.`
-      : "Homes are being added. Message the host to ask about your dates.";
+      : contactLinks(branding).length > 0
+        ? "Homes are being added. Message the host to ask about your dates."
+        : "Homes are being added. Please check back soon.";
   const inside = homes
     .flatMap((h) => h.photos.filter((p) => p.url !== cover?.url).slice(0, 5).map((photo) => ({ photo, home: h })))
     .slice(0, 5);
