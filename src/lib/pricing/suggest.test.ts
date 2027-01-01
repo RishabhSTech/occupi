@@ -29,8 +29,9 @@ describe("suggestPrices", () => {
   });
 
   it("raises a night whose neighbours are mostly booked", () => {
-    const occupied = new Set([date(28), date(29), date(31), date(32)]);
-    expect(on(suggestPrices(input({ occupied: new Set([...occupied, date(27)]) })), 30)?.suggested).toBe(5500);
+    // Booked two and three nights either side, free right next to it.
+    const occupied = new Set([date(27), date(28), date(32), date(33)]);
+    expect(on(suggestPrices(input({ occupied })), 30)).toMatchObject({ suggested: 5500, reasons: ["4 of the 6 nights around it are booked"] });
   });
 
   it("keeps to the host's limits and never turns a rise into a drop", () => {
