@@ -1,3 +1,4 @@
+import { StatementTabs } from "@/bo/components/admin/statement-tabs";
 import { monthName, monthRange, rupees } from "@/lib/statement/build";
 import type { LoadedStatement } from "@/lib/statement/load";
 
@@ -57,104 +58,124 @@ export function StatementSheet({ statement, running }: { statement: LoadedStatem
         </p>
       )}
 
-      <section aria-label="Every line" className="text-sm">
-        <div className={`${COLUMNS} hidden border-b border-border px-6 py-2 text-xs uppercase tracking-wider text-muted-foreground sm:grid`}>
-          <span>Date</span>
-          <span>Details</span>
-          <span className="text-right">Money in</span>
-          <span className="text-right">Money out</span>
-          <span className="text-right">Balance</span>
-        </div>
-        <div className={`${COLUMNS} border-b border-border px-6 py-2 text-muted-foreground`}>
-          <span className="hidden sm:block">{dayMonth(day(from))}</span>
-          <span>Opening balance</span>
-          <span className="hidden sm:block" />
-          <span className="hidden sm:block" />
-          <span className="text-right tabular-nums">{rupees(0)}</span>
-        </div>
-        {statement.lines.map((line, i) => (
-          <div key={i} className={`${COLUMNS} break-inside-avoid border-b border-border px-6 py-2`}>
-            <span className="hidden text-muted-foreground sm:block">{dayMonth(line.date)}</span>
-            <span className="min-w-0">
-              <span className="block text-foreground">{line.title}</span>
-              <span className="block text-xs text-muted-foreground">
-                <span className="sm:hidden">{dayMonth(line.date)} · </span>
-                {[line.home, line.detail].filter(Boolean).join(" · ")}
-              </span>
-            </span>
-            <span className={`hidden text-right tabular-nums sm:block ${line.moneyIn ? "text-foreground" : "text-transparent"}`}>
-              {line.moneyIn ? rupees(line.moneyIn) : ""}
-            </span>
-            <span className="hidden text-right tabular-nums text-foreground sm:block">{line.moneyOut ? rupees(line.moneyOut) : ""}</span>
-            <span className="text-right tabular-nums">
-              <span className={`block sm:hidden ${line.moneyIn ? "text-foreground" : "text-destructive"}`}>
-                {line.moneyIn ? `+ ${rupees(line.moneyIn)}` : `- ${rupees(line.moneyOut)}`}
-              </span>
-              <span className="block text-xs text-muted-foreground sm:text-sm sm:text-foreground">{rupees(line.balance)}</span>
-            </span>
-          </div>
-        ))}
-        {statement.lines.length === 0 && (
-          <p className="border-b border-border px-6 py-6 text-center text-muted-foreground">No money came in or went out this month.</p>
-        )}
-        <div className={`${COLUMNS} border-b border-border px-6 py-4 font-medium text-foreground`}>
-          <span className="hidden sm:block">{dayMonth(day(to))}</span>
-          <span>Closing balance</span>
-          <span className="hidden text-right tabular-nums sm:block">{rupees(statement.moneyIn)}</span>
-          <span className="hidden text-right tabular-nums sm:block">{rupees(statement.moneyOut)}</span>
-          <span className="text-right tabular-nums">{rupees(closing)}</span>
-        </div>
-      </section>
-
-      {statement.homes.length > 0 && (
-        <section className="overflow-x-auto p-6">
-          <h3 className="font-heading text-base text-foreground">By home</h3>
-          <table className="mt-2 w-full text-sm">
-            <thead>
-              <tr className="text-xs uppercase tracking-wider text-muted-foreground">
-                <th className="py-2 text-left font-normal">Home</th>
-                <th className="py-2 pl-4 text-right font-normal">Stays</th>
-                <th className="py-2 pl-4 text-right font-normal">Nights</th>
-                <th className="py-2 pl-4 text-right font-normal">Money in</th>
-                <th className="py-2 pl-4 text-right font-normal">Money out</th>
-                <th className="py-2 pl-4 text-right font-normal">Left over</th>
-                {owner && <th className="py-2 pl-4 text-right font-normal">Your share</th>}
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {statement.homes.map((h) => (
-                <tr key={h.id} className="border-t border-border">
-                  <td className="py-2">{h.name}</td>
-                  <td className="py-2 pl-4 text-right">{h.stays}</td>
-                  <td className="py-2 pl-4 text-right">{h.nights} ({h.occupancy}%)</td>
-                  <td className="py-2 pl-4 text-right">{rupees(h.moneyIn)}</td>
-                  <td className="py-2 pl-4 text-right">{rupees(h.moneyOut)}</td>
-                  <td className="py-2 pl-4 text-right font-medium">{rupees(h.net)}</td>
-                  {owner && (
-                    <td className="py-2 pl-4 text-right font-medium">
-                      {h.share === null ? "Not set" : `${rupees(h.share)} (${h.sharePercent}%)`}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      {statement.sources.length > 0 && (
-        <section className="border-t border-border p-6">
-          <h3 className="font-heading text-base text-foreground">Where stays came from</h3>
-          <ul className="mt-2 text-sm">
-            {statement.sources.map((s) => (
-              <li key={s.source} className="flex justify-between gap-4 border-t border-border py-2 first:border-t-0">
-                <span>{s.source} · {s.stays} {s.stays === 1 ? "stay" : "stays"}</span>
-                <span className="tabular-nums">{rupees(s.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <StatementTabs
+        tabs={[
+          {
+            id: "entries",
+            label: "All entries",
+            content: (
+              <section aria-label="Every line" className="text-sm">
+                <div className={`${COLUMNS} hidden border-b border-border px-6 py-2 text-xs uppercase tracking-wider text-muted-foreground sm:grid`}>
+                  <span>Date</span>
+                  <span>Details</span>
+                  <span className="text-right">Money in</span>
+                  <span className="text-right">Money out</span>
+                  <span className="text-right">Balance</span>
+                </div>
+                <div className={`${COLUMNS} border-b border-border px-6 py-2 text-muted-foreground`}>
+                  <span className="hidden sm:block">{dayMonth(day(from))}</span>
+                  <span>Opening balance</span>
+                  <span className="hidden sm:block" />
+                  <span className="hidden sm:block" />
+                  <span className="text-right tabular-nums">{rupees(0)}</span>
+                </div>
+                {statement.lines.map((line, i) => (
+                  <div key={i} className={`${COLUMNS} break-inside-avoid border-b border-border px-6 py-2`}>
+                    <span className="hidden text-muted-foreground sm:block">{dayMonth(line.date)}</span>
+                    <span className="min-w-0">
+                      <span className="block text-foreground">{line.title}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        <span className="sm:hidden">{dayMonth(line.date)} · </span>
+                        {[line.home, line.detail].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span className={`hidden text-right tabular-nums sm:block ${line.moneyIn ? "text-foreground" : "text-transparent"}`}>
+                      {line.moneyIn ? rupees(line.moneyIn) : ""}
+                    </span>
+                    <span className="hidden text-right tabular-nums text-foreground sm:block">{line.moneyOut ? rupees(line.moneyOut) : ""}</span>
+                    <span className="text-right tabular-nums">
+                      <span className={`block sm:hidden ${line.moneyIn ? "text-foreground" : "text-destructive"}`}>
+                        {line.moneyIn ? `+ ${rupees(line.moneyIn)}` : `- ${rupees(line.moneyOut)}`}
+                      </span>
+                      <span className="block text-xs text-muted-foreground sm:text-sm sm:text-foreground">{rupees(line.balance)}</span>
+                    </span>
+                  </div>
+                ))}
+                {statement.lines.length === 0 && (
+                  <p className="border-b border-border px-6 py-6 text-center text-muted-foreground">No money came in or went out this month.</p>
+                )}
+                <div className={`${COLUMNS} border-b border-border px-6 py-4 font-medium text-foreground`}>
+                  <span className="hidden sm:block">{dayMonth(day(to))}</span>
+                  <span>Closing balance</span>
+                  <span className="hidden text-right tabular-nums sm:block">{rupees(statement.moneyIn)}</span>
+                  <span className="hidden text-right tabular-nums sm:block">{rupees(statement.moneyOut)}</span>
+                  <span className="text-right tabular-nums">{rupees(closing)}</span>
+                </div>
+              </section>
+            ),
+          },
+          ...(statement.homes.length
+            ? [{
+                id: "homes",
+                label: "By home",
+                content: (
+                <section className="overflow-x-auto p-6">
+                  <h3 className="sr-only font-heading text-base text-foreground print:not-sr-only">By home</h3>
+                  <table className="w-full text-sm print:mt-2">
+                    <thead>
+                      <tr className="text-xs uppercase tracking-wider text-muted-foreground">
+                        <th className="py-2 text-left font-normal">Home</th>
+                        <th className="py-2 pl-4 text-right font-normal">Stays</th>
+                        <th className="py-2 pl-4 text-right font-normal">Nights</th>
+                        <th className="py-2 pl-4 text-right font-normal">Money in</th>
+                        <th className="py-2 pl-4 text-right font-normal">Money out</th>
+                        <th className="py-2 pl-4 text-right font-normal">Left over</th>
+                        {owner && <th className="py-2 pl-4 text-right font-normal">Your share</th>}
+                      </tr>
+                    </thead>
+                    <tbody className="tabular-nums">
+                      {statement.homes.map((h) => (
+                        <tr key={h.id} className="border-t border-border">
+                          <td className="py-2">{h.name}</td>
+                          <td className="py-2 pl-4 text-right">{h.stays}</td>
+                          <td className="py-2 pl-4 text-right">{h.nights} ({h.occupancy}%)</td>
+                          <td className="py-2 pl-4 text-right">{rupees(h.moneyIn)}</td>
+                          <td className="py-2 pl-4 text-right">{rupees(h.moneyOut)}</td>
+                          <td className="py-2 pl-4 text-right font-medium">{rupees(h.net)}</td>
+                          {owner && (
+                            <td className="py-2 pl-4 text-right font-medium">
+                              {h.share === null ? "Not set" : `${rupees(h.share)} (${h.sharePercent}%)`}
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+                ),
+              }]
+            : []),
+          ...(statement.sources.length
+            ? [{
+                id: "sources",
+                label: "Booking sites",
+                content: (
+                <section className="p-6 print:border-t print:border-border">
+                  <h3 className="sr-only font-heading text-base text-foreground print:not-sr-only">Where stays came from</h3>
+                  <ul className="text-sm print:mt-2">
+                    {statement.sources.map((s) => (
+                      <li key={s.source} className="flex justify-between gap-4 border-t border-border py-2 first:border-t-0">
+                        <span>{s.source} · {s.stays} {s.stays === 1 ? "stay" : "stays"}</span>
+                        <span className="tabular-nums">{rupees(s.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+                ),
+              }]
+            : []),
+        ]}
+      />
 
       <footer className="border-t border-border p-6 text-xs text-muted-foreground">
         A stay counts on its check-in day. Refundable deposits are left out. This is made from the bookings and
