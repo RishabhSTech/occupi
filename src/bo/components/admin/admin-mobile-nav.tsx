@@ -24,7 +24,7 @@ export function AdminMobileNav({ role, userName, scoped }: { role: RoleName; use
     <>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 glass-bar border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-40 glass-bar border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid h-16" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
           {tabs.left.map((t) => (

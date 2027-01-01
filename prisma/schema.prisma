@@ -39,6 +39,8 @@ model Organization {
   gstAddress   String @default("") @map("gst_address")
   referralCode String @unique @default(dbgenerated("upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8))")) @map("referral_code")
   referredById String? @map("referred_by_id")
+  statementEmail     Boolean @default(true) @map("statement_email")
+  statementSentMonth String  @default("") @map("statement_sent_month")
 
   memberships       Membership[]
   transactionCategories TransactionCategory[]

@@ -39,7 +39,7 @@ export function AdminTopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 glass-bar border-b border-border pt-[env(safe-area-inset-top)]">
+      <header className="print:hidden sticky top-0 z-30 glass-bar border-b border-border pt-[env(safe-area-inset-top)]">
        <div className="flex h-14 items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href={isCleaner ? "/admin/operations" : scoped ? "/admin/reservations" : "/admin"} className="shrink-0 lg:hidden" aria-label="Home">
           <OccupiMark className="size-8" />

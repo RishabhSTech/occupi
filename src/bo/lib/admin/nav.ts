@@ -1,6 +1,6 @@
 import {
   BarChart3, Building2, CalendarDays, CircleHelp, CreditCard, Globe, LayoutDashboard, MessageSquare,
-  Plug, Receipt, Settings, Share2, Sparkles, Star, Tags, Users, Wallet, Wrench, BadgeIndianRupee, UserCog,
+  Plug, Receipt, FileText, Settings, Share2, Sparkles, Star, Tags, Users, Wallet, Wrench, BadgeIndianRupee, UserCog,
 } from "lucide-react";
 import type { RoleName } from "@/bo/lib/types";
 import { EXTRA_INCOME_ROLES, INVENTORY_ROLES, LISTING_ROLES, SETTINGS_ROLES } from "@/bo/lib/auth/roles";
@@ -32,6 +32,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/site", label: "Your website", icon: Globe, roles: OWNER_AND_MANAGER, portfolio: true, help: "Your own booking website. Guest requests arrive here." },
   { href: "/admin/reviews", label: "Reviews", icon: Star, roles: LISTING_ROLES, portfolio: true, help: "Keep your guest reviews in one place and reply to them." },
   { href: "/admin/finance", label: "Finance", icon: CreditCard, roles: FINANCE, portfolio: true, help: "Profit and loss for every home, budgets and money recovered." },
+  { href: "/admin/finance/statement", label: "Statement", icon: FileText, roles: FINANCE, portfolio: true, help: "Each month's money in and out, line by line, like a bank statement." },
   { href: "/admin/finance/expenses", label: "Expenses", icon: Receipt, roles: ["SUPER_ADMIN", "ADMIN", "FINANCE", "MANAGER", "OPERATIONS", "CLEANER"], help: "Log every bill as you pay it." },
   { href: "/admin/finance/extra-income", label: "Extra income", icon: Wallet, roles: EXTRA_INCOME_ROLES, help: "Money that is not a stay, like an extra mattress." },
   { href: "/admin/stakeholders", label: "Owners", icon: BadgeIndianRupee, roles: FINANCE, portfolio: true, help: "Home owners and investors, and their share." },
@@ -76,7 +77,7 @@ export function mobileTabsFor(role: RoleName, scoped = false): { left: MobileTab
 export function isActivePath(pathname: string, href: string, exact?: boolean) {
   if (exact || href === "/admin") return pathname === href;
   if (href === "/admin/finance") {
-    return pathname.startsWith(href) && !pathname.startsWith("/admin/finance/expenses") && !pathname.startsWith("/admin/finance/extra-income");
+    return pathname.startsWith(href) && !["expenses", "extra-income", "statement"].some((page) => pathname.startsWith(`${href}/${page}`));
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

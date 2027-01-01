@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { sendMonthlyStatements } from "@/lib/jobs/statements";
 import { runTick } from "@/lib/jobs/tick";
 import { anthropicExtractor } from "@/lib/mailbox/extract";
 import { imapFetcher } from "@/lib/mailbox/imap";
@@ -17,7 +18,8 @@ async function handle(req: NextRequest) {
   }
   const key = await anthropicKey();
   const result = await runTick({ fetcher: imapFetcher, extractor: key ? anthropicExtractor(key) : null });
-  return NextResponse.json(result);
+  const statements = await sendMonthlyStatements();
+  return NextResponse.json({ ...result, statements: statements.sent, errors: result.errors + statements.errors });
 }
 
 export const GET = handle;

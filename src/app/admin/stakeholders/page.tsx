@@ -79,6 +79,9 @@ export default async function StakeholdersPage() {
                       {formatINRCompact(totals.net)} net
                     </span>
                   </span>
+                  <Link href={`/admin/finance/statement?owner=${s.id}`} className="text-sm font-medium text-primary hover:underline">
+                    Statement
+                  </Link>
                   <RemoveOwnerButton id={s.id} name={s.name} />
                 </div>
               </div>

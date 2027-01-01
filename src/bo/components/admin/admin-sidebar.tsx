@@ -15,7 +15,7 @@ const GROUPS: { label: string | null; hrefs: string[] }[] = [
   { label: null, hrefs: ["/admin"] },
   { label: "Bookings", hrefs: ["/admin/calendar", "/admin/reservations", "/admin/guests", "/admin/messages"] },
   { label: "Inventory", hrefs: ["/admin/properties", "/admin/pricing", "/admin/integrations", "/admin/site", "/admin/reviews"] },
-  { label: "Money", hrefs: ["/admin/finance", "/admin/finance/expenses", "/admin/finance/extra-income", "/admin/stakeholders"] },
+  { label: "Money", hrefs: ["/admin/finance", "/admin/finance/statement", "/admin/finance/expenses", "/admin/finance/extra-income", "/admin/stakeholders"] },
   { label: "Running it", hrefs: ["/admin/operations", "/admin/analytics", "/admin/users", "/admin/share", "/admin/billing", "/admin/settings", "/admin/help"] },
 ];
 
@@ -41,7 +41,7 @@ export function AdminSidebar({
   const byHref = new Map(nav.map((item) => [item.href, item]));
 
   return (
-    <aside className="sticky top-0 hidden h-svh w-56 shrink-0 flex-col glass-bar border-r border-sidebar-border lg:flex">
+    <aside className="sticky top-0 hidden h-svh w-56 shrink-0 flex-col glass-bar border-r border-sidebar-border lg:flex print:hidden">
       <div className="px-4 py-4">
         <Link href={scoped ? "/admin/reservations" : "/admin"}>
           <LogoStacked name={orgName} />

@@ -42,3 +42,14 @@ export async function listDue(now: Date, limit: number): Promise<DueWork> {
     mailboxes: shuffle(mailboxes.map((m) => ({ organizationId: m.organizationId }))),
   };
 }
+
+/** Which businesses still need the email for `month` (YYYY-MM). Ids only, like the scan above. */
+export async function listStatementDue(month: string, limit: number): Promise<string[]> {
+  const found = await adminDb.organization.findMany({
+    where: { status: "ACTIVE", statementEmail: true, statementSentMonth: { lt: month } },
+    orderBy: { statementSentMonth: "asc" },
+    take: limit,
+    select: { id: true },
+  });
+  return found.map((o) => o.id);
+}

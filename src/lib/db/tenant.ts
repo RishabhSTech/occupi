@@ -14,10 +14,11 @@ export async function withTenant<T>(
   ctx: TenantContext,
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
   client: PrismaClient = db,
+  options?: { timeout?: number },
 ): Promise<T> {
   return client.$transaction(async (tx) => {
     await tx.$queryRaw`select set_config('app.organization_id', ${ctx.organizationId ?? ""}, true),
                               set_config('app.user_id', ${ctx.userId ?? ""}, true)`;
     return fn(tx);
-  });
+  }, options);
 }
