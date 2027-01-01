@@ -3,6 +3,7 @@
  * up without waiting for the daily job. Runs after the page has been sent.
  */
 import "server-only";
+import { after } from "next/server";
 import { withTenant } from "@/lib/db/tenant";
 import { syncFeed } from "@/lib/ical/feeds";
 import { anthropicExtractor, type Extractor } from "@/lib/mailbox/extract";
@@ -39,6 +40,15 @@ export async function syncOnOpen(organizationId: string, deps: OnOpenDeps = {}):
   }
   for (const feed of due.feeds) {
     await attempt("calendar", () => syncFeed({ organizationId, feedId: feed.id }, { fetchText: deps.fetchText, now }));
+  }
+}
+
+/** Queues the check for after the page is sent. */
+export function syncAfterResponse(organizationId: string): void {
+  try {
+    after(() => syncOnOpen(organizationId).catch((error) => console.error("[on-open]", error instanceof Error ? error.message : "unknown error")));
+  } catch {
+    // Rendered outside a request (tests): there is no response to run after.
   }
 }
 
