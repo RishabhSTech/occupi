@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { adminDb, db } from "@/lib/db/client";
 import { capturingSender } from "@/lib/email/capture";
 import { setEmailSender } from "@/lib/email/send";
@@ -9,6 +9,7 @@ import { POST as verifyCode } from "./verify/route";
 import { POST as signOut } from "../signout/route";
 
 const email = `route-${randomUUID().slice(0, 8)}@example.com`;
+const newHost = `route-new-${randomUUID().slice(0, 8)}@example.com`;
 const json = (body: unknown) =>
   new Request("http://occupi.localhost:3000/api", {
     method: "POST",
@@ -16,10 +17,13 @@ const json = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
-afterEach(() => setEmailSender(null));
+afterEach(() => {
+  setEmailSender(null);
+  vi.unstubAllEnvs();
+});
 afterAll(async () => {
-  await adminDb.otpCode.deleteMany({ where: { identifier: email } });
-  await adminDb.user.deleteMany({ where: { email } });
+  await adminDb.otpCode.deleteMany({ where: { identifier: { in: [email, newHost] } } });
+  await adminDb.user.deleteMany({ where: { email: { in: [email, newHost] } } });
   await Promise.all([db.$disconnect(), adminDb.$disconnect()]);
 });
 
@@ -54,5 +58,22 @@ describe("OTP routes", () => {
     expect(cookie.toLowerCase()).toContain("httponly");
     const token = cookie.match(/occupi_session=([^;]+)/)?.[1];
     expect((await readSession(token))?.userId).toBeTruthy();
+  });
+
+  it("tells the team once, when the account is created and not on later sign-ins", async () => {
+    vi.stubEnv("SIGNUP_ALERT_EMAILS", "team@example.com");
+    const sender = capturingSender();
+    setEmailSender(sender);
+    const signIn = async () => {
+      await requestCode(json({ email: newHost }));
+      return verifyCode(json({ email: newHost, code: sender.lastCode() }));
+    };
+    const alerts = () => sender.sent.filter((m) => m.to === "team@example.com");
+
+    expect((await signIn()).status).toBe(200);
+    expect(alerts().map((m) => m.subject)).toEqual([`New Occupi account: ${newHost}`]);
+
+    expect((await signIn()).status).toBe(200);
+    expect(alerts()).toHaveLength(1);
   });
 });

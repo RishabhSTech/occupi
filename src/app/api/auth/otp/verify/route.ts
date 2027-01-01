@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { alertAfterResponse, alertNewAccount } from "@/lib/alerts/signups";
 import { verifyOtp } from "@/lib/auth/otp";
 import { createSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { withTenant } from "@/lib/db/tenant";
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return NextResponse.json({ error: result.reason }, { status: result.reason === "TOO_MANY_ATTEMPTS" ? 429 : 400 });
   }
+
+  // True only for the request that created the account, so the team hears once.
+  if (result.isNewUser) alertAfterResponse(() => alertNewAccount(body.data.email));
 
   // A user who belongs to exactly one organization lands in it directly.
   const organizations = await withTenant({ userId: result.userId }, (tx) => tx.organization.findMany());

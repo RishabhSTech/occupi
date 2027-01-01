@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { alertAfterResponse, alertNewBusiness } from "@/lib/alerts/signups";
 import { createSession, readSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { createOrganization } from "@/lib/tenancy/create-organization";
 import { ACTIVE_ORG_COOKIE, activeOrgCookieOptions } from "@/lib/tenancy/paths";
@@ -17,6 +18,8 @@ export async function POST(request: NextRequest) {
   if (!result.ok) {
     return NextResponse.json({ error: result.reason }, { status: result.reason === "SLUG_TAKEN" ? 409 : 400 });
   }
+
+  alertAfterResponse(() => alertNewBusiness({ userId: session.userId, name: body.data.name, slug: result.slug }));
 
   const token = await createSession({ userId: session.userId, activeOrganizationId: result.organizationId });
   const response = NextResponse.json({ slug: result.slug }, { status: 201 });
