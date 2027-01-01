@@ -7,7 +7,7 @@ const FACTS = [
   { big: "1", title: "calendar", sub: "For every home and every source" },
   { big: "3", title: "sites read by email", sub: "Airbnb, Booking.com, Agoda" },
   { big: "2-way", title: "calendar links", sub: "Booked here, closed there" },
-  { big: "₹0", title: "to set up", sub: "Pay when a home goes live" },
+  { big: "₹0", title: "first month", sub: "For your first home, once it is live" },
 ];
 
 export function Compare() {

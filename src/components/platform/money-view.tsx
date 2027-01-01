@@ -45,7 +45,7 @@ export function MoneyView({ data }: { data: Snapshot }) {
         <Panel title="Collected, last six months" description="Before GST" className="lg:col-span-2">
           <MonthBars months={collectedByMonth(data.invoices, now)} />
         </Panel>
-        <Panel title="Renewals" description="Due in the next 30 days" flush>
+        <Panel title="Renewals" description="Paid time or free months ending in the next 30 days" flush>
           {due.length === 0 ? (
             <p className="px-6 py-6 text-sm text-muted-foreground">No renewal is due.</p>
           ) : (
@@ -54,7 +54,7 @@ export function MoneyView({ data }: { data: Snapshot }) {
                 <li key={b.id} className="flex items-center gap-4 px-6 py-4">
                   <span className="min-w-0 flex-1">
                     <Link href={`/platform/businesses/${b.id}`} className="block truncate text-sm font-semibold">{b.name}</Link>
-                    <span className={`block text-xs ${b.plan === "GRACE" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{b.plan === "GRACE" ? "Ended" : "Until"} {day(b.paidUntil!)}</span>
+                    <span className={`block text-xs ${b.plan === "GRACE" || b.plan === "FREE_ENDED" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{b.plan === "GRACE" ? "Ended" : b.plan === "FREE_ENDED" ? "Free month ended" : b.plan === "FREE_MONTH" ? "Free until" : "Until"} {day(b.paidUntil!)}</span>
                   </span>
                   <RecordPayment targets={[payTarget(b)]} sample={data.sample} label="Record" variant="outline" size="sm" />
                 </li>

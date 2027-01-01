@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { Panel } from "@/bo/components/admin/panel";
 import { buttonVariants } from "@/bo/components/ui/button";
-import { day, describeActivity, pricePerHomePaise, rupees, rupeesExact, SETUP_STEPS, setupDone } from "@/lib/platform/insights";
+import { day, describeActivity, pricePerHomePaise, rupees, rupeesExact, SETUP_STEPS, setupDone, onFreeMonth } from "@/lib/platform/insights";
 import type { Business, Snapshot } from "@/lib/platform/types";
 import { ConfirmAction, RecordPayment } from "./actions";
 import { payTarget, PlanBadges } from "./parts";
@@ -25,6 +25,7 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
   const path = `/api/platform/organizations/${b.id}`;
   const sample = data.sample;
   const paidNow = b.plan === "PAYING" || b.plan === "GRACE" || b.plan === "FREE_ACCESS";
+  const freeMonth = onFreeMonth(b);
 
   return (
     <AdminPage>
@@ -52,8 +53,8 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-3">
         <Panel title="Plan">
           <dl className="divide-y divide-border">
-            <Fact label="Paid until">{b.paidUntil ? day(b.paidUntil) : b.plan === "FREE_ACCESS" ? "No end date" : "Never paid"}</Fact>
-            <Fact label="Homes paid for">{b.paidProperties}</Fact>
+            <Fact label={b.plan === "FREE_MONTH" ? "Free until" : b.plan === "FREE_ENDED" ? "Free month ended" : "Paid until"}>{b.paidUntil ? day(b.paidUntil) : b.plan === "FREE_ACCESS" ? "No end date" : "Never paid"}</Fact>
+            <Fact label={freeMonth ? "Homes free" : "Homes paid for"}>{b.paidProperties}</Fact>
             <Fact label="Homes live">{b.live} of {b.homes} added</Fact>
             <Fact label="Price per home">{rupees(pricePerHomePaise(b))} + GST</Fact>
           </dl>
@@ -150,8 +151,8 @@ export function BusinessView({ data, business: b }: { data: Snapshot; business: 
               done="Free access given"
               sample={sample}
             />}
-            {paidNow && (
-              <ConfirmAction label="End paid time" title={`End paid time for ${b.name}?`} text="Their live homes are hidden from the public site straight away. Nothing is deleted." request={{ path, method: "PATCH", body: { plan: "FREE" } }} done="Paid time ended" sample={sample} variant="destructive" />
+            {(paidNow || freeMonth) && (
+              <ConfirmAction label={freeMonth ? "End free month" : "End paid time"} title={freeMonth ? `End the free month for ${b.name}?` : `End paid time for ${b.name}?`} text="Their live homes are hidden from the public site straight away. Nothing is deleted." request={{ path, method: "PATCH", body: { plan: "FREE" } }} done="Paid time ended" sample={sample} variant="destructive" />
             )}
             {b.suspended ? (
               <ConfirmAction label="Reinstate" title={`Reinstate ${b.name}?`} text="Their team can sign in again and their booking site comes back." request={{ path, method: "PATCH", body: { status: "ACTIVE", reason: "reinstated" } }} done="Reinstated" sample={sample} />

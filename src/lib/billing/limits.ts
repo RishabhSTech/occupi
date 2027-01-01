@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { getEntitlementsTx, LimitError } from "./entitlements";
+import { startFreeMonth } from "./free-month";
 import { MAX_SAVED_PROPERTIES } from "./plans";
 
 export { MAX_SAVED_PROPERTIES };
@@ -25,11 +26,15 @@ export async function assertWithinLimit(
   if (count + incoming > max) throw new LimitError(kind);
 }
 
-/** A property may go live only while fewer are live than the business has paid for. */
+/**
+ * A property may go live only while fewer are live than the business has paid for, except that a host's
+ * first one starts a free month.
+ */
 export async function assertCanGoLive(tx: Prisma.TransactionClient, organizationId: string, propertyId: string): Promise<void> {
   await lockOrganization(tx, organizationId);
-  const { limits } = await getEntitlementsTx(tx, organizationId);
   const others = await tx.property.count({ where: { ...liveProperties, id: { not: propertyId } } });
+  if (others === 0) await startFreeMonth(tx, organizationId, new Date());
+  const { limits } = await getEntitlementsTx(tx, organizationId);
   if (others >= limits.properties) throw new LimitError("unpaid");
 }
 

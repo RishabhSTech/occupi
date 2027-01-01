@@ -15,6 +15,7 @@ const STEPS = [
 ];
 
 const QUESTIONS = [
+  { q: "How does the free first month work?", a: "A host's first home goes live without paying and is free for one month. Then you record their payment as usual. With no payment, it is hidden 7 days after the month ends." },
   { q: "A host paid me. What do I do?", a: "Press Record payment, choose the business, check the homes and months, and type the reference. The same reference is never counted twice." },
   { q: "A host has not renewed. What happens?", a: "Their homes stay live for 7 days after the end date. Then they are hidden until you record a payment. Nothing is deleted." },
   { q: "I want to let someone use it free.", a: "Open the business and press Give free access." },

@@ -9,7 +9,7 @@ import { FOUNDING_PRICE_PAISE, GST_RATE_PERCENT, MAX_SAVED_PROPERTIES, PRO_PRICE
 
 type ButtonLook = { variant?: "default" | "outline" | "destructive" | "ghost"; size?: "default" | "sm" };
 
-export type PayTarget = { id: string; name: string; founding: boolean; homes: number };
+export type PayTarget = { id: string; name: string; founding: boolean; homes: number; freeUntil?: string | null };
 
 const field = "h-10 w-full rounded-lg border border-input px-4 text-sm";
 
@@ -83,7 +83,7 @@ export function RecordPayment({ targets, sample, label = "Record payment", varia
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{targets.length === 1 ? `Payment from ${targets[0].name}` : "Record a payment"}</DialogTitle>
-            <DialogDescription>Only for money that has already reached you.</DialogDescription>
+            <DialogDescription>Only for money that has already reached you.{target?.freeUntil ? ` Free until ${new Date(target.freeUntil).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}; the months paid here start after that.` : ""}</DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="grid gap-4">
             {targets.length > 1 && (

@@ -23,4 +23,14 @@ describe("BillingView", () => {
     expect(view({ lockedProperties: 2 }, true)).toContain("Hidden");
     expect(view({ lockedProperties: 0 }, true)).not.toContain("Hidden");
   });
+  it("says the first month is free before, during and after it", () => {
+    const endsAt = new Date("2027-02-01T06:00:00Z");
+    const hiddenFrom = new Date("2027-02-08T06:00:00Z");
+    expect(view({ freeMonth: { state: "available" } }, true)).toContain("Your first month is free");
+    const running = view({ plan: "PRO", freeMonth: { state: "running", endsAt, hiddenFrom } }, true);
+    expect(running).toContain("Free until 1 Feb 2027");
+    expect(running).not.toContain(">Paid<");
+    expect(view({ plan: "PRO", freeMonth: { state: "ended", endsAt, hiddenFrom } }, true)).toContain("until 8 Feb 2027");
+    expect(view({ lockedProperties: 1, freeMonth: { state: "ended", endsAt, hiddenFrom } }, true)).toContain("hidden from your public site until you pay");
+  });
 });

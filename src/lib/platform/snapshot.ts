@@ -1,15 +1,17 @@
 import "server-only";
-import { entitlementsFrom, type SubscriptionRow } from "@/lib/billing/entitlements";
+import { entitlementsFrom, freeMonthState, type SubscriptionRow } from "@/lib/billing/entitlements";
 import { adminDb } from "@/lib/db/client";
 import { periodOf } from "@/lib/mailbox/limits";
 import { assertPlatformAdmin } from "./guard";
 import type { Business, PlanState, Snapshot, SystemCheck } from "./types";
 
 /** The only audit entries the panel reads. Host entries can name guests, so they are never loaded. */
-export const PLATFORM_ACTIONS = ["upgrade.requested", "payment.recorded", "plan.set", "founding.set", "status.set", "referral.granted"];
+export const PLATFORM_ACTIONS = ["upgrade.requested", "free_month.started", "payment.recorded", "plan.set", "founding.set", "status.set", "referral.granted"];
 
 export function planState(sub: SubscriptionRow | null, now: Date): PlanState {
   const e = entitlementsFrom(sub, now);
+  const free = freeMonthState(sub, now);
+  if (e.plan === "PRO" && free) return free === "running" ? "FREE_MONTH" : "FREE_ENDED";
   if (e.plan === "PRO") return !e.periodEnd ? "FREE_ACCESS" : e.periodEnd.getTime() < now.getTime() ? "GRACE" : "PAYING";
   return sub?.plan === "PRO" && sub.currentPeriodEnd ? "LAPSED" : "NOT_PAYING";
 }

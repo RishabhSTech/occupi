@@ -36,7 +36,7 @@ export function Support() {
           </ul>
           <Link href="/help" className="mt-6 inline-flex items-center gap-2 font-bold hover:text-direct">Open the help centre <ArrowRight aria-hidden className="size-4" /></Link>
           <p className="mt-6 text-7xl font-bold tracking-tight text-direct">₹0</p>
-          <p className="mt-1 text-muted-foreground">to set up your first home.</p>
+          <p className="mt-1 text-muted-foreground">for your first home’s first month.</p>
         </div>
       </div>
     </section>

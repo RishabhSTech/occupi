@@ -32,7 +32,14 @@ export async function getEntitlementsTx(tx: Prisma.TransactionClient, organizati
   return entitlementsFrom(await tx.subscription.findUnique({ where: { organizationId } }), now);
 }
 
-export type SubscriptionRow = { plan: string; status: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd: Date | null; paidProperties: number; founding: boolean };
+export type SubscriptionRow = { plan: string; status: "ACTIVE" | "PAST_DUE" | "CANCELED"; currentPeriodEnd: Date | null; paidProperties: number; founding: boolean; freeMonthEndsAt?: Date | null };
+
+/** "running" or "ended" while the free first month is all the business has had; null once it pays or is given more time. */
+export function freeMonthState(sub: SubscriptionRow | null, now: Date = new Date()): "running" | "ended" | null {
+  if (!sub?.freeMonthEndsAt || sub.status === "CANCELED" || !sub.currentPeriodEnd) return null;
+  if (sub.currentPeriodEnd > sub.freeMonthEndsAt) return null;
+  return sub.freeMonthEndsAt > now ? "running" : "ended";
+}
 
 /** The rule itself, for a subscription row already in hand. */
 export function entitlementsFrom(sub: SubscriptionRow | null, now: Date = new Date()): Entitlements {

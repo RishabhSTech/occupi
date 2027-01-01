@@ -10,10 +10,11 @@ export const GENERAL_QUESTIONS: Question[] = [
   ["What if it reads an email wrong?", "When it is not sure, it does not touch your calendar. The email waits in a list with the reason, and you decide."],
   ["Do guests pay online on my booking site?", "Not yet. Guests send a request for their dates, and you confirm it and collect the money yourself, so all of it goes to you."],
   ["What do you charge on direct bookings?", "Nothing. There is no commission."],
-  ["What does it cost?", `${rupees(PRO_PRICE_PAISE)} plus GST a month for each live property. The first 100 hosts pay ${rupees(FOUNDING_PRICE_PAISE)} plus GST, locked for as long as they stay.`],
-  ["Do I pay before I can try it?", "No. You can set up your account and save your property as a draft without paying. You pay when you put it live."],
+  ["What does it cost?", `${rupees(PRO_PRICE_PAISE)} plus GST a month for each live property. The first 100 hosts pay ${rupees(FOUNDING_PRICE_PAISE)} plus GST, locked for as long as they stay. Your first property is free for its first month.`],
+  ["Do I pay before I can try it?", "No. Setting up and saving drafts costs nothing, and your first property is free for a month from the day you put it live."],
+  ["What happens when the free month ends?", "Ask to pay from your billing page. Nothing is charged by itself. With no payment 7 days after the month ends, the property is hidden from your public site until you pay."],
   ["What happens if I stop paying?", "Nothing is deleted. Your properties are hidden from your public site, while their calendars and bookings keep working."],
-  ["How do I pay?", "Ask from your billing page. Our team confirms your payment, then you can put the property live, and you get a GST invoice. There is no online checkout yet."],
+  ["How do I pay?", "Ask from your billing page. Our team confirms your payment and you get a GST invoice. There is no online checkout yet."],
 ];
 
 export function Faq({ questions = GENERAL_QUESTIONS, title = "Frequently asked", accent = "questions" }: { questions?: Question[]; title?: string; accent?: string }) {

@@ -5,6 +5,7 @@ import type { Activity, Business, PlatformInvoice, SetupStep, Snapshot } from ".
 const DAY = 86_400_000;
 const IST_OFFSET_MS = 5.5 * 3_600_000;
 export const ENDING_SOON_DAYS = 14;
+export const FREE_ENDING_SOON_DAYS = 7;
 export const GRACE_DAYS = 7;
 export const STUCK_AFTER_DAYS = 3;
 
@@ -19,6 +20,7 @@ export const SETUP_STEPS: { id: SetupStep; label: string }[] = [
 
 export const setupDone = (b: Business) => SETUP_STEPS.filter((s) => b.setup[s.id]).length;
 export const isPaying = (b: Business) => b.plan === "PAYING" || b.plan === "GRACE";
+export const onFreeMonth = (b: Business) => b.plan === "FREE_MONTH" || b.plan === "FREE_ENDED";
 export const pricePerHomePaise = (b: Pick<Business, "founding">) => (b.founding ? FOUNDING_PRICE_PAISE : PRO_PRICE_PAISE);
 export const daysUntil = (iso: string, now: Date) => Math.ceil((new Date(iso).getTime() - now.getTime()) / DAY);
 
@@ -53,6 +55,13 @@ export function needsYou(s: Snapshot, now: Date = new Date(s.takenAt)): Todo[] {
     if (b.plan === "GRACE" && b.paidUntil) {
       const left = Math.max(0, GRACE_DAYS + daysUntil(b.paidUntil, now));
       add(b, { kind: "grace", tone: "critical", title: `${b.name}: paid time has ended`, detail: `Ended ${day(b.paidUntil)}. Homes are hidden in ${plural(left, "day")}.`, action: "payment" });
+    }
+    if (b.plan === "FREE_ENDED" && b.paidUntil) {
+      const left = Math.max(0, GRACE_DAYS + daysUntil(b.paidUntil, now));
+      add(b, { kind: "grace", tone: "critical", title: `${b.name}: free month has ended`, detail: `Ended ${day(b.paidUntil)}. Homes are hidden in ${plural(left, "day")}.`, action: "payment" });
+    }
+    if (b.plan === "FREE_MONTH" && b.paidUntil && daysUntil(b.paidUntil, now) <= FREE_ENDING_SOON_DAYS && !b.request) {
+      add(b, { kind: "ending", tone: "warning", title: `${b.name}: free month ends soon`, detail: `Free until ${day(b.paidUntil)}, ${plural(b.live, "live home")}`, action: "payment" });
     }
     if (b.plan === "PAYING" && b.paidUntil && daysUntil(b.paidUntil, now) <= ENDING_SOON_DAYS && !b.request) {
       add(b, { kind: "ending", tone: "warning", title: `${b.name} renews soon`, detail: `Paid until ${day(b.paidUntil)}, ${plural(b.live, "live home")}`, action: "payment" });
@@ -117,7 +126,7 @@ export function gstTotals(invoices: PlatformInvoice[], financialYear: string) {
 
 export function renewals(s: Snapshot, withinDays = 30, now: Date = new Date(s.takenAt)): Business[] {
   return s.businesses
-    .filter((b) => !b.suspended && isPaying(b) && b.paidUntil && daysUntil(b.paidUntil, now) <= withinDays)
+    .filter((b) => !b.suspended && (isPaying(b) || onFreeMonth(b)) && b.paidUntil && daysUntil(b.paidUntil, now) <= withinDays)
     .sort((a, b) => a.paidUntil!.localeCompare(b.paidUntil!));
 }
 
@@ -148,6 +157,8 @@ export function describeActivity(a: Activity): string {
   const d = a.detail;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
   switch (a.action) {
+    case "free_month.started":
+      return `First home went live, free until ${day(text(d.until))}`;
     case "payment.recorded":
       return `Payment of ${rupees(Number(d.baseAmountPaise) || 0)} recorded, ${plural(Number(d.properties) || 0, "home")} for ${plural(Number(d.months) || 0, "month")}`;
     case "plan.set":

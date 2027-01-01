@@ -3,8 +3,12 @@ import { assertCan, ForbiddenError, type Actor } from "@/lib/auth/permissions";
 import { withTenant } from "@/lib/db/tenant";
 import { getEmailSender, type EmailSender } from "@/lib/email/send";
 import { periodOf } from "@/lib/mailbox/limits";
-import { getEntitlementsTx } from "./entitlements";
+import { freeMonthState, getEntitlementsTx, PAST_DUE_GRACE_DAYS } from "./entitlements";
+import { freeMonthAvailable } from "./free-month";
 import { lockedPropertyIds } from "./limits";
+
+/** Where the host stands with the free first month. Null once it is behind them. */
+export type FreeMonth = { state: "available" } | { state: "running" | "ended"; endsAt: Date; hiddenFrom: Date };
 
 /** What the host's billing page shows: plan, usage against limits, locked properties and recent invoices. */
 export async function getBillingSummary(actor: Actor, now = new Date()) {
@@ -18,7 +22,13 @@ export async function getBillingSummary(actor: Actor, now = new Date()) {
       lockedPropertyIds(tx, actor.organizationId),
       tx.invoice.findMany({ orderBy: { issuedAt: "desc" }, take: 12, select: { id: true, number: true, issuedAt: true, totalPaise: true, paymentReference: true } }),
     ]);
+    const sub = await tx.subscription.findUnique({ where: { organizationId: actor.organizationId } });
+    const state = freeMonthState(sub, now);
+    let freeMonth: FreeMonth | null = null;
+    if (state && sub?.freeMonthEndsAt) freeMonth = { state, endsAt: sub.freeMonthEndsAt, hiddenFrom: new Date(sub.freeMonthEndsAt.getTime() + PAST_DUE_GRACE_DAYS * 86_400_000) };
+    else if (properties === 0 && (await freeMonthAvailable(tx, actor.organizationId, sub))) freeMonth = { state: "available" };
     return {
+      freeMonth,
       plan: e.plan, status: e.status, founding: e.founding, periodEnd: e.periodEnd, limits: e.limits,
       usage: { properties, teamMembers, emailsThisMonth: usage?.emailsParsed ?? 0 },
       lockedProperties: locked.size, invoices,
