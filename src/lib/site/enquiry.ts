@@ -60,7 +60,7 @@ export async function submitEnquiry(
     "",
     "Nothing is held on your calendar. Reply to the guest, and create the booking in Occupi if you accept.",
   ].filter((l, i, all) => l !== "" || all[i - 1] !== "").join("\n");
-  await alertOwners(organizationId, `New enquiry: ${oneLine(outcome.stored.propertyName)}`, body, deps.sender);
+  await alertOwners(organizationId, `New enquiry: ${oneLine(outcome.stored.propertyName)}`, body, deps.sender, { path: "/admin/messages" });
   return { ok: true };
 }
 

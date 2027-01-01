@@ -66,6 +66,7 @@ export async function pollMailbox(
         "Your mailbox could not be read",
         `Occupi could not sign in to ${conn.email}: ${reason}. Booking emails are not being imported. Open Integrations and reconnect the mailbox with the current password.`,
         deps.sender,
+        { severity: "WARNING", path: "/admin/integrations" },
       );
     } else {
       const updated = await withTenant(ctx, (tx) =>
@@ -80,6 +81,7 @@ export async function pollMailbox(
           "Your mailbox is not reachable",
           `Occupi could not reach ${conn.email} (${conn.imapHost}) ${FAILURES_BEFORE_ALERT} times in a row: ${reason}. It keeps retrying automatically.`,
           deps.sender,
+          { severity: "WARNING", path: "/admin/integrations" },
         );
       }
     }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HandledButton } from "@/app/admin/site/handled-button";
+import { EmailTemplates } from "@/bo/components/admin/email-templates";
 import { LogOtaMessageDialog } from "@/bo/components/admin/log-ota-message-dialog";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { EmptyState } from "@/bo/components/site/empty-state";
@@ -9,6 +10,7 @@ import { SOURCE_LABELS } from "@/bo/lib/admin/sources";
 import { requirePortfolioAccess } from "@/bo/lib/auth/guards";
 import { OFFICE_ROLES } from "@/bo/lib/auth/roles";
 import { db } from "@/bo/lib/db";
+import { templatePreviews } from "@/bo/lib/notifications/guest-email";
 import { formatDateLong, formatDateRange } from "@/bo/lib/format";
 import { testLabelsHidden } from "@/lib/onboarding/demo-labels";
 import { shownEmail } from "@/lib/onboarding/demo-email";
@@ -18,7 +20,7 @@ export const dynamic = "force-dynamic";
 export default async function MessagesPage() {
   await requirePortfolioAccess(OFFICE_ROLES);
   const quiet = await testLabelsHidden();
-  const [requests, emails, messages] = await Promise.all([
+  const [requests, emails, messages, previews] = await Promise.all([
     db.enquiry.findMany({ include: { property: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 80 }),
     db.processedEmail.findMany({ include: { reservation: { select: { id: true, code: true } } }, orderBy: { receivedAt: "desc" }, take: 80 }),
     db.message.findMany({
@@ -26,17 +28,19 @@ export default async function MessagesPage() {
       orderBy: { createdAt: "desc" },
       take: 80,
     }),
+    templatePreviews(),
   ]);
 
   return (
     <AdminPage>
-      <PageHeader title="Messages" description="Website requests, booking emails and the messages you log." actions={<LogOtaMessageDialog />} />
+      <PageHeader title="Messages" description="Website requests, booking emails, what you have sent and your guest emails." actions={<LogOtaMessageDialog />} />
 
       <Tabs defaultValue="requests" className="mt-6">
         <TabsList>
           <TabsTrigger value="requests">Requests</TabsTrigger>
           <TabsTrigger value="emails">Booking emails</TabsTrigger>
-          <TabsTrigger value="logged">Logged</TabsTrigger>
+          <TabsTrigger value="logged">Sent and logged</TabsTrigger>
+          <TabsTrigger value="templates">Email templates</TabsTrigger>
         </TabsList>
 
         <TabsContent value="requests" className="mt-4">
@@ -111,7 +115,9 @@ export default async function MessagesPage() {
                 <li key={m.id} className="soft-card p-4">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <p className="text-sm font-medium text-foreground">{m.reservation?.guest.name ?? m.guest?.name ?? "Guest"}</p>
-                    <Badge className="border-border bg-muted text-muted-foreground">{m.source ? SOURCE_LABELS[m.source] : m.channel.toLowerCase()}</Badge>
+                    <Badge className={m.status === "FAILED" ? "border-destructive/25 bg-destructive/10 text-destructive" : "border-border bg-muted text-muted-foreground"}>
+                      {m.source ? SOURCE_LABELS[m.source] : m.channel.toLowerCase()}{m.status === "FAILED" && " · not sent"}
+                    </Badge>
                   </div>
                   {m.subject && <p className="mt-2 text-sm font-medium text-foreground">{m.subject}</p>}
                   <p className="mt-1 text-xs whitespace-pre-line text-muted-foreground">{m.body}</p>
@@ -120,6 +126,19 @@ export default async function MessagesPage() {
               ))}
             </ul>
           )}
+        </TabsContent>
+
+        <TabsContent value="templates" className="mt-4 space-y-4">
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            These carry your business name, colour and contact details, shown here with a made-up stay. Nothing is sent on its own:
+            open a booking, then Messages, to send one to that guest.
+          </p>
+          {!previews.hasReplyAddress && (
+            <p className="max-w-2xl rounded-lg bg-muted/60 px-4 py-2 text-sm text-foreground">
+              <Link href="/admin/site" className="font-medium underline">Add a contact email</Link> before you send, so replies reach you.
+            </p>
+          )}
+          <EmailTemplates templates={previews.templates} />
         </TabsContent>
       </Tabs>
     </AdminPage>

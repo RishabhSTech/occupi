@@ -1,12 +1,15 @@
-import type { EmailSender } from "@/lib/email/send";
+import type { EmailExtras, EmailSender } from "@/lib/email/send";
 
-/** Test helper: an EmailSender that records what it was asked to send. */
-export function capturingSender(): EmailSender & { sent: { to: string; subject: string; text: string }[]; lastCode(): string } {
+/** Test helper: an EmailSender that records what it was asked to send. `extras[i]` belongs to `sent[i]`. */
+export function capturingSender(): EmailSender & { sent: { to: string; subject: string; text: string }[]; extras: EmailExtras[]; lastCode(): string } {
   const sent: { to: string; subject: string; text: string }[] = [];
+  const extras: EmailExtras[] = [];
   return {
     sent,
-    async send(to, subject, text) {
+    extras,
+    async send(to, subject, text, extra = {}) {
       sent.push({ to, subject, text });
+      extras.push(extra);
     },
     lastCode() {
       const match = sent.at(-1)?.text.match(/\b(\d{6})\b/);

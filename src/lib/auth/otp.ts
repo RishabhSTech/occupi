@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { db } from "@/lib/db/client";
+import { signInCodeEmail } from "@/lib/email/platform";
 import { type EmailSender, getEmailSender } from "@/lib/email/send";
 
 const CODE_TTL_MS = 10 * 60_000;
@@ -44,7 +45,8 @@ export async function requestOtp(
       createdAt: now,
     },
   });
-  await sender.send(identifier, "Your Occupi sign-in code", `Your sign-in code is ${code}. It expires in 10 minutes.`);
+  const message = signInCodeEmail(code, CODE_TTL_MS / 60_000);
+  await sender.send(identifier, message.subject, message.text, { html: message.html });
   return { ok: true };
 }
 

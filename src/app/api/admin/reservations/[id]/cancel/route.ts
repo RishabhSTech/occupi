@@ -6,7 +6,7 @@ import { cancelReservation } from "@/bo/lib/booking/create-reservation";
 
 /**
  * Cancels a PENDING request or a CONFIRMED booking the guest can no longer
- * take: releases the inventory hold and lets the guest know. Doesn't touch
+ * take: releases the inventory hold. The guest is not emailed on its own. Doesn't touch
  * any revenue already posted for a confirmed booking - a refund, if one's
  * owed, is recorded by hand through the finance tools.
  */

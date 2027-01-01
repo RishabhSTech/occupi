@@ -180,6 +180,7 @@ export async function syncFeed(ref: { organizationId: string; feedId: string }, 
         `Calendar sync is failing: ${label} (${feed.unit.name})`,
         `We could not read the ${label} calendar for ${feed.unit.name} ${FAILURES_BEFORE_ALERT} times in a row: ${message}. Your existing blocked dates are unchanged. Check the calendar link in Integrations.`,
         deps.sender,
+        { severity: "WARNING", path: "/admin/integrations" },
       );
     }
     return { ok: false, error: message };
@@ -258,6 +259,7 @@ export async function syncFeed(ref: { organizationId: string; feedId: string }, 
       `Possible double booking: ${label} (${feed.unit.name})`,
       `The ${label} calendar shows dates for ${feed.unit.name} that are already booked here by another reservation. Nothing was overwritten. Please check the bookings for those dates.`,
       deps.sender,
+      { severity: "CRITICAL", path: "/admin/calendar" },
     );
   }
   return { ok: true, added: outcome.added, removed: outcome.removed, conflicts: outcome.conflicts, events: events.length };

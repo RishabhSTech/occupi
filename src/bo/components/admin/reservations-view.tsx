@@ -18,6 +18,7 @@ import { NativeSelect } from "@/bo/components/admin/form-fields";
 import { DateRangeFilter } from "@/bo/components/admin/date-range-filter";
 import { useNavigate } from "@/bo/components/admin/navigation-progress";
 import { useQuickAdd } from "@/bo/components/admin/quick-add";
+import { GuestEmail } from "@/bo/components/admin/guest-email";
 import type { BookingRecord } from "@/bo/components/admin/booking-sheet";
 import {
   SOURCE_LABELS, STATUS_LABELS, sourceBadgeClass, statusBadgeClass,
@@ -531,10 +532,12 @@ function ReservationDetailSheet({
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState(r?.internalNotes ?? "");
   const [notesFor, setNotesFor] = useState(r?.id);
+  const [tab, setTab] = useState("details");
   if (r && r.id !== notesFor) {
     setNotesFor(r.id);
     setNotes(r.internalNotes ?? "");
     setError(null);
+    setTab("details");
   }
 
   async function call(label: string, url: string, init: RequestInit, confirmText?: string, after?: () => void) {
@@ -670,7 +673,7 @@ function ReservationDetailSheet({
               "cancel",
               `/api/admin/reservations/${r.id}/cancel`,
               { method: "POST" },
-              "Cancel this booking? The guest is emailed and the dates are freed up.",
+              "Cancel this booking? The dates are freed up. The guest is not emailed on their own: you can send that from Messages.",
               () => toast.success("Booking cancelled"),
             ),
         },
@@ -717,7 +720,20 @@ function ReservationDetailSheet({
           ) : (
             <span />
           )}
-          {r.guest.email ? <ContactButton href={`mailto:${r.guest.email}`} icon={Mail} label="Email" /> : <span />}
+          {!r.guest.email ? (
+            <span />
+          ) : canWrite ? (
+            <button
+              type="button"
+              onClick={() => setTab("messages")}
+              className="flex h-14 flex-col items-center justify-center gap-1 rounded-xl border border-border bg-card text-xs font-semibold text-foreground active:bg-muted"
+            >
+              <Mail className="size-4" />
+              Email
+            </button>
+          ) : (
+            <ContactButton href={`mailto:${r.guest.email}`} icon={Mail} label="Email" />
+          )}
         </div>
       )}
 
@@ -753,7 +769,7 @@ function ReservationDetailSheet({
         </p>
       )}
 
-      <Tabs defaultValue="details" className="mt-4">
+      <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="mt-4">
         <TabsList className="w-full justify-start overflow-x-auto [scrollbar-width:none]">
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="payment">Money</TabsTrigger>
@@ -837,7 +853,17 @@ function ReservationDetailSheet({
 
         </TabsContent>
 
-        <TabsContent value="messages" className="mt-4">
+        <TabsContent value="messages" className="mt-4 space-y-6">
+          {canWrite && (
+            <Section title="Send an email">
+              <GuestEmail key={r.id} reservationId={r.id} />
+              {r.guest.email && (
+                <a href={`mailto:${r.guest.email}`} className="block text-center text-xs font-medium text-primary">
+                  Or write your own in your mail app
+                </a>
+              )}
+            </Section>
+          )}
           {r.messages.length === 0 ? (
             <p className="text-sm text-muted-foreground">No messages logged for this booking.</p>
           ) : (
@@ -845,7 +871,10 @@ function ReservationDetailSheet({
               {r.messages.map((m) => (
                 <li key={m.id} className="rounded-lg border border-border p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge className="border-border bg-muted text-muted-foreground">{m.channel.toLowerCase()}</Badge>
+                    <span className="flex gap-2">
+                      <Badge className="border-border bg-muted text-muted-foreground">{m.channel.toLowerCase()}</Badge>
+                      {m.status === "FAILED" && <Badge className="border-destructive/25 bg-destructive/10 text-destructive">not sent</Badge>}
+                    </span>
                     <span className="text-xs text-muted-foreground">{formatDateLong(m.createdAt)}</span>
                   </div>
                   {m.subject && <p className="mt-2 text-sm font-medium text-foreground">{m.subject}</p>}

@@ -163,6 +163,7 @@ export async function ingestEmail(
           "Possible double booking from an OTA email",
           `A ${source ? OTA_LABELS[source] : "booking"} email was for dates that are already reserved. Nothing was overwritten. Please check your bookings.`,
           deps.sender,
+          { severity: "CRITICAL", path: "/admin/calendar" },
         );
       }
       return finish("FAILED", DOUBLE_BOOKING);

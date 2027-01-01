@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { teamEmail } from "@/lib/email/platform";
 import { getEmailSender } from "@/lib/email/send";
 import { contactFormReady, contactRecipient } from "@/lib/marketing/contact";
 import { clientIp } from "@/lib/site/request";
@@ -33,11 +34,11 @@ export async function POST(request: NextRequest) {
   if (d.website) return NextResponse.json({ ok: true }); // honeypot
   if (!allow(clientIp(request))) return NextResponse.json({ error: "TOO_MANY_REQUESTS" }, { status: 429 });
   try {
-    await getEmailSender().send(
-      contactRecipient()!,
-      `Occupi walkthrough request from ${d.name}`,
-      [`Name: ${d.name}`, `Phone: ${d.phone}`, d.email && `Email: ${d.email}`, d.homes && `Homes: ${d.homes}`, d.message && `\n${d.message}`].filter(Boolean).join("\n"),
-    );
+    const message = teamEmail({
+      title: `Occupi walkthrough request from ${d.name}`,
+      body: [`Name: ${d.name}`, `Phone: ${d.phone}`, d.email && `Email: ${d.email}`, d.homes && `Homes: ${d.homes}`, d.message && `\n${d.message}`].filter(Boolean).join("\n"),
+    });
+    await getEmailSender().send(contactRecipient()!, message.subject, message.text, { html: message.html });
   } catch (error) {
     console.error("[contact] send failed", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: "SEND_FAILED" }, { status: 502 });

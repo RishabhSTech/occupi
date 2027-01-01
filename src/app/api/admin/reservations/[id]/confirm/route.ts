@@ -8,8 +8,8 @@ import { confirmReservation } from "@/bo/lib/booking/create-reservation";
  * There's no payment gateway wired up right now - bookings come in as
  * requests (PENDING) and someone on the team has to actually reach the
  * guest and arrange payment before a stay is confirmed. This is that step:
- * it flips the reservation to CONFIRMED, posts its revenue, and sends the
- * guest their confirmation email.
+ * it flips the reservation to CONFIRMED and posts its revenue. No email goes
+ * out on its own; the host sends the confirmation from the booking's Messages tab.
  */
 export async function POST(
   _request: Request,
