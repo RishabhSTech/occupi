@@ -17,7 +17,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 export type Stay = { checkIn: string; checkOut: string; guests: number };
 
 export function PropertyView({ property, apiBase, homeHref, stay }: { property: PublicProperty; apiBase: string; homeHref: string; stay?: Stay | null }) {
-  const place = [property.city, property.state].filter(Boolean).join(", ");
+  const place = [...new Set([property.city, property.state].filter(Boolean))].join(", ");
   const facts = [
     { icon: Users, label: count(property.maxGuests, "guest", "guests") },
     { icon: BedDouble, label: `${count(property.bedrooms, "bedroom", "bedrooms")} · ${count(property.beds, "bed", "beds")}` },
@@ -82,7 +82,7 @@ export function PropertyView({ property, apiBase, homeHref, stay }: { property: 
 
           {(property.tagline || property.description) && (
             <Section title="Overview">
-              {property.tagline && <p className="font-heading mb-3 text-xl text-foreground">{property.tagline}</p>}
+              {property.tagline && <p className="mb-3 text-base font-medium text-foreground">{property.tagline}</p>}
               {property.description && <p className="leading-relaxed whitespace-pre-line text-foreground/90">{property.description}</p>}
             </Section>
           )}

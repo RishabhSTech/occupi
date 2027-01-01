@@ -25,7 +25,7 @@ export function GuestHeader({ name, whatsapp, home }: { name: string; whatsapp: 
         </nav>
         {wa ? (
           <a href={wa} rel="noopener noreferrer" className="btn btn-primary shrink-0">
-            WhatsApp<span className="hidden sm:inline">&nbsp;the host</span>
+            <span>WhatsApp<span className="hidden sm:inline"> the host</span></span>
           </a>
         ) : (
           <Link href={`${home}#homes`} className="btn btn-primary shrink-0">
