@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, TextAreaField } from "@/components/ui/field";
+import { shrinkImage } from "@/lib/storage/shrink-image";
 
 type Photo = { id: string; url: string; alt: string };
 type Basics = {
@@ -12,7 +13,7 @@ type Basics = {
 };
 const NUMBERS = ["basePrice", "cleaningFee", "maxGuests", "bedrooms", "beds", "bathrooms"] as const;
 
-export function ListingEditor({ propertyId, status, basics, photos, tagline }: { propertyId: string; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; basics: Basics; photos: Photo[]; tagline: string }) {
+export function ListingEditor({ propertyId, status, basics, photos, tagline, uploads = false }: { uploads?: boolean; propertyId: string; status: "DRAFT" | "ACTIVE" | "ARCHIVED"; basics: Basics; photos: Photo[]; tagline: string }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,6 +28,26 @@ export function ListingEditor({ propertyId, status, basics, photos, tagline }: {
       form.reset();
       router.refresh();
     }
+  }
+  async function upload(files: File[]) {
+    setBusy(true);
+    let added = 0;
+    let problem = "";
+    for (const file of files) {
+      setMessage(`Uploading ${added + 1} of ${files.length}`);
+      const form = new FormData();
+      form.set("photo", await shrinkImage(file, 2000), "photo.jpg");
+      const res = await fetch(`/api/properties/${propertyId}/photos/upload`, { method: "POST", body: form }).catch(() => null);
+      if (!res?.ok) {
+        const data = (await res?.json().catch(() => null)) as { message?: string } | null;
+        problem = data?.message ?? "A photo did not upload. Please try again.";
+        break;
+      }
+      added++;
+    }
+    setBusy(false);
+    setMessage(problem || (added === 1 ? "Photo added." : `${added} photos added.`));
+    if (added) router.refresh();
   }
   async function removePhoto(id: string) {
     const res = await fetch(`/api/properties/${propertyId}/photos/${id}`, { method: "DELETE" });
@@ -74,7 +95,17 @@ export function ListingEditor({ propertyId, status, basics, photos, tagline }: {
       )}
       <section className="panel p-4" aria-labelledby="photos-title">
         <h2 id="photos-title">Photos ({photos.length} of 12)</h2>
-        <p className="mt-1 text-muted-foreground">The first photo is the cover. Paste links that start with https.</p>
+        <p className="mt-1 text-muted-foreground">The first photo is the cover. {uploads ? "Upload from your phone or computer, or paste a link." : "Paste links that start with https."}</p>
+        {uploads && (
+          <label className="btn btn-primary mt-4 cursor-pointer">
+            {busy ? "Please wait" : "Upload photos"}
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy} onChange={(e) => {
+              const files = e.target.files;
+              if (files?.length) void upload(Array.from(files));
+              e.target.value = "";
+            }} />
+          </label>
+        )}
         {photos.length > 0 && (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {photos.map((p, i) => (

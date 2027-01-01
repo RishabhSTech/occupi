@@ -9,6 +9,7 @@ import { ListingEditor } from "./listing-editor";
 import { ListingEditor as GuestPageEditor } from "@/bo/components/admin/listing-editor";
 import { listingEditorValue } from "@/lib/listing/editor-value";
 import { getStayInfo } from "@/lib/stay/info";
+import { storeConfig } from "@/lib/storage/object-store";
 import { StayForm } from "./stay-form";
 
 async function load(actor: Parameters<typeof getProperty>[0], id: string) {
@@ -26,6 +27,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
   const stayInfo = await getStayInfo(m.organizationId, id);
+  const uploads = !!(await storeConfig());
   return (
     <div className="flex flex-col gap-4">
       <p>
@@ -34,6 +36,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <PageHeader title={property.name} description="Price, photos and details guests see on your booking site." />
       <ListingEditor
         propertyId={id}
+        uploads={uploads}
         photos={photos.map((p) => ({ id: p.id, url: p.url, alt: p.alt }))}
         status={property.status}
         basics={{

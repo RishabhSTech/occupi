@@ -4,28 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ID_TYPE_LABELS, ID_TYPES, MAX_PHOTO_BYTES } from "@/lib/checkin/ids";
 import type { CheckinGuest } from "@/lib/checkin/service";
+import { shrinkImage } from "@/lib/storage/shrink-image";
 
 const field = "mt-2 h-12 w-full rounded-lg border border-neutral-300 bg-white px-4 text-base";
 const primary = "rounded-lg bg-neutral-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-neutral-300 bg-white px-5 py-3 text-sm font-semibold text-neutral-900";
-
-/** Phone photos are often 4 to 8 MB. A 1600px JPEG keeps the text on an ID sharp and uploads quickly. */
-async function shrink(file: File): Promise<Blob> {
-  if (file.type === "application/pdf") return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    return blob ?? file;
-  } catch {
-    return file;
-  }
-}
 
 async function message(res: Response | null) {
   const data = (await res?.json().catch(() => null)) as { message?: string } | null;
@@ -52,7 +35,7 @@ function IdForm({ token, target, initial, needsDetails, photos, submitLabel, onD
     form.set("idType", idType);
     form.set("idNumber", idNumber);
     if (file) {
-      const blob = await shrink(file);
+      const blob = await shrinkImage(file, 1600);
       if (blob.size > MAX_PHOTO_BYTES) {
         setBusy(false);
         return setError("That file is over 4 MB. Send a smaller photo.");
