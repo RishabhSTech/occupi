@@ -14,7 +14,9 @@ import { ThingsToKnow } from "./things-to-know";
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The guest's page for one home. */
-export function PropertyView({ property, apiBase, homeHref }: { property: PublicProperty; apiBase: string; homeHref: string }) {
+export type Stay = { checkIn: string; checkOut: string; guests: number };
+
+export function PropertyView({ property, apiBase, homeHref, stay }: { property: PublicProperty; apiBase: string; homeHref: string; stay?: Stay | null }) {
   const place = [property.city, property.state].filter(Boolean).join(", ");
   const facts = [
     { icon: Users, label: count(property.maxGuests, "guest", "guests") },
@@ -24,7 +26,7 @@ export function PropertyView({ property, apiBase, homeHref }: { property: Public
   const rating = property.reviewSummary.average;
   const rules = property.houseRules.trim();
   const cancellation = property.cancellationPolicy.trim();
-  const booking = { propertySlug: property.slug, propertyName: property.name, basePrice: property.fromPrice, maxGuests: property.maxGuests, apiBase };
+  const booking = { propertySlug: property.slug, propertyName: property.name, basePrice: property.fromPrice, maxGuests: property.maxGuests, apiBase, sample: property.isSample, initialCheckIn: stay?.checkIn, initialCheckOut: stay?.checkOut, initialGuests: stay?.guests };
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-28 sm:px-6 lg:pb-16">
@@ -37,7 +39,7 @@ export function PropertyView({ property, apiBase, homeHref }: { property: Public
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-14">
         <div className="min-w-0">
           <header>
-            <h1 className="text-3xl leading-tight text-foreground sm:text-4xl">{property.name}</h1>
+            <h1 className="text-5xl leading-tight text-foreground sm:text-6xl">{property.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               {place && (
                 <span className="flex items-center gap-2">
@@ -103,7 +105,7 @@ export function PropertyView({ property, apiBase, homeHref }: { property: Public
         </div>
 
         <aside className="hidden lg:block">
-          <BookingCard {...booking} className="sticky top-24" />
+          <BookingCard {...booking} className="sticky top-24 shadow-[0_32px_64px_-40px_color-mix(in_oklch,var(--primary)_60%,transparent)]" />
         </aside>
       </div>
 

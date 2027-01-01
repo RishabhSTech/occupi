@@ -5,13 +5,19 @@ import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 
 let currentSlug: string | null = null;
 let currentBase = "";
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ ...(currentSlug ? { "x-org-slug": currentSlug } : {}), ...(currentBase ? { "x-site-base": currentBase } : {}) }) }));
+let currentCookies: Record<string, string> = {};
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ ...(currentSlug ? { "x-org-slug": currentSlug } : {}), ...(currentBase ? { "x-site-base": currentBase } : {}) }),
+  cookies: async () => ({ get: (name: string) => (currentCookies[name] ? { value: currentCookies[name] } : undefined) }),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
 }));
 
+import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { DEMO_QUIET_COOKIE } from "@/lib/onboarding/demo-cookie";
 import SiteLayout from "./layout";
 import SiteHome from "./page";
 import PropertyPage from "./p/[slug]/page";
@@ -87,5 +93,36 @@ describe("public site rendering", () => {
     expect(paid).toContain("--site-accent:#aa3311");
     currentSlug = (await makeOrg(["OWNER"], { plan: "FREE" })).slug;
     expect(await html(SiteLayout({ children: null }))).toContain("Powered by Occupi");
+  });
+  it("shows sample homes to the signed-in owner only", async () => {
+    await seed(a, "practice-home", "Practice Home", { isSample: true });
+    currentSlug = a.slug;
+    const signedIn = async (org: TestOrg, role: "OWNER" | "STAFF") => ({ [SESSION_COOKIE]: await createSession({ userId: org.actor(role).userId }) });
+    const practice = () => PropertyPage({ params: Promise.resolve({ slug: "practice-home" }) });
+
+    for (const cookies of [{}, await signedIn(a, "STAFF"), await signedIn(b, "OWNER")] as Record<string, string>[]) {
+      currentCookies = cookies;
+      expect(await html(SiteHome())).not.toContain("Practice Home");
+      await expect(practice()).rejects.toThrow("NEXT_NOT_FOUND");
+    }
+
+    currentCookies = await signedIn(a, "OWNER");
+    expect(await html(SiteHome())).toContain("Practice Home");
+    expect(await html(SiteLayout({ children: null }))).toContain("guests do not see the sample homes");
+    expect(await html(practice())).toContain("Practice Home");
+    currentCookies = { ...currentCookies, [DEMO_QUIET_COOKIE]: "1" };
+    expect(await html(SiteLayout({ children: null }))).not.toContain("guests do not see");
+    currentCookies = {};
+  });
+  it("answers chosen dates with the price for the stay, and ignores dates that have passed", async () => {
+    currentSlug = a.slug;
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const search = (checkIn: string, checkOut: string, guests = "2") => SiteHome({ searchParams: Promise.resolve({ checkIn, checkOut, guests }) });
+    const priced = await html(search(day(30), day(33)));
+    expect(priced).toContain("total for 3 nights");
+    expect(priced).toContain("₹9,000");
+    expect(priced).toContain(`/p/alpha-villa?checkIn=${day(30)}&amp;checkOut=${day(33)}&amp;guests=2`);
+    expect(await html(search(day(30), day(33), "9"))).toContain("Sleeps up to 4");
+    expect(await html(search("2020-01-01", "2020-01-04"))).not.toContain("total for");
   });
 });

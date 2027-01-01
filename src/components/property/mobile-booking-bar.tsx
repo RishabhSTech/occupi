@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { BookingCard } from "@/components/property/booking-card";
+import { BookingCard, type BookingProps } from "@/components/property/booking-card";
 import { formatINR } from "@/lib/format";
 
-export function MobileBookingBar(props: { propertySlug: string; propertyName: string; basePrice: number; maxGuests: number; apiBase?: string }) {
+export function MobileBookingBar(props: BookingProps) {
   const [open, setOpen] = useState(false);
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md lg:hidden">

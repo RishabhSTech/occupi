@@ -13,10 +13,18 @@ type Quote = { available: boolean; nightCount: number; subtotal: number; average
 const field = "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The sticky card of the property page: live price for the chosen dates, then a short request-to-book form. */
-export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, apiBase = "", className }: { propertySlug: string; propertyName: string; basePrice: number; maxGuests: number; apiBase?: string; className?: string }) {
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState(Math.min(2, maxGuests));
+export type BookingProps = {
+  propertySlug: string; propertyName: string; basePrice: number; maxGuests: number; apiBase?: string;
+  /** Dates the guest already chose on the home page. */
+  initialCheckIn?: string; initialCheckOut?: string; initialGuests?: number;
+  /** A sample home in the owner's preview: a request is not sent. */
+  sample?: boolean;
+};
+
+export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, apiBase = "", initialCheckIn = "", initialCheckOut = "", initialGuests, sample = false, className }: BookingProps & { className?: string }) {
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(initialCheckOut);
+  const [guests, setGuests] = useState(Math.min(initialGuests ?? 2, maxGuests));
   const [result, setResult] = useState<{ key: string; quote: Quote | null; error: string | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const [sent, setSent] = useState(false);
@@ -49,6 +57,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sample) return setFormError("This is a sample home, so the request is not sent.");
     const form = new FormData(event.currentTarget);
     setSending(true);
     setFormError(null);
@@ -82,7 +91,7 @@ export function BookingCard({ propertySlug, propertyName, basePrice, maxGuests, 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.18 }}
-            className="text-[1.5rem] leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums"
+            className="text-2xl leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums"
           >
             {formatINR(quote?.averageNightlyRate ?? basePrice)}
           </motion.span>

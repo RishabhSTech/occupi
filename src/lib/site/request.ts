@@ -1,6 +1,8 @@
 import "server-only";
 import { type NextRequest, NextResponse } from "next/server";
 import { ORG_SLUG_HEADER } from "@/lib/tenancy/request-headers";
+import { SESSION_COOKIE } from "@/lib/auth/session";
+import { isSiteOwner } from "./preview";
 import { resolvePublicOrg } from "./public";
 import { createRateLimiter } from "./rate-limit";
 
@@ -13,12 +15,13 @@ export function clientIp(request: NextRequest): string {
 }
 
 /** The public organization for this request (from the Host-derived header only) or the response to return. */
-export async function publicContext(request: NextRequest): Promise<{ organizationId: string } | { response: NextResponse }> {
+export async function publicContext(request: NextRequest): Promise<{ organizationId: string; samples: boolean } | { response: NextResponse }> {
   const slug = request.headers.get(ORG_SLUG_HEADER);
   const org = slug ? await resolvePublicOrg(slug) : null;
   if (!org) return { response: notFound() };
   if (!allow(`${slug}:${clientIp(request)}`)) return { response: NextResponse.json({ error: "TOO_MANY_REQUESTS" }, { status: 429 }) };
-  return { organizationId: org.organizationId };
+  const samples = await isSiteOwner(request.cookies.get(SESSION_COOKIE)?.value, slug!, org.organizationId);
+  return { organizationId: org.organizationId, samples };
 }
 
 export function failure(reason: "NOT_FOUND" | "INVALID"): NextResponse {

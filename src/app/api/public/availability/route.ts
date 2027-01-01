@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     q.get("property") ?? "",
     q.get("from") ?? toISODate(today),
     q.get("to") ?? toISODate(addDays(today, 365)),
+    { samples: ctx.samples },
   );
   if (!result.ok) return failure(result.reason);
   return NextResponse.json({ blockedDates: result.data });

@@ -126,6 +126,72 @@
   }
 }
 
+/* ── A host's booking site: four type sizes, layered glass, ambient light ──
+   14, 16, 28 and 56 (40 on a phone). Spacing sits on an 8-point grid. Scoped with :has() so the
+   date picker and the phone booking sheet, which render outside .site-theme, match. */
+:root:has(.site-theme) {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2rem;
+  --text-4xl: 1.75rem;
+  --text-4xl--line-height: 2rem;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 3rem;
+  --text-6xl: 3.5rem;
+  --text-6xl--line-height: 4rem;
+}
+.site-theme .btn {
+  font-size: 0.875rem;
+}
+/* Glass floats above: the header, the search bar, the card on a photograph. */
+.site-theme .glass,
+.site-theme .glass-strong {
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: 0 24px 48px -32px rgb(14 20 32 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+.site-theme .glass {
+  background-color: rgb(255 255 255 / 0.74);
+}
+.site-theme .glass-strong {
+  background-color: rgb(255 255 255 / 0.86);
+}
+/* Ambient light in the host's own colour. */
+.site-theme .ambient {
+  background:
+    radial-gradient(48rem 32rem at 0% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(40rem 28rem at 100% 100%, color-mix(in oklch, var(--color-marigold) 14%, transparent), transparent 70%);
+}
+.site-theme .deep {
+  color: #fff;
+  background:
+    radial-gradient(48rem 24rem at 100% 0%, color-mix(in oklch, var(--primary) 60%, transparent), transparent 70%),
+    color-mix(in oklch, var(--primary) 28%, #080b10);
+}
+.site-theme .deep h2 {
+  color: #fff;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-theme .glass,
+  .site-theme .glass-strong {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Occupi's own surfaces: marketing pages, sign-in and the host back office. */
 .oc-theme,
 :root:has(.oc-theme) {
