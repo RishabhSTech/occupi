@@ -130,8 +130,8 @@ export default async function MessagesPage() {
 
         <TabsContent value="templates" className="mt-4 space-y-4">
           <p className="max-w-2xl text-sm text-muted-foreground">
-            These carry your business name, colour and contact details, shown here with a made-up stay. Nothing is sent on its own:
-            open a booking, then Messages, to send one to that guest.
+            These carry your business name, colour and contact details, shown here with a made-up stay. The confirmation goes by itself
+            when you confirm a booking. To send any of the others, open a booking, then Messages.
           </p>
           {!previews.hasReplyAddress && (
             <p className="max-w-2xl rounded-lg bg-muted/60 px-4 py-2 text-sm text-foreground">
