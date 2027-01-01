@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 export type StatementTab = { id: string; label: string; content: ReactNode };
 
-/** Switches between the parts of a statement. Printing shows all of them. */
-export function StatementTabs({ tabs }: { tabs: StatementTab[] }) {
+/** Switches between the parts of a screen. Printing shows all of them. */
+export function StatementTabs({ tabs, label = "Parts of the statement" }: { tabs: StatementTab[]; label?: string }) {
   const [active, setActive] = useState(tabs[0]?.id);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const current = tabs.some((t) => t.id === active) ? active : tabs[0]?.id;
@@ -22,7 +22,7 @@ export function StatementTabs({ tabs }: { tabs: StatementTab[] }) {
 
   return (
     <>
-      <div role="tablist" aria-label="Parts of the statement" className="flex gap-2 border-b border-border px-4 print:hidden">
+      <div role="tablist" aria-label={label} className="flex gap-2 border-b border-border px-4 print:hidden">
         {tabs.map((tab, i) => (
           <button
             key={tab.id}

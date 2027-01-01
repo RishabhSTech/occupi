@@ -66,7 +66,7 @@ async function portfolioDemand(tx: Prisma.TransactionClient, organizationId: str
 }
 
 /** Nights in [from, to) where every unit of this property is booked or blocked. */
-async function occupiedNights(tx: Prisma.TransactionClient, propertyId: string, from: Date, to: Date) {
+export async function occupiedNights(tx: Prisma.TransactionClient, propertyId: string, from: Date, to: Date) {
   const [unitCount, nights] = await Promise.all([
     tx.unit.count({ where: { propertyId } }),
     tx.inventoryNight.groupBy({
