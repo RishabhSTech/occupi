@@ -4,7 +4,7 @@ import { adminDb, db } from "@/lib/db/client";
 import { decryptForOrg } from "@/lib/secrets/crypto";
 import { cleanupFixtures, makeOrg, type TestOrg } from "@/lib/testing/fixtures";
 import { connectMailbox, disconnectMailbox, getMailboxStatus } from "./connection";
-import { PLANS } from "@/lib/billing/plans";
+import { limitsFor } from "@/lib/billing/plans";
 
 let a: TestOrg;
 let b: TestOrg;
@@ -63,7 +63,7 @@ describe("getMailboxStatus / disconnectMailbox", () => {
   it("never exposes the password or its ciphertext", async () => {
     await connectMailbox(a.actor("OWNER"), input, good);
     const status = await getMailboxStatus(a.actor("STAFF"));
-    expect(status).toMatchObject({ connected: true, email: "host@example.com", host: "imap.example.com", status: "CONNECTED", emailsThisMonth: 0, limit: PLANS.FREE.limits.aiEmailsPerMonth });
+    expect(status).toMatchObject({ connected: true, email: "host@example.com", host: "imap.example.com", status: "CONNECTED", emailsThisMonth: 0, limit: limitsFor("PRO", null).aiEmailsPerMonth });
     const text = JSON.stringify(status);
     expect(text).not.toContain("SECRET");
     expect(text).not.toContain("v1:");

@@ -6,7 +6,7 @@ import { adminDb, db } from "@/lib/db/client";
 import { capturingSender } from "@/lib/email/capture";
 import { addFeed, syncFeed } from "@/lib/ical/feeds";
 import { cleanupFixtures, makeOrg, seedProperty, type TestOrg } from "@/lib/testing/fixtures";
-import { PLANS } from "@/lib/billing/plans";
+import { limitsFor } from "@/lib/billing/plans";
 import { type ExtractedBookingInfo, type Extractor } from "./extract";
 import { ingestEmail } from "./ingest";
 import type { InboundEmail } from "./types";
@@ -148,7 +148,7 @@ describe("setting emails aside instead of booking", () => {
   it("sets aside emails once the monthly limit is reached, without calling the extractor", async () => {
     const c = await makeOrg(["OWNER"], { plan: "FREE" });
     await home(c, "Limit Cottage Nine");
-    await adminDb.aiUsage.create({ data: { organizationId: c.organizationId, period: "2027-01", emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
+    await adminDb.aiUsage.create({ data: { organizationId: c.organizationId, period: "2027-01", emailsParsed: limitsFor("PRO", null).aiEmailsPerMonth } });
     let called = 0;
     const counting: Extractor = { async extract() { called++; return info(); } };
     const out = await run(mail(), counting, { org: c });
