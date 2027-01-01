@@ -3,6 +3,7 @@ import { entitlementsFrom, freeMonthState, type SubscriptionRow } from "@/lib/bi
 import { adminDb } from "@/lib/db/client";
 import { periodOf } from "@/lib/mailbox/limits";
 import { assertPlatformAdmin } from "./guard";
+import { readSettings } from "./settings";
 import type { Business, PlanState, Snapshot, SystemCheck } from "./types";
 
 /** The only audit entries the panel reads. Host entries can name guests, so they are never loaded. */
@@ -21,7 +22,8 @@ export function systemChecks(env: Record<string, string | undefined> = process.e
   const has = (...names: string[]) => names.every((n) => !!env[n]?.trim());
   return [
     { id: "email", label: "Sign-in and alert emails", ok: has("SMTP_HOST"), without: "Nobody can get a sign-in code.", settings: "SMTP_HOST, SMTP_USER, SMTP_PASSWORD" },
-    { id: "ai", label: "Reading booking emails", ok: has("ANTHROPIC_API_KEY"), without: "Booking emails are not turned into bookings.", settings: "ANTHROPIC_API_KEY" },
+    { id: "ai", label: "Reading booking emails", ok: has("ANTHROPIC_API_KEY"), without: "Booking emails are not turned into bookings.", settings: "Anthropic key, under Keys" },
+    { id: "storage", label: "Guest ID photos", ok: has("S3_ENDPOINT", "S3_ACCESS_KEY", "S3_SECRET_KEY"), without: "Guests type their ID but cannot attach a photo.", settings: "Storage keys, under Keys" },
     { id: "cron", label: "Daily sync of inboxes and calendars", ok: has("CRON_SECRET"), without: "Nothing syncs on its own.", settings: "CRON_SECRET" },
     { id: "gst", label: "Your GST details on invoices", ok: has("SUPPLIER_GSTIN", "SUPPLIER_STATE", "SUPPLIER_ADDRESS"), without: "Invoices can go out without your GSTIN or address, and with no state set every buyer is charged IGST.", settings: "SUPPLIER_GSTIN, SUPPLIER_STATE, SUPPLIER_ADDRESS" },
     { id: "support", label: "Support email on the website", ok: has("NEXT_PUBLIC_SUPPORT_EMAIL"), without: "Hosts have no address to write to.", settings: "NEXT_PUBLIC_SUPPORT_EMAIL" },
@@ -35,6 +37,12 @@ const grouped = <T,>(rows: T[], key: (row: T) => string) => {
   for (const row of rows) map.set(key(row), [...(map.get(key(row)) ?? []), row]);
   return map;
 };
+
+/** The environment, with keys saved in the panel counted as set. */
+async function settingsAsEnv(): Promise<Record<string, string | undefined>> {
+  const saved = await readSettings();
+  return { ...process.env, ANTHROPIC_API_KEY: saved.anthropic_api_key, S3_ENDPOINT: saved.storage_endpoint, S3_ACCESS_KEY: saved.storage_access_key, S3_SECRET_KEY: saved.storage_secret_key };
+}
 
 /** One read of everything the panel shows, in a fixed number of queries however many businesses there are. */
 export async function getSnapshot(adminEmail: string, now = new Date()): Promise<Snapshot> {
@@ -148,7 +156,7 @@ export async function getSnapshot(adminEmail: string, now = new Date()): Promise
       action: l.action,
       detail: detailOf(l.detail),
     })),
-    checks: systemChecks(),
+    checks: systemChecks(await settingsAsEnv()),
     admins: adminList(),
     foundingTaken,
   };

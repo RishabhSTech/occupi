@@ -55,10 +55,10 @@ export async function updateReservation(input: UpdateReservationInput) {
       await tx.inventoryNight.createMany({
         data: nights.map((date) => ({ organizationId: actor.organizationId, unitId: unit.id, date, reservationId: input.reservationId })),
       });
-      await tx.reservationGuest.deleteMany({ where: { reservationId: input.reservationId } });
-      await tx.reservationGuest.create({
-        data: { organizationId: actor.organizationId, reservationId: input.reservationId, name, email, phone, isPrimary: true },
-      });
+      // Change the booker's row in place: the IDs collected at web check-in must survive an edit.
+      const booker = await tx.reservationGuest.findFirst({ where: { reservationId: input.reservationId, isPrimary: true }, select: { id: true } });
+      if (booker) await tx.reservationGuest.update({ where: { id: booker.id }, data: { name, email, phone } });
+      else await tx.reservationGuest.create({ data: { organizationId: actor.organizationId, reservationId: input.reservationId, name, email, phone, isPrimary: true } });
       const gross = input.financials.grossRevenue;
       return tx.reservation.update({
         where: { id: input.reservationId },

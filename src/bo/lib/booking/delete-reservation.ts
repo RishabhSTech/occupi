@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/bo/lib/db";
+import { deleteObjects } from "@/lib/storage/object-store";
 
 /** Everything that hangs off one booking, removed with it in one transaction. History and imported emails stay, unlinked. */
 
@@ -47,6 +48,7 @@ export function describeDeleteCounts(counts: DeleteCounts): string[] {
 export async function deleteReservationCompletely(id: string, actor: { id: string; name: string }) {
   const preview = await getReservationDeletePreview(id);
   if (!preview) return null;
+  const photos = await db.reservationGuest.findMany({ where: { reservationId: id }, select: { idPhotoKey: true } });
   await db.$transaction(async (tx) => {
     await tx.processedEmail.updateMany({ where: { reservationId: id }, data: { reservationId: null } });
     await tx.transaction.deleteMany({ where: { reservationId: id } });
@@ -67,5 +69,6 @@ export async function deleteReservationCompletely(id: string, actor: { id: strin
       },
     });
   });
+  await deleteObjects(photos.map((p) => p.idPhotoKey));
   return { counts: preview.counts, propertyId: preview.propertyId, hadReview: preview.counts.reviews > 0 };
 }

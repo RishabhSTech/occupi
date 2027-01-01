@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { after } from "next/server";
 import { AdminMobileNav } from "@/bo/components/admin/admin-mobile-nav";
 import { AdminSidebar } from "@/bo/components/admin/admin-sidebar";
 import { AdminTopBar } from "@/bo/components/admin/admin-top-bar";
@@ -14,6 +15,7 @@ import { getUnreadNotifications } from "@/bo/lib/queries/admin-metrics";
 import { getExpenseCategories } from "@/bo/lib/queries/finance";
 import { teamMembers } from "@/bo/lib/team";
 import { siteUrlFor } from "@/lib/growth/share";
+import { syncOnOpen } from "@/lib/jobs/on-open";
 import { platformAdminEmailFor } from "@/lib/platform/auth";
 import { currentOrganization } from "@/lib/tenancy/current-organization";
 
@@ -25,6 +27,7 @@ export const viewport: Viewport = { viewportFit: "cover" };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user } = await getCurrentAdminUser();
   const cleaner = user.role === "CLEANER";
+  after(() => syncOnOpen(user.organizationId).catch((error) => console.error("[on-open]", error instanceof Error ? error.message : "unknown error")));
   const [org, adminEmail, notifications, properties, categories, team] = await Promise.all([
     currentOrganization(user.id, user.organizationId),
     platformAdminEmailFor(user.id),

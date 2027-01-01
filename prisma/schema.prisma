@@ -69,6 +69,7 @@ model Organization {
   aiUsage           AiUsage[]
   exportTokens      ExportToken[]
   reservationGuests ReservationGuest[]
+  stayInfos         StayInfo[]
 
   @@map("organization")
 }
@@ -210,6 +211,7 @@ model Property {
   cleaningTasks     CleaningTask[]
   maintenanceTasks  MaintenanceTask[]
   stakeholderLinks  StakeholderProperty[]
+  stayInfo          StayInfo?
 
   @@unique([organizationId, slug])
   @@unique([organizationId, id])
@@ -455,6 +457,11 @@ model ReservationGuest {
   email          String?
   phone          String?
   isPrimary      Boolean @default(false) @map("is_primary")
+  // Web check-in. The ID number is encrypted (lib/secrets); the photo is a key in private storage.
+  idType         String?   @map("id_type")
+  idNumberEnc    String?   @map("id_number_enc")
+  idPhotoKey     String?   @map("id_photo_key")
+  checkedInAt    DateTime? @map("checked_in_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   reservation  Reservation  @relation(fields: [organizationId, reservationId], references: [organizationId, id], onDelete: Cascade)
@@ -1063,4 +1070,30 @@ model RecurringExpense {
 
   @@unique([organizationId, id])
   @@map("recurring_expense")
+}
+
+/// What a guest needs during the stay. Separate from Property so public listing queries never load it.
+model StayInfo {
+  propertyId     String   @id @map("property_id")
+  organizationId String   @default(dbgenerated("NULLIF(current_setting('app.organization_id'::text, true), ''::text)")) @map("organization_id")
+  wifiName       String   @default("") @map("wifi_name")
+  wifiPassword   String   @default("") @map("wifi_password")
+  arrivalNote    String   @default("") @map("arrival_note")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [organizationId, propertyId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, propertyId])
+  @@map("stay_info")
+}
+
+/// Keys typed into the platform admin panel, encrypted. No tenant access.
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("platform_setting")
 }

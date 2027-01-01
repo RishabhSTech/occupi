@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminPage, PageHeader } from "@/bo/components/admin/page-header";
 import { Panel } from "@/bo/components/admin/panel";
 import type { Snapshot } from "@/lib/platform/types";
+import { KeysForm } from "./keys-form";
 
 export function SystemView({ data }: { data: Snapshot }) {
   const ok = data.checks.filter((c) => c.ok).length;
@@ -13,7 +14,11 @@ export function SystemView({ data }: { data: Snapshot }) {
       <PageHeader title="System" description={`${ok} of ${data.checks.length} settings in place`} />
 
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-3">
-        <Panel title="Settings" description="Set these in Vercel, then redeploy" className="lg:col-span-2" flush>
+        <div className="flex flex-col gap-4 lg:col-span-2">
+        <Panel title="Keys" description="Stored encrypted. An empty box keeps what is saved.">
+          <KeysForm sample={data.sample} />
+        </Panel>
+        <Panel title="Settings" description="Keys go above. The rest are set in Vercel." flush>
           <ul className="divide-y divide-border">
             {data.checks.map((c) => (
               <li key={c.id} className="flex items-start gap-4 px-6 py-4">
@@ -28,6 +33,7 @@ export function SystemView({ data }: { data: Snapshot }) {
             ))}
           </ul>
         </Panel>
+        </div>
 
         <div className="flex flex-col gap-4">
           <Panel title="Who can open this panel">

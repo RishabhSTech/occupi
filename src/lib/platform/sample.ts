@@ -92,7 +92,8 @@ export function sampleSnapshot(now: Date = new Date()): Snapshot {
 
   const checks: SystemCheck[] = [
     { id: "email", label: "Sign-in and alert emails", ok: true, without: "Nobody can get a sign-in code.", settings: "SMTP_HOST, SMTP_USER, SMTP_PASSWORD" },
-    { id: "ai", label: "Reading booking emails", ok: false, without: "Booking emails are not turned into bookings.", settings: "ANTHROPIC_API_KEY" },
+    { id: "ai", label: "Reading booking emails", ok: false, without: "Booking emails are not turned into bookings.", settings: "Anthropic key, under Keys" },
+    { id: "storage", label: "Guest ID photos", ok: false, without: "Guests type their ID but cannot attach a photo.", settings: "Storage keys, under Keys" },
     { id: "gst", label: "Your GST details on invoices", ok: false, without: "Invoices can go out without your GSTIN or address.", settings: "SUPPLIER_GSTIN, SUPPLIER_STATE, SUPPLIER_ADDRESS" },
   ];
 

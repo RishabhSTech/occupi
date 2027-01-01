@@ -8,6 +8,8 @@ import { getProperty } from "@/lib/property/properties";
 import { ListingEditor } from "./listing-editor";
 import { ListingEditor as GuestPageEditor } from "@/bo/components/admin/listing-editor";
 import { listingEditorValue } from "@/lib/listing/editor-value";
+import { getStayInfo } from "@/lib/stay/info";
+import { StayForm } from "./stay-form";
 
 async function load(actor: Parameters<typeof getProperty>[0], id: string) {
   try {
@@ -23,6 +25,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   if (!can(m.role, "property:write")) forbidden();
   const { id } = await params;
   const [property, photos] = await load({ userId: m.userId, organizationId: m.organizationId, role: m.role }, id);
+  const stayInfo = await getStayInfo(m.organizationId, id);
   return (
     <div className="flex flex-col gap-4">
       <p>
@@ -41,6 +44,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         tagline={property.tagline}
       />
       <GuestPageEditor propertyId={id} propertyName={property.name} maxGuests={property.maxGuests} initial={listingEditorValue(property)} />
+      <StayForm propertyId={id} initial={stayInfo} />
     </div>
   );
 }
