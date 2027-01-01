@@ -27,7 +27,7 @@ export function Plans({ seatsLeft, heading = true }: { seatsLeft: number | null;
     <section id="pricing" aria-label={heading ? undefined : "Price"} aria-labelledby={heading ? "plans-title" : undefined} className="wrap scroll-mt-24 py-16 sm:py-24">
       {heading && (
         <SectionTitle id="plans-title" eyebrow="Pricing" title="Simple pricing." accent="No commission.">
-          One monthly price for each live property. Setting up costs nothing.
+          Your first property is free for its first month. After that, one monthly price for each live property.
         </SectionTitle>
       )}
       <div className={cn("card lift mx-auto grid max-w-5xl overflow-hidden lg:grid-cols-[1.2fr_1fr]", heading && "mt-10")}>
@@ -45,7 +45,7 @@ export function Plans({ seatsLeft, heading = true }: { seatsLeft: number | null;
           <dl className="mt-7 rounded-2xl bg-white p-4 text-sm tabular-nums">
             <div className="flex justify-between gap-4 py-1"><dt>{count} × {rupees(each)}</dt><dd>{rupees(total)}</dd></div>
             <div className="flex justify-between gap-4 py-1"><dt>GST ({GST_RATE_PERCENT}%)</dt><dd>{rupees(withGst(total) - total)}</dd></div>
-            <div className="mt-1 flex justify-between gap-4 border-t border-border pt-2 text-base font-bold"><dt>You pay a month</dt><dd>{rupees(withGst(total))}</dd></div>
+            <div className="mt-1 flex justify-between gap-4 border-t border-border pt-2 text-base font-bold"><dt>A month, after your free one</dt><dd>{rupees(withGst(total))}</dd></div>
           </dl>
         </div>
         <div className="flex flex-col p-6 sm:p-10">
@@ -53,6 +53,7 @@ export function Plans({ seatsLeft, heading = true }: { seatsLeft: number | null;
             <Tag className="size-3.5" aria-hidden />
             {seatsLeft === null ? "Founding 100: Limited places" : `Founding 100: ${seatsLeft} of 100 places left`}
           </p>
+          <p className="mt-4 rounded-2xl bg-tint px-4 py-3 font-bold">First property free for 1 month</p>
           <div aria-live="polite">
             <p className="mt-5 text-sm font-semibold text-muted-foreground">Each live property, a month</p>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
@@ -70,7 +71,7 @@ export function Plans({ seatsLeft, heading = true }: { seatsLeft: number | null;
             {included.map((t) => <li key={t} className="flex gap-2.5"><Check aria-hidden className="mt-1 size-4 shrink-0 text-direct" />{t}</li>)}
           </ul>
           <Link href="/signin" className="btn btn-cta btn-lg mt-7 w-full">Get started</Link>
-          <p className="mt-3 text-center text-xs text-muted-foreground">You pay when a property goes live.</p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">The free month starts when your first property goes live.</p>
         </div>
       </div>
     </section>

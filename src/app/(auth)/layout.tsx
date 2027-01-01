@@ -34,7 +34,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <span className="grid size-9 place-items-center rounded-full bg-direct text-white"><Check className="size-5" /></span>Booking email read. Calendar links updated.
           </p>
         </div>
-        <p className="relative text-white/65">Set up free. Pay when a property goes live.</p>
+        <p className="relative text-white/65">Set up free. Your first property is free for a month.</p>
       </aside>
       <main className="wash flex flex-col items-center justify-center p-5 sm:p-10">
         <Link href="/" aria-label="Occupi home" className="mb-8 lg:hidden">

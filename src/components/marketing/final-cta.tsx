@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
 
-export function FinalCta({ title = "See every booking", accent = "in one calendar", body = "Set up free. Pay when a property goes live." }: { title?: string; accent?: string; body?: string }) {
+export function FinalCta({ title = "See every booking", accent = "in one calendar", body = "Set up free. Your first property is free for a month once live." }: { title?: string; accent?: string; body?: string }) {
   return (
     <section className="wrap py-16 sm:py-24">
       <div className="wash rounded-[2rem] border border-border bg-white px-6 py-14 text-center sm:py-20">

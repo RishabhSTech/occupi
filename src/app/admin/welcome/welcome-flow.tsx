@@ -38,7 +38,7 @@ export function WelcomeFlow({ businessName, siteUrl }: { businessName: string; s
       <div className="panel mx-auto flex max-w-xl flex-col gap-4 p-6 sm:p-8">
         {steps(3)}
         <h1 className="text-3xl">{businessName} is set up</h1>
-        <p className="text-muted-foreground">Your home is saved as a draft. Add photos, pay for it and make it live, and it appears on your booking site:</p>
+        <p className="text-muted-foreground">Your home is saved as a draft. Add photos and set it to Live, and it appears on your booking site. Your first home is free for a month:</p>
         <p className="rounded-xl bg-mist px-4 py-2 text-lg font-semibold break-all">{siteUrl.replace(/^https?:\/\//, "")}</p>
         <Link href="/admin/properties" className="btn btn-primary btn-lg">Add photos</Link>
         <Link href="/admin" className="link self-center">Go to Today</Link>

@@ -1,6 +1,6 @@
 /** What the super admin panel shows. Plan and usage only: never guests, reservations or messages. */
 
-export type PlanState = "PAYING" | "FREE_ACCESS" | "GRACE" | "LAPSED" | "NOT_PAYING";
+export type PlanState = "PAYING" | "FREE_MONTH" | "FREE_ENDED" | "FREE_ACCESS" | "GRACE" | "LAPSED" | "NOT_PAYING";
 
 export type SetupStep = "home" | "photo" | "price" | "live" | "inbox" | "calendar";
 

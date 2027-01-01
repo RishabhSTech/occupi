@@ -14,7 +14,7 @@ const STEPS = [
   { href: "/admin/properties", title: "Add your home", text: "Open Properties and fill in its name, city, how many it sleeps and the price for a night." },
   { href: "/admin/properties", title: "Add photos and details", text: "On the home, choose Photos and details. The first photo is the one guests see first." },
   { href: "/admin/pricing", title: "Set weekend and festival prices", text: "Open Pricing. Add a weekend percentage, or a fixed price for chosen nights." },
-  { href: "/admin/billing", title: "Put the home live", text: "Ask to pay on Billing. Once live, the home shows on your booking site and takes bookings." },
+  { href: "/admin/properties", title: "Put the home live", text: "Set its status to Live. Your first home is free for a month, then ask to pay on Billing." },
   { href: "/admin/integrations", title: "Connect Airbnb, Booking.com and Agoda", text: "Paste each site's calendar link, and give yours back to them, so a night is never sold twice." },
   { href: "/admin/finance/expenses", title: "Log what you spend", text: "Add each bill as you pay it. Finance then shows the profit for every home." },
   { href: "/admin/operations", title: "Plan the cleaning", text: "Add your cleaners and give each turnover to one of them." },

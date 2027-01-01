@@ -5,6 +5,8 @@ import type { PayTarget } from "./actions";
 
 const PLAN: Record<PlanState, { label: string; tone: "success" | "info" | "warning" | "danger" | "neutral" }> = {
   PAYING: { label: "Paying", tone: "success" },
+  FREE_MONTH: { label: "Free month", tone: "info" },
+  FREE_ENDED: { label: "Free month over", tone: "warning" },
   FREE_ACCESS: { label: "Free access", tone: "info" },
   GRACE: { label: "Payment due", tone: "warning" },
   LAPSED: { label: "Lapsed", tone: "danger" },
@@ -31,4 +33,4 @@ export function SetupBar({ b, className = "w-24" }: { b: Business; className?: s
   );
 }
 
-export const payTarget = (b: Business): PayTarget => ({ id: b.id, name: b.name, founding: b.founding, homes: Math.max(b.live, b.paidProperties, 1) });
+export const payTarget = (b: Business): PayTarget => ({ id: b.id, name: b.name, founding: b.founding, homes: Math.max(b.live, b.paidProperties, 1), freeUntil: b.plan === "FREE_MONTH" ? b.paidUntil : null });

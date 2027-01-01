@@ -39,12 +39,20 @@ const payFor = (org: TestOrg, paidProperties: number) =>
   });
 
 describe("paying per property", () => {
-  it("lets an unpaid business save drafts but not put any property live", async () => {
+  it("puts an unpaid business's first property live free for a month, and no second one", async () => {
     const org = await makeOrg(["OWNER"], { plan: "FREE" });
     const first = await make(org, "Home First");
-    await make(org, "Home Second");
-    await expect(goLive(org, first)).rejects.toMatchObject({ limit: "unpaid" });
-    expect(await listPublicProperties(org.organizationId)).toEqual([]);
+    const second = await make(org, "Home Second");
+    const before = Date.now();
+    await goLive(org, first);
+    const sub = await adminDb.subscription.findUniqueOrThrow({ where: { organizationId: org.organizationId } });
+    expect(sub).toMatchObject({ plan: "PRO", status: "ACTIVE", paidProperties: 1 });
+    expect(sub.freeMonthEndsAt).toEqual(sub.currentPeriodEnd);
+    const days = (sub.freeMonthEndsAt!.getTime() - before) / 86_400_000;
+    expect(days).toBeGreaterThan(27.9);
+    expect(days).toBeLessThan(31.1);
+    await expect(goLive(org, second)).rejects.toMatchObject({ limit: "unpaid" });
+    expect((await listPublicProperties(org.organizationId)).map((p) => p.name)).toEqual(["Home First"]);
   });
   it("lets as many properties go live as were paid for, whichever the host picks", async () => {
     const org = await makeOrg(["OWNER"], { plan: "FREE" });
@@ -138,5 +146,55 @@ describe("badge and AI metering follow the plan", () => {
     const pro2 = await makeOrg(["OWNER"]);
     await adminDb.aiUsage.create({ data: { organizationId: pro2.organizationId, period: new Date().toISOString().slice(0, 7), emailsParsed: PLANS.FREE.limits.aiEmailsPerMonth } });
     expect((await withTenant({ organizationId: pro2.organizationId }, (tx) => reserveParse(tx, pro2.organizationId, new Date()))).ok).toBe(true);
+  });
+});
+
+describe("the free first month", () => {
+  const subOf = (org: TestOrg) => adminDb.subscription.findUnique({ where: { organizationId: org.organizationId } });
+  const newOrg = () => makeOrg(["OWNER"], { plan: "FREE" });
+  const past = (days: number) => new Date(Date.now() - days * 86_400_000);
+  const endMonth = (org: TestOrg, daysAgo: number) =>
+    adminDb.subscription.update({ where: { organizationId: org.organizationId }, data: { currentPeriodEnd: past(daysAgo), freeMonthEndsAt: past(daysAgo) } });
+
+  it("does not restart when the property is taken down, archived, removed or added again", async () => {
+    const org = await newOrg();
+    const first = await make(org, "Home First");
+    await goLive(org, first);
+    const end = (await subOf(org))!.freeMonthEndsAt;
+    await setPropertyStatus(org.actor("OWNER"), first, "ARCHIVED");
+    await adminDb.property.delete({ where: { id: first } });
+    await goLive(org, await make(org, "Home Again"));
+    expect((await subOf(org))!.freeMonthEndsAt).toEqual(end);
+    expect(await adminDb.auditLog.count({ where: { organizationId: org.organizationId, action: "free_month.started" } })).toBe(1);
+  });
+  it("hides the property 7 days after the month ends, and will not give another", async () => {
+    const org = await newOrg();
+    const first = await make(org, "Home First");
+    await goLive(org, first);
+    await endMonth(org, 6);
+    expect(await listPublicProperties(org.organizationId)).toHaveLength(1);
+    await endMonth(org, 8);
+    expect(await listPublicProperties(org.organizationId)).toEqual([]);
+    await setPropertyStatus(org.actor("OWNER"), first, "DRAFT");
+    await expect(goLive(org, first)).rejects.toMatchObject({ limit: "unpaid" });
+  });
+  it("is one per owner, not one per business", async () => {
+    const one = await newOrg();
+    const two = await newOrg();
+    await goLive(one, await make(one, "Home One"));
+    await adminDb.membership.create({ data: { organizationId: two.organizationId, userId: one.actor("OWNER").userId, role: "OWNER" } });
+    await expect(goLive(two, await make(two, "Home Two"))).rejects.toMatchObject({ limit: "unpaid" });
+    expect(await subOf(two)).toBeNull();
+  });
+  it("keeps a founding host's half price", async () => {
+    const org = await newOrg();
+    await adminDb.subscription.create({ data: { organizationId: org.organizationId, plan: "FREE", status: "ACTIVE", founding: true } });
+    await goLive(org, await make(org, "Home First"));
+    expect(await subOf(org)).toMatchObject({ founding: true, plan: "PRO", paidProperties: 1 });
+  });
+  it("is not given to a business whose paid time the team ended", async () => {
+    const org = await newOrg();
+    await adminDb.subscription.create({ data: { organizationId: org.organizationId, plan: "PRO", status: "CANCELED", currentPeriodEnd: past(1) } });
+    await expect(goLive(org, await make(org, "Home First"))).rejects.toMatchObject({ limit: "unpaid" });
   });
 });

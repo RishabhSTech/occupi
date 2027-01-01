@@ -17,7 +17,7 @@ import { foundingSeatsLeft } from "@/lib/platform/founding";
 export const revalidate = 60;
 export const metadata: Metadata = {
   title: { absolute: "Occupi: booking calendar and website for homestays and villas" },
-  description: `Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. ${rupees(PRO_PRICE_PAISE)} plus GST per live property a month.`,
+  description: `Occupi reads Airbnb, Booking.com and Agoda confirmation emails into one calendar and gives your homestay a booking site with 0% commission. First property free for a month, then ${rupees(PRO_PRICE_PAISE)} plus GST per live property a month.`,
   alternates: { canonical: "/" },
 };
 
